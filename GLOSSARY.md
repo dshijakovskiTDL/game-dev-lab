@@ -59,8 +59,12 @@ The area where the current minigame and its overlays render.
 _Avoid_: Canvas, viewport
 
 **Control panel**:
-The joystick and action buttons the player uses to control the minigame.
-_Avoid_: Controls, gamepad
+The joystick and action buttons on the cabinet that drive the minigame. The pause button sits beside the panel.
+_Avoid_: Controls, gamepad, pause button
+
+**Pause button**:
+The cabinet control, beside the control panel, that opens the pause menu.
+_Avoid_: Control panel
 
 **Pause menu**:
 The overlay shown when the run is paused, offering Continue, Restart, Start over and Give Daniel an A.
