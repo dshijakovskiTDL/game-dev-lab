@@ -7,7 +7,9 @@
     A  Pixel cabinet   pixel-art upright, CRT scanlines, HUD overlaid on the minigame
     B  Neon synthwave  frameless neon outline, crisp glowing screen, HUD in a side rail
     C  Flat sticker    chunky flat cabinet, crisp screen, HUD in a status strip below the minigame
-  Extra params: ?layout=auto|cabinet|small  ?minigame=snake|flappy|circle  ?overlay=pause
+    D  Neon + top HUD  first verdict folded in: B's look, A's HUD placement, fixed-size cabinet,
+                       full screen the moment the cabinet doesn't fit, rotate prompt in portrait
+  Extra params: ?layout=auto|cabinet|small  ?minigame=snake|flappy|circle  ?overlay=pause  ?cabinet=600|720 (D only)
   Run: open this file in a browser, or `npx serve prototypes/cabinet-look`.
 -->
 <html lang="en">
@@ -200,7 +202,7 @@ html[data-layout="small"] .touch .btn-2 { margin-block-end: 2.5rem; }
 /* =====================================================================
    B  Neon synthwave
    ===================================================================== */
-[data-variant="B"] body {
+:is([data-variant="B"], [data-variant="D"]) body {
   --ratio: 0.92;
   --rows: 17% 1fr 22%;
   background:
@@ -214,7 +216,7 @@ html[data-layout="small"] .touch .btn-2 { margin-block-end: 2.5rem; }
   --menu-border: 2px solid #ff2fd0; --menu-radius: 0.5rem; --menu-shadow: 0 0 24px #ff2fd0aa, inset 0 0 16px #ff2fd055;
   --menu-font: "VT323", monospace; --menu-hi-bg: #ff2fd0; --menu-hi-fg: #0a0618;
 }
-[data-variant="B"] body::before {
+:is([data-variant="B"], [data-variant="D"]) body::before {
   content: "";
   position: fixed;
   inset: 55% -50% 0;
@@ -303,6 +305,72 @@ html[data-layout="small"] .touch .btn-2 { margin-block-end: 2.5rem; }
 .b-btn.btn-1 { --c: #ff2fd0; }
 .b-btn.btn-2 { --c: #ffcf4a; }
 .b-panel .pause-btn { background: none; border: 0.4cqi solid #22e5ff; color: #22e5ff; border-radius: 999px; box-shadow: 0 0 1.5cqi #22e5ff88; font-size: clamp(0.9rem, 3cqi, 1.6rem); }
+
+/* =====================================================================
+   D  Neon + top HUD: B's look, A's HUD placement, fixed native cabinet size
+   ===================================================================== */
+[data-variant="D"] .cab { block-size: var(--native-h); }
+.d-screen .playfield, .d-hud { grid-area: 1 / 1; }
+.d-hud {
+  align-self: start;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 3cqi;
+  padding: 2.5cqi 3.5cqi 4cqi;
+  background: linear-gradient(#05020fd9, #0000);
+  color: var(--scene-text);
+  font-size: clamp(1rem, 3.6cqi, 1.9rem);
+  line-height: 1;
+  z-index: 1;
+}
+.d-level { margin: 0; text-transform: uppercase; letter-spacing: 0.12em; }
+.d-level small { color: var(--scene-accent-2); font-size: inherit; }
+.d-progress { display: flex; align-items: center; gap: 1.5cqi; }
+.d-progress .bar {
+  inline-size: 24cqi;
+  block-size: 0.6rem;
+  border: 1px solid #ff2fd0;
+  background: linear-gradient(to right, #ff2fd0 calc(var(--p) * 100%), #ffffff10 0);
+  box-shadow: 0 0 10px #ff2fd0aa;
+}
+.d-hud .b-pause { justify-self: end; }
+html[data-overlay-open] .touch { display: none; }
+
+.rotate-prompt { display: none; }
+@media (orientation: portrait) {
+  html[data-variant="D"][data-layout="small"] .rotate-prompt {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 2rem;
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    padding: 2rem;
+    background: #05020f;
+    color: #f6f0ff;
+    font: 1.6rem/1.2 "VT323", monospace;
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+}
+.rotate-prompt .phone {
+  inline-size: 3.5rem;
+  block-size: 6rem;
+  border: 3px solid #22e5ff;
+  border-radius: 0.6rem;
+  box-shadow: 0 0 14px #22e5ff, inset 0 0 10px #22e5ff88;
+  rotate: 90deg;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: turn 2.4s ease-in-out infinite;
+  }
+}
+@keyframes turn {
+  0%, 25% { rotate: 0deg; }
+  55%, 100% { rotate: 90deg; }
+}
 
 /* =====================================================================
    C  Flat sticker
@@ -490,6 +558,36 @@ html[data-layout="small"] .c-screen { grid-template-rows: auto 1fr; }
   <div class="touch"><button class="btn c-btn btn-2">B</button><button class="btn c-btn btn-1">A</button></div>
 </template>
 
+<template id="tpl-D">
+  <div class="cab b-cab">
+    <header class="b-marquee deco"><span class="title">GameDevLab</span><span class="sub">insert coin</span></header>
+    <div class="b-body wrap">
+      <div class="bezel wrap">
+        <section class="screen b-screen d-screen" aria-label="Screen">
+          <div class="playfield" data-playfield></div>
+          <div class="d-hud">
+            <p class="d-level" data-level></p>
+            <div class="d-progress"><div class="bar"></div><span data-progress-label></span></div>
+            <button class="b-pause" aria-label="Pause">II</button>
+          </div>
+          <div data-overlay></div>
+        </section>
+      </div>
+    </div>
+    <div class="panel b-panel deco">
+      <div class="stick" role="img" aria-label="Joystick"><span class="shaft"></span><span class="knob"></span></div>
+      <button class="pause-btn">Pause</button>
+      <div class="buttons"><button class="btn b-btn btn-2">B</button><button class="btn b-btn btn-1">A</button></div>
+    </div>
+  </div>
+  <div class="touch"><button class="btn b-btn btn-2">B</button><button class="btn b-btn btn-1">A</button></div>
+</template>
+
+<div class="rotate-prompt" role="alert">
+  <div class="phone" aria-hidden="true"></div>
+  <p>Turn your phone sideways to play</p>
+</div>
+
 <div class="proto-bar" role="toolbar" aria-label="Prototype controls">
   <button class="arrow" data-step="-1" aria-label="Previous variant">&larr;</button>
   <span class="label" data-label></span>
@@ -497,6 +595,7 @@ html[data-layout="small"] .c-screen { grid-template-rows: auto 1fr; }
   <label>layout <select data-param="layout"><option>auto</option><option>cabinet</option><option>small</option></select></label>
   <label>minigame <select data-param="minigame"><option>snake</option><option>flappy</option><option>circle</option></select></label>
   <label><input type="checkbox" data-param="overlay"> pause menu</label>
+  <label data-cabinet-control>D cabinet height <select data-param="cabinet"><option>600</option><option>720</option></select></label>
   <span class="state" data-state></span>
   <button data-hide title="Hide (H)">&times;</button>
 </div>
@@ -506,7 +605,10 @@ const VARIANTS = [
   { key: 'A', name: 'Pixel cabinet' },
   { key: 'B', name: 'Neon synthwave' },
   { key: 'C', name: 'Flat sticker' },
+  { key: 'D', name: 'Neon + top HUD' },
 ];
+const D_RATIO = 0.92;
+const D_MARGIN = 16;
 const LEVELS = {
   snake:  { level: 'Junior', minigame: 'Snake', p: 0.6, label: '3/5' },
   flappy: { level: 'Intermediate', minigame: 'Flappy Potato', p: 0.4, label: '2/5' },
@@ -520,6 +622,7 @@ const state = {
   layout: params.get('layout') ?? 'auto',
   minigame: LEVELS[params.get('minigame')] ? params.get('minigame') : 'snake',
   overlay: params.get('overlay') === 'pause',
+  cabinet: params.get('cabinet') === '720' ? 720 : 600,
 };
 
 function scene(kind) {
@@ -560,13 +663,26 @@ const PAUSE_MENU = `<div class="overlay"><div class="pause-menu" role="dialog" a
 
 function resolvedLayout() {
   if (state.layout === 'cabinet' || state.layout === 'small') return state.layout;
+  if (state.variant === 'D') {
+    const fits = innerWidth >= state.cabinet * D_RATIO + 2 * D_MARGIN && innerHeight >= state.cabinet + 2 * D_MARGIN;
+    return fits ? 'cabinet' : 'small';
+  }
   return SMALL_QUERY.matches ? 'small' : 'cabinet';
+}
+
+function stateText() {
+  const rule = state.variant === 'D'
+    ? ` (small below ${Math.round(state.cabinet * D_RATIO + 2 * D_MARGIN)}×${state.cabinet + 2 * D_MARGIN})`
+    : '';
+  return `${state.layout === 'auto' ? 'auto → ' : ''}${resolvedLayout()} · ${innerWidth}×${innerHeight}${rule}`;
 }
 
 function render() {
   const root = document.documentElement;
   root.dataset.variant = state.variant;
   root.dataset.layout = resolvedLayout();
+  root.style.setProperty('--native-h', `${state.cabinet}px`);
+  root.toggleAttribute('data-overlay-open', state.overlay);
 
   const app = document.getElementById('app');
   app.replaceChildren(document.getElementById(`tpl-${state.variant}`).content.cloneNode(true));
@@ -580,14 +696,16 @@ function render() {
 
   const v = VARIANTS.find(v => v.key === state.variant);
   document.querySelector('[data-label]').textContent = `${v.key} (${v.name})`;
-  document.querySelector('[data-state]').textContent =
-    `${state.layout === 'auto' ? 'auto → ' : ''}${resolvedLayout()} · ${innerWidth}×${innerHeight}`;
+  document.querySelector('[data-state]').textContent = stateText();
+  document.querySelector('[data-cabinet-control]').hidden = state.variant !== 'D';
+  document.querySelector('[data-param="cabinet"]').value = String(state.cabinet);
   document.querySelector('[data-param="layout"]').value = state.layout;
   document.querySelector('[data-param="minigame"]').value = state.minigame;
   document.querySelector('[data-param="overlay"]').checked = state.overlay;
 
   const next = new URLSearchParams({ variant: state.variant, layout: state.layout, minigame: state.minigame });
   if (state.overlay) next.set('overlay', 'pause');
+  if (state.variant === 'D') next.set('cabinet', String(state.cabinet));
   history.replaceState(null, '', `?${next}`);
 }
 
@@ -608,8 +726,12 @@ document.addEventListener('keydown', e => {
   if (e.key === 'ArrowRight') step(1);
   if (e.key === 'h' || e.key === 'H') { const bar = document.querySelector('.proto-bar'); bar.hidden = !bar.hidden; }
 });
+document.querySelector('[data-param="cabinet"]').addEventListener('change', e => { state.cabinet = Number(e.target.value); render(); });
 SMALL_QUERY.addEventListener('change', render);
-addEventListener('resize', () => { document.querySelector('[data-state]').textContent = `${state.layout === 'auto' ? 'auto → ' : ''}${resolvedLayout()} · ${innerWidth}×${innerHeight}`; });
+addEventListener('resize', () => {
+  if (document.documentElement.dataset.layout !== resolvedLayout()) render();
+  document.querySelector('[data-state]').textContent = stateText();
+});
 render();
 </script>
 </body>
