@@ -7,9 +7,9 @@
     A  Pixel cabinet   pixel-art upright, CRT scanlines, HUD overlaid on the minigame
     B  Neon synthwave  frameless neon outline, crisp glowing screen, HUD in a side rail
     C  Flat sticker    chunky flat cabinet, crisp screen, HUD in a status strip below the minigame
-    D  Neon + top HUD  first verdict folded in: B's look, A's HUD placement, fixed-size cabinet,
-                       full screen the moment the cabinet doesn't fit, rotate prompt in portrait
-  Extra params: ?layout=auto|cabinet|small  ?minigame=snake|flappy|circle  ?overlay=pause  ?cabinet=600|720 (D only)
+    D  Neon + top HUD  verdict folded in: B's look, A's HUD placement, cabinet fills the viewport height
+                       (capped at 16" MacBook size), full screen below a minimum, rotate prompt in portrait
+  Extra params: ?layout=auto|cabinet|small  ?minigame=snake|flappy|circle  ?overlay=pause  ?minh=640..960 (D only)
   Run: open this file in a browser, or `npx serve prototypes/cabinet-look`.
 -->
 <html lang="en">
@@ -309,7 +309,85 @@ html[data-layout="small"] .touch .btn-2 { margin-block-end: 2.5rem; }
 /* =====================================================================
    D  Neon + top HUD: B's look, A's HUD placement, fixed native cabinet size
    ===================================================================== */
-[data-variant="D"] .cab { block-size: var(--native-h); }
+[data-variant="D"] body { --ratio: 1; --rows: 12% 1fr 21%; --max-h: 968px; }
+[data-variant="D"] .cab { block-size: min(calc(100dvh - 32px), calc((100dvw - 32px) / var(--ratio)), var(--max-h)); }
+[data-variant="D"] .b-body { padding: 0 4cqi; }
+.d-panel {
+  position: relative;
+  isolation: isolate;
+  justify-content: space-between;
+  margin: 1.5cqi 2cqi 2.5cqi;
+  padding: 2cqi 7cqi 3.5cqi;
+  filter: drop-shadow(0 0 1.2cqi #22e5ff55);
+}
+.d-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  clip-path: polygon(5% 0, 95% 0, 100% 80%, 100% 100%, 0 100%, 0 80%);
+  background: linear-gradient(#22e5ff 0 0.5cqi, #22103f 0.5cqi, #0f0726 80%, #05020f 80%);
+}
+.d-stick { position: relative; inline-size: 17cqi; block-size: 15cqi; }
+.d-stick .base {
+  position: absolute;
+  left: 50%;
+  bottom: 0.8cqi;
+  translate: -50% 0;
+  inline-size: 16cqi;
+  aspect-ratio: 2.4 / 1;
+  border-radius: 50%;
+  border: 0.4cqi solid #22e5ff;
+  background: radial-gradient(ellipse at 50% 45%, #05020f 0 18%, #1d0d3d 22%, #0a0618 70%);
+  box-shadow: 0 0.8cqi 0 #0b5d6e, 0 0.8cqi 2cqi #22e5ff66;
+}
+.d-stick .lever {
+  position: absolute;
+  left: 50%;
+  bottom: calc(0.8cqi + 16cqi / 2.4 / 2);
+  inline-size: 7cqi;
+  block-size: 13cqi;
+  translate: -50% 0;
+  transform-origin: 50% 100%;
+  transition: rotate 0.08s ease-out;
+}
+.d-stick:active .lever { rotate: -14deg; }
+.d-stick .shaft {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  translate: -50% 0;
+  inline-size: 1.4cqi;
+  block-size: 8cqi;
+  border-radius: 0.7cqi;
+  background: linear-gradient(to right, #0b5d6e, #b8f7ff 45%, #0b5d6e);
+}
+.d-stick .knob {
+  position: absolute;
+  left: 0;
+  top: 0;
+  inline-size: 7cqi;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff 0 6%, #22e5ff 40%, #0a4a5e 85%);
+  box-shadow: 0 0 2.5cqi #22e5ffaa;
+}
+.d-btn {
+  --depth: 1.5cqi;
+  aspect-ratio: 1.45 / 1;
+  inline-size: 10cqi;
+  border: 0.4cqi solid var(--c);
+  background: radial-gradient(ellipse at 50% 35%, color-mix(in oklab, var(--c) 55%, #0a0618), #0a0618 75%);
+  color: #fff;
+  font-size: clamp(1rem, 3.6cqi, 2rem);
+  box-shadow: 0 var(--depth) 0 var(--edge), 0 var(--depth) 2.5cqi color-mix(in oklab, var(--c) 60%, transparent);
+  transition: translate 0.06s, box-shadow 0.06s;
+}
+.d-btn:active { translate: 0 var(--depth); box-shadow: 0 0 0 var(--edge), 0 0 1.5cqi var(--c); }
+.d-btn.btn-1 { --c: #ff2fd0; --edge: #7a1366; }
+.d-btn.btn-2 { --c: #ffcf4a; --edge: #7a5a10; }
+.d-btn.pause { --c: #22e5ff; --edge: #0b5d6e; aspect-ratio: auto; inline-size: auto; border-radius: 999px; padding: 0.8cqi 2.6cqi; font-size: clamp(0.9rem, 2.6cqi, 1.5rem); }
+html[data-layout="small"] .touch .d-btn { aspect-ratio: 1; --depth: 6px; }
 .d-screen .playfield, .d-hud { grid-area: 1 / 1; }
 .d-hud {
   align-self: start;
@@ -574,13 +652,13 @@ html[data-layout="small"] .c-screen { grid-template-rows: auto 1fr; }
         </section>
       </div>
     </div>
-    <div class="panel b-panel deco">
-      <div class="stick" role="img" aria-label="Joystick"><span class="shaft"></span><span class="knob"></span></div>
-      <button class="pause-btn">Pause</button>
-      <div class="buttons"><button class="btn b-btn btn-2">B</button><button class="btn b-btn btn-1">A</button></div>
+    <div class="panel d-panel deco">
+      <div class="d-stick" role="img" aria-label="Joystick"><span class="base"></span><span class="lever"><span class="shaft"></span><span class="knob"></span></span></div>
+      <button class="d-btn pause">Pause</button>
+      <div class="buttons"><button class="btn d-btn btn-2">B</button><button class="btn d-btn btn-1">A</button></div>
     </div>
   </div>
-  <div class="touch"><button class="btn b-btn btn-2">B</button><button class="btn b-btn btn-1">A</button></div>
+  <div class="touch"><button class="btn d-btn btn-2">B</button><button class="btn d-btn btn-1">A</button></div>
 </template>
 
 <div class="rotate-prompt" role="alert">
@@ -595,7 +673,7 @@ html[data-layout="small"] .c-screen { grid-template-rows: auto 1fr; }
   <label>layout <select data-param="layout"><option>auto</option><option>cabinet</option><option>small</option></select></label>
   <label>minigame <select data-param="minigame"><option>snake</option><option>flappy</option><option>circle</option></select></label>
   <label><input type="checkbox" data-param="overlay"> pause menu</label>
-  <label data-cabinet-control>D cabinet height <select data-param="cabinet"><option>600</option><option>720</option></select></label>
+  <label data-cabinet-control>D full screen below <input type="range" min="640" max="960" step="10" data-param="minh"> <output data-minh></output>px</label>
   <span class="state" data-state></span>
   <button data-hide title="Hide (H)">&times;</button>
 </div>
@@ -607,7 +685,7 @@ const VARIANTS = [
   { key: 'C', name: 'Flat sticker' },
   { key: 'D', name: 'Neon + top HUD' },
 ];
-const D_RATIO = 0.92;
+const D_RATIO = 1;
 const D_MARGIN = 16;
 const LEVELS = {
   snake:  { level: 'Junior', minigame: 'Snake', p: 0.6, label: '3/5' },
@@ -622,7 +700,7 @@ const state = {
   layout: params.get('layout') ?? 'auto',
   minigame: LEVELS[params.get('minigame')] ? params.get('minigame') : 'snake',
   overlay: params.get('overlay') === 'pause',
-  cabinet: params.get('cabinet') === '720' ? 720 : 600,
+  minH: Math.min(960, Math.max(640, Number(params.get('minh')) || 760)),
 };
 
 function scene(kind) {
@@ -664,7 +742,7 @@ const PAUSE_MENU = `<div class="overlay"><div class="pause-menu" role="dialog" a
 function resolvedLayout() {
   if (state.layout === 'cabinet' || state.layout === 'small') return state.layout;
   if (state.variant === 'D') {
-    const fits = innerWidth >= state.cabinet * D_RATIO + 2 * D_MARGIN && innerHeight >= state.cabinet + 2 * D_MARGIN;
+    const fits = innerWidth >= state.minH * D_RATIO + 2 * D_MARGIN && innerHeight >= state.minH + 2 * D_MARGIN;
     return fits ? 'cabinet' : 'small';
   }
   return SMALL_QUERY.matches ? 'small' : 'cabinet';
@@ -672,7 +750,7 @@ function resolvedLayout() {
 
 function stateText() {
   const rule = state.variant === 'D'
-    ? ` (small below ${Math.round(state.cabinet * D_RATIO + 2 * D_MARGIN)}×${state.cabinet + 2 * D_MARGIN})`
+    ? ` (small below ${Math.round(state.minH * D_RATIO + 2 * D_MARGIN)}×${state.minH + 2 * D_MARGIN})`
     : '';
   return `${state.layout === 'auto' ? 'auto → ' : ''}${resolvedLayout()} · ${innerWidth}×${innerHeight}${rule}`;
 }
@@ -681,7 +759,6 @@ function render() {
   const root = document.documentElement;
   root.dataset.variant = state.variant;
   root.dataset.layout = resolvedLayout();
-  root.style.setProperty('--native-h', `${state.cabinet}px`);
   root.toggleAttribute('data-overlay-open', state.overlay);
 
   const app = document.getElementById('app');
@@ -698,14 +775,15 @@ function render() {
   document.querySelector('[data-label]').textContent = `${v.key} (${v.name})`;
   document.querySelector('[data-state]').textContent = stateText();
   document.querySelector('[data-cabinet-control]').hidden = state.variant !== 'D';
-  document.querySelector('[data-param="cabinet"]').value = String(state.cabinet);
+  document.querySelector('[data-param="minh"]').value = String(state.minH);
+  document.querySelector('[data-minh]').textContent = String(state.minH);
   document.querySelector('[data-param="layout"]').value = state.layout;
   document.querySelector('[data-param="minigame"]').value = state.minigame;
   document.querySelector('[data-param="overlay"]').checked = state.overlay;
 
   const next = new URLSearchParams({ variant: state.variant, layout: state.layout, minigame: state.minigame });
   if (state.overlay) next.set('overlay', 'pause');
-  if (state.variant === 'D') next.set('cabinet', String(state.cabinet));
+  if (state.variant === 'D') next.set('minh', String(state.minH));
   history.replaceState(null, '', `?${next}`);
 }
 
@@ -726,7 +804,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'ArrowRight') step(1);
   if (e.key === 'h' || e.key === 'H') { const bar = document.querySelector('.proto-bar'); bar.hidden = !bar.hidden; }
 });
-document.querySelector('[data-param="cabinet"]').addEventListener('change', e => { state.cabinet = Number(e.target.value); render(); });
+document.querySelector('[data-param="minh"]').addEventListener('input', e => { state.minH = Number(e.target.value); render(); });
 SMALL_QUERY.addEventListener('change', render);
 addEventListener('resize', () => {
   if (document.documentElement.dataset.layout !== resolvedLayout()) render();
