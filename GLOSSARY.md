@@ -32,8 +32,20 @@ Replaying the current level from zero progress. Labelled "Restart" in the pause 
 _Avoid_: Retry, reset
 
 **Start over**:
-Abandoning the run and beginning a new one from the Junior level.
+Abandoning the run and beginning a new one from the start screen.
 _Avoid_: Restart, new game
+
+**Start screen**:
+The screen a run opens on. It holds the story hook and Start. A refresh returns here.
+_Avoid_: Title screen, splash, menu
+
+**Level intro**:
+The screen before each level, Junior included. It shows the rank, the minigame name, the level goal, and the control hints, counts down from 5, and then play starts. Start skips the rest.
+_Avoid_: Loading screen, get ready, level select
+
+**Level-complete screen**:
+The screen after a level goal is reached. It leads to the next level intro, or to the passed screen after a 100% attempt.
+_Avoid_: Victory, stage clear
 
 ## Circle Drawer
 
@@ -46,7 +58,15 @@ How evenly distant every point of an attempt is from the center point, as a perc
 _Avoid_: Score
 
 **Give up**:
-The player-initiated end of Circle Drawer, available from the 3rd–4th attempt until the 10th.
+The player-initiated end of Circle Drawer, available from the 3rd attempt through the 9th.
+
+**Passed screen**:
+The end-of-run screen after a 100% attempt. It offers Start over and Give Daniel an A.
+_Avoid_: Win screen, victory
+
+**Cutoff screen**:
+The end-of-run screen after Give up, or after a 10th attempt short of 100% accuracy. It offers Start over and Give Daniel an A.
+_Avoid_: Game over, fail screen
 
 ## The machine
 
@@ -67,4 +87,4 @@ The overlay shown when the run is paused, offering Continue, Restart, Start over
 _Avoid_: Pause screen
 
 **Give Daniel an A**:
-The pause menu action that copies a congratulatory message for Daniel to the clipboard and confirms it with a toast.
+The action that copies a congratulatory message for Daniel to the clipboard and confirms it with a toast. It is on the pause menu, the passed screen, and the cutoff screen.
