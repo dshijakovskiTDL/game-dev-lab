@@ -19,6 +19,15 @@ Append one entry per consultation. Be honest about misses: "returned nothing rel
 
 ## Entries
 
+### 2026-12-19: Circle Drawer drawing prototype
+
+- **Context**: [Circle Drawer scoring](https://github.com/dshijakovskiTDL/game-dev-lab/issues/11), branch `prototype/circle-drawer-scoring`
+- **Queries**: `pointer events drawing` → `drag`, `drag-and-drop`, `interactive-content-reveal`, `menu`, `accessibility`, `apply-webgl-shaders`, `form-factor-adaptation`, `stack-drill-down`, `interactive-content-in-3d-scenes`, `expose-canvas-content-to-browser-features`; `touch action canvas` → `expose-canvas-content-to-browser-features`, `interactive-content-in-3d-scenes`, `accessibility`, `apply-webgl-shaders`, `export-html-media-from-canvas`, `drag`, `context-menu`, `form-factor-adaptation`, `swipe-to-remove`, `swipe-to-reveal`; `canvas pointer capture` → `export-html-media-from-canvas`, `drag`, `apply-webgl-shaders`, `expose-canvas-content-to-browser-features`, `interactive-content-in-3d-scenes`, `drag-and-drop`, `large-scene-rendering`, `interactive-content-reveal`, `card`, `accessibility`; `natural touch interactions` → `natural-interactions`, `form-factor-adaptation`, `interactive-content-reveal`, `2d-panning`, `physics-based-easing`, `interactive-content-in-3d-scenes`, `drag`, `interactions-in-complex-layouts`, `css`, `accessibility`; `prevent page scroll` → `prevent-page-scroll-under-modal-dialog`, `2d-panning`, `stack-drill-down`, `scrollspy`, `scroll-progress-indicator`, `css-layout`, `parallax-scroll-effects`, `scroll-position-aware-elements`, `swipe-to-reveal`, `shrinking-header-on-scroll`; `pointer capture drag` → `drag`, `drag-and-drop`, `export-html-media-from-canvas`, `card`, `menu`, `interactions-in-complex-layouts`, `2d-panning`, `interactive-content-reveal`, `same-document-transitions`, `accessibility`
+- **Retrieved**: `natural-interactions`, `drag`, `accessibility`, `form-factor-adaptation`, `toolbar`. `2d-panning` was gated: it covers volatile `scroll-axis-lock`, and Circle Drawer does not pan.
+- **What it changed**: The play canvas uses `touch-action: none` because "Reserve `none` for elements where no native touch behavior makes sense, such as a drawing canvas." Strokes keep `setPointerCapture()` so a drag that leaves the canvas still finishes ("Default to `setPointerCapture()` and clear the dragging state on `lostpointercapture`"). Attempt results go to a polite live region. The leftover bar stays a wrapping toolbar with `aria-pressed` toggles.
+- **Would I have done this anyway?**: partially. Pointer drawing and a scoring toolbar were the ticket. `touch-action: none` on the drawing canvas, pointer capture, and live-region scoring came from the guides.
+- **Verdict**: helped
+
 ### 2026-12-19: Widen cabinet horizontal padding
 
 - **Context**: [Cabinet look](https://github.com/dshijakovskiTDL/game-dev-lab/issues/4), branch `prototype/games-shell`
