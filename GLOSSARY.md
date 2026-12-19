@@ -28,8 +28,8 @@ Crashing out of Snake or Flappy Potato before reaching the level goal. Circle Dr
 _Avoid_: Game over, death
 
 **Restart**:
-Replaying the current level from zero progress. Labelled "Restart" in the pause menu and "Try again" on the loss screen.
-_Avoid_: Retry, reset
+Replaying the current level from zero progress. Labelled "Restart" in the pause menu and on the loss screen.
+_Avoid_: Retry, reset, Try again
 
 **Start over**:
 Abandoning the run and beginning a new one from the start screen.
@@ -50,22 +50,19 @@ _Avoid_: Victory, stage clear
 ## Circle Drawer
 
 **Attempt**:
-One drawn circle in Circle Drawer, scored by its accuracy. The level ends on a 100% attempt, or automatically after the 10th.
+One drawn circle in Circle Drawer, scored by its accuracy. The level ends on a 100% attempt, or automatically after the 5th.
 _Avoid_: Try, round
 
 **Accuracy**:
 How evenly distant every point of an attempt is from the center point, as a percentage.
 _Avoid_: Score
 
-**Give up**:
-The player-initiated end of Circle Drawer, available from the 3rd attempt through the 9th.
-
 **Passed screen**:
-The end-of-run screen after a 100% attempt. It offers Start over and Give Daniel an A.
+The end-of-run screen after a 100% attempt. It offers Start Over.
 _Avoid_: Win screen, victory
 
 **Cutoff screen**:
-The end-of-run screen after Give up, or after a 10th attempt short of 100% accuracy. It offers Start over and Give Daniel an A.
+The end-of-run screen after a 5th attempt short of 100% accuracy. It has no way out.
 _Avoid_: Game over, fail screen
 
 ## The machine
@@ -103,8 +100,8 @@ The small-screen control in the screen chrome during play. It opens the pause me
 _Avoid_: Pause button, TDL mark, play/pause switch
 
 **Pause menu**:
-The overlay shown when the run is paused, offering Continue, Restart, Start over and Give Daniel an A.
+The overlay shown when the run is paused, offering Continue, Restart, Start Over and Give Daniel an A.
 _Avoid_: Pause screen
 
 **Give Daniel an A**:
-The action that copies a congratulatory message for Daniel to the clipboard and confirms it with a toast. It is on the pause menu, the passed screen, and the cutoff screen.
+The pause menu action that copies a congratulatory message for Daniel to the clipboard and confirms it.
