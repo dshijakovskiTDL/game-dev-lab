@@ -588,10 +588,13 @@ html[data-layout="small"] .d-switch-btn { inline-size: 1.85rem; block-size: 1.16
   inline-size: 10rem;
   block-size: 10rem;
   border-radius: 50%;
-  background: radial-gradient(circle at 50% 58%, var(--stick-well) 0%, var(--well) 62%, var(--btn) 100%);
+  background: radial-gradient(circle at 50% 58%,
+    color-mix(in oklab, var(--stick-well) 52%, transparent) 0%,
+    color-mix(in oklab, var(--well) 52%, transparent) 62%,
+    color-mix(in oklab, var(--btn) 58%, transparent) 100%);
   box-shadow:
-    inset 0 0.45rem 0.7rem rgb(6 2 22 / 0.55),
-    inset 0 -0.14rem 0.28rem rgb(255 255 255 / 0.12);
+    inset 0 0.45rem 0.7rem rgb(6 2 22 / 0.28),
+    inset 0 -0.14rem 0.28rem rgb(255 255 255 / 0.1);
 }
 .d-pad .knob {
   position: absolute;
@@ -602,8 +605,11 @@ html[data-layout="small"] .d-switch-btn { inline-size: 1.85rem; block-size: 1.16
   block-size: 2.75rem;
   translate: -50% -50%;
   border-radius: 50%;
-  background: radial-gradient(circle at 34% 30%, #fff3b0, #ffe14a 46%, #f0b000);
-  box-shadow: 0 0.28rem 0.4rem rgb(28 16 60 / 0.34);
+  background: radial-gradient(circle at 34% 30%,
+    color-mix(in oklab, #fff3b0 78%, transparent),
+    color-mix(in oklab, #ffe14a 78%, transparent) 46%,
+    color-mix(in oklab, #f0b000 78%, transparent));
+  box-shadow: 0 0.28rem 0.4rem rgb(28 16 60 / 0.22);
   pointer-events: none;
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -730,6 +736,9 @@ html[data-layout="small"] .d-transport { display: none; }
    .d-pad,
    .d-pad button {
     border: 2px solid #f7fbff;
+  }
+   .d-pad {
+    background: radial-gradient(circle at 50% 58%, var(--stick-well) 0%, var(--well) 62%, var(--btn) 100%);
   }
    .d-speaker span { background: #f7fbff; box-shadow: none; }
    .coin-slot-plate,
@@ -2470,7 +2479,7 @@ function snakeStepMs() {
 function snakeBoardMetrics(cssW, cssH) {
   const rows = state.snake.grid;
   const cellH = cssH / rows;
-  const cols = Math.max(3, Math.round(cssW / cellH));
+  const cols = Math.max(5, Math.round(cssW / cellH));
   return { cols, rows, cellW: cssW / cols, cellH };
 }
 
@@ -2493,12 +2502,18 @@ function spawnSnakeApple() {
 }
 
 function resetSnakeGame(cols = state.snake.grid, rows = state.snake.grid) {
-  const midX = Math.max(2, Math.floor(cols / 2));
+  const midX = Math.max(4, Math.floor(cols / 2));
   const midY = Math.floor(rows / 2);
   snakeGame = {
     cols,
     rows,
-    cells: [{ x: midX, y: midY }, { x: midX - 1, y: midY }, { x: midX - 2, y: midY }],
+    cells: [
+      { x: midX, y: midY },
+      { x: midX - 1, y: midY },
+      { x: midX - 2, y: midY },
+      { x: midX - 3, y: midY },
+      { x: midX - 4, y: midY },
+    ],
     dir: 'right',
     pending: [],
     apple: null,

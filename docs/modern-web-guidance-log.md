@@ -19,6 +19,15 @@ Append one entry per consultation. Be honest about misses: "returned nothing rel
 
 ## Entries
 
+### 2026-12-19: Longer Snake start and a see-through d-pad
+
+- **Context**: [Snake rules](https://github.com/dshijakovskiTDL/game-dev-lab/issues/9), branch `prototype/snake-rules`
+- **Queries**: `transparent overlay control` → `animate-to-from-top-layer`, `visual-effects`, `visually-texture-content`, `skeleton`, `complex-shapes`, `shaped-cutouts`, `navigation-drawer`, `teaser`, `interactive-content-reveal`, `motion`; `accessible color contrast` → `accessibility`, `color`, `contrast-color`, `switch`, `visual-effects`, `adapt-scrollbar-to-contrast-preferences`, `browser-ui-theming`, `highlight-text-ranges`, `brand-consistent-forms`, `dark-mode`; `touch target size` → `accessibility`, `form-factor-adaptation`, `drag`, `swipe-to-remove`, `css`, `swipe-to-reveal`, `tabs`, `context-menu`, `interactive-content-reveal`, `2d-panning`.
+- **Retrieved**: `color`, `visual-effects`, `form-factor-adaptation`, `accessibility`
+- **What it changed**: The small-screen d-pad well and knob now use `color-mix(in oklab, …, transparent)` so the Snake grid shows through. Arrow glyphs stay fully opaque so they keep "at least ... 3:1 for icons". Targets stay 44×44 ("at least 44×44 on touch screens"). `prefers-contrast: more` restores the solid well. Forced Colors still paints the d-pad with `Canvas` / `CanvasText` and a `CanvasText` border, because "Don't rely on `background-image`, `box-shadow`, or `border-image` to convey borders". Mixes use `in oklab` ("Prefer `in oklab` by default for `color-mix()`").
+- **Would I have done this anyway?**: partially. A see-through d-pad was the request. Keeping the arrows opaque, restoring the solid well under more contrast, and the Forced Colors fallback came from the guides.
+- **Verdict**: helped
+
 ### 2026-12-19: Larger Snake cells
 
 - **Context**: [Snake rules](https://github.com/dshijakovskiTDL/game-dev-lab/issues/9), branch `prototype/snake-rules`
