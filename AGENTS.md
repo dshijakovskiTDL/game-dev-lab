@@ -17,3 +17,7 @@ Before building or deciding anything in UI, CSS, layout, animation, input or acc
 ## Design decisions
 
 Design decisions live on the wayfinder map, [issue #1](https://github.com/dshijakovskiTDL/game-dev-lab/issues/1). A closed ticket's resolution comment is the spec for its area.
+
+## Later polish
+
+Optional production improvements that are not part of the assessment spec live in [docs/polish-log.md](docs/polish-log.md). Append an entry when a nicer behaviour is skipped to keep the assessment simple.

@@ -3,8 +3,15 @@
   PROTOTYPE, throw me away. Lives only on the prototype/snake-rules branch.
 
   Forked from prototype/games-shell. Snake is playable on a canvas in the play
-  area. The Snake toolbar flips the open rules and looks so they can be felt.
-  Flappy Potato and Circle Drawer stay still placeholders.
+  area. Each layout fills its own play area with square cells that span the
+  play-area height. Small screens have no squircle rim. The Snake toolbar flips
+  the open rules and looks so they can be felt. Flappy Potato and Circle Drawer
+  stay still placeholders.
+
+  Production must recompute the Snake board, cells, and playfield when the
+  layout changes between cabinet and small screen. A locked first measure is
+  only safe while the layout stays the same. If that happens during Snake,
+  Restart the current level on the new board.
 
   Params: ?variant=A|B|C  ?layout=auto|cabinet|small  ?minigame=snake|flappy|circle
           ?screen=start|intro|play|miss|complete|loss|passed|cutoff|pause
@@ -100,6 +107,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* ---------- small viewports: the screen is the whole viewport ---------- */
 html[data-layout="small"] .cab,
 html[data-layout="small"] .wrap { display: contents; }
+html[data-layout="small"] .cab,
+html[data-layout="small"] .b-cab {
+  border-radius: 0;
+  corner-shape: square;
+}
 html[data-layout="small"] .deco { display: none; }
 html[data-layout="small"] .screen {
   position: fixed;
@@ -107,8 +119,11 @@ html[data-layout="small"] .screen {
   inline-size: auto;
   aspect-ratio: auto;
   border-radius: 0;
+  corner-shape: square;
   border: 0;
   box-shadow: none;
+  overflow: clip;
+  clip-path: inset(0);
 }
 html[data-layout="small"] .screen::after { display: none; }
 html[data-layout="small"] .touch {
@@ -126,8 +141,8 @@ html[data-layout="small"][data-minigame="snake"][data-phase="play"] .touch { dis
 .pause-menu {
   min-inline-size: min(52cqi, 18rem);
   max-inline-size: 86%;
-  max-block-size: 92%;
-  padding: 2cqi 3.2cqi;
+  max-block-size: 96%;
+  padding: 1.8cqi 3.2cqi 1.5cqi;
   background: var(--menu-bg);
   color: var(--menu-fg);
   border: var(--menu-border);
@@ -138,8 +153,8 @@ html[data-layout="small"][data-minigame="snake"][data-phase="play"] .touch { dis
   display: grid;
   position: relative;
 }
-.pause-menu h1, .pause-menu h2 { margin: 0 0 1.4cqi; font-size: clamp(1.35rem, 5cqi, 2.1rem); font-weight: inherit; }
-.pause-menu ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6cqi; }
+.pause-menu h1, .pause-menu h2 { margin: 0.35cqi 0 1.5cqi; font-size: clamp(1.15rem, 4cqi, 1.7rem); font-weight: inherit; text-wrap: balance; }
+.pause-menu ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.15cqi; }
 .pause-menu button {
   inline-size: 100%;
   min-block-size: 44px;
@@ -440,12 +455,15 @@ html[data-layout="small"] .d-switch-btn { inline-size: 1.85rem; block-size: 1.16
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   gap: 1.4cqi;
-  padding: 2.2cqi 5.2cqi 0;
+  padding: 2.2cqi 5.2cqi;
   background: none;
   color: var(--scene-text);
   font-size: clamp(0.85rem, 3cqi, 1.35rem);
   line-height: 1.15;
   z-index: 2;
+}
+html:not([data-layout="small"]) .d-hud {
+  padding-block-end: calc(2.2cqi + 1.35cqi);
 }
 .d-col { display: grid; justify-items: start; gap: 0.35cqi; min-inline-size: 0; }
 .d-col-mid { justify-self: center; justify-items: center; }
@@ -562,6 +580,16 @@ html[data-layout="small"] .d-switch-btn { inline-size: 1.85rem; block-size: 1.16
     radial-gradient(80% 42% at 22% 0%, rgb(255 255 255 / 0.38), transparent 58%),
     linear-gradient(to bottom, rgb(255 255 255 / 0.08), transparent 24% 72%, rgb(0 0 0 / 0.32));
 }
+html[data-layout="small"] .screen.b-screen,
+html[data-layout="small"] .b-screen {
+  border: 0;
+  border-radius: 0;
+  corner-shape: square;
+  box-shadow: none;
+  overflow: clip;
+  clip-path: inset(0);
+}
+html[data-layout="small"] .b-screen::after { display: none; }
  .pause-menu { corner-shape: squircle; font-weight: 400; }
  .d-progress .bar {
   border: 0;
@@ -1334,7 +1362,7 @@ dialog.pause-dialog::backdrop {
   gap: 1.6rem;
   justify-items: center;
   align-content: center;
-  padding: 2.4cqi 3.4cqi;
+  padding: 2.4cqi 1.6cqi;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -1348,7 +1376,7 @@ dialog.pause-dialog::backdrop {
 }
 .pause-confirm p {
   margin: 0;
-  max-inline-size: 28ch;
+  max-inline-size: 36ch;
   font-size: clamp(1.05rem, 3.4cqi, 1.35rem);
   font-weight: 400;
   line-height: 1.5;
@@ -2127,7 +2155,7 @@ const drift = document.querySelector('.drift');
 drift.classList.toggle('is-on', !matchMedia('(prefers-reduced-motion: reduce)').matches);
 document.querySelector('.proto-bar').addEventListener('click', event => {
   const layout = event.target.closest('[data-layout-opt]');
-  if (layout) { state.layout = layout.dataset.layoutOpt; render(); return; }
+  if (layout) { state.layout = layout.dataset.layoutOpt; snakeGame = null; render(); return; }
   const minigame = event.target.closest('[data-minigame-opt]');
   if (minigame) { state.minigame = minigame.dataset.minigameOpt; render(); }
 });
@@ -2464,7 +2492,10 @@ addEventListener('resize', () => {
     const rect = bar.getBoundingClientRect();
     moveBar(rect.left, rect.top);
   }
-  if (document.documentElement.dataset.layout !== resolvedLayout()) render();
+  if (document.documentElement.dataset.layout !== resolvedLayout()) {
+    snakeGame = null;
+    render();
+  }
   else placePauseDialog();
   document.querySelector('[data-state]').textContent = stateText();
 });
@@ -2481,11 +2512,39 @@ function snakeStepMs() {
   return Math.max(70, base - snakeGame.apples * 12);
 }
 
-function snakeBoardMetrics(cssW, cssH) {
+function boardRows() {
   const rows = state.snake.grid;
-  const cellH = cssH / rows;
-  const cols = Math.max(5, Math.round(cssW / cellH));
-  return { cols, rows, cellW: cssW / cols, cellH };
+  if (resolvedLayout() !== 'cabinet') return rows;
+  return Math.max(8, Math.round(rows * 0.7));
+}
+
+function playAreaBoard(cssW, cssH) {
+  const rows = boardRows();
+  const heightCell = cssH / rows;
+  let cols = Math.max(5, Math.floor(cssW / heightCell));
+  let cell = Math.min(cssW / cols, cssH / rows);
+  const widthCols = Math.max(5, Math.round(cssW / heightCell));
+  const widthCell = cssW / widthCols;
+  if (widthCell * rows <= cssH + 0.01) {
+    cols = widthCols;
+    cell = Math.min(widthCell, cssH / rows);
+  }
+  return { cols, rows, cell };
+}
+
+function snakeBoardMetrics(cssW, cssH, cols = snakeGame?.cols, rows = snakeGame?.rows) {
+  const fitted = cols && rows ? { cols, rows } : playAreaBoard(cssW, cssH);
+  const cell = Math.min(cssW / fitted.cols, cssH / fitted.rows);
+  const boardW = cell * fitted.cols;
+  const boardH = cell * fitted.rows;
+  return {
+    cols: fitted.cols,
+    rows: fitted.rows,
+    cellW: cell,
+    cellH: cell,
+    originX: Math.max(0, (cssW - boardW) / 2),
+    originY: Math.max(0, cssH - boardH),
+  };
 }
 
 function emptySnakeCells() {
@@ -2562,7 +2621,7 @@ function sizeSnakeCanvas() {
     canvas.height = height;
   }
   if (snakeGame && !snakeGame.boardLocked && cssW > 1 && cssH > 1) {
-    const board = snakeBoardMetrics(cssW, cssH);
+    const board = playAreaBoard(cssW, cssH);
     resetSnakeGame(board.cols, board.rows);
     snakeGame.boardLocked = true;
   }
@@ -2597,11 +2656,9 @@ function drawSnake() {
   const cssW = canvas.width / dpr;
   const cssH = canvas.height / dpr;
   ctx.clearRect(0, 0, cssW, cssH);
-  const board = snakeBoardMetrics(cssW, cssH);
-  const { cols, rows, cellW, cellH } = board;
+  const board = snakeBoardMetrics(cssW, cssH, snakeGame.cols, snakeGame.rows);
+  const { cols, rows, cellW, cellH, originX, originY } = board;
   const cell = Math.min(cellW, cellH);
-  const originX = 0;
-  const originY = 0;
   const fg = cssColor('--scene-fg', '#ff8a90');
   const accent = cssColor('--scene-accent', '#ffe14a');
   const text = cssColor('--scene-text', '#fff5f5');

@@ -19,6 +19,78 @@ Append one entry per consultation. Be honest about misses: "returned nothing rel
 
 ## Entries
 
+### 2026-12-19: Pause title margin and layout-switch Snake board
+
+- **Context**: [Snake rules](https://github.com/dshijakovskiTDL/game-dev-lab/issues/9), branches `prototype/snake-rules` and `prototype/games-shell`
+- **Queries**: `modal dialog spacing` → `light-dismiss-a-dialog`, `dialog`, `prevent-page-scroll-under-modal-dialog`, `platform-controls-dismiss-dialog`, `declarative-dialog-popover-control`, `html`, `accessibility`, `persistent-top-layer-ui`, `navigation-drawer`, `css-layout`; `resize canvas to container` → `export-html-media-from-canvas`, `expose-canvas-content-to-browser-features`, `fluid-scaling`, `large-scene-rendering`, `responsive-design`, `interactive-content-in-3d-scenes`, `apply-webgl-shaders`, `css-layout`, `2d-panning`, `single-line-overflow`.
+- **Retrieved**: `dialog`, `css-layout`, `form-factor-adaptation`, `typography`, `fluid-scaling`, `responsive-design`, `precise-text-alignment`
+- **What it changed**: The pause title keeps a little more block margin, especially below, and the card's bottom padding comes back down so the last option is not stranded above a large empty band. The pause overlay stays a native `<dialog>`. Title type stays rem-based inside `clamp()`, and the heading keeps `text-wrap: balance`. Switching cabinet and small layouts now drops the locked Snake board so the next measure uses that layout's cell count. Cell size still comes from the play area's CSS pixels. The canvas stays `display: block`. `precise-text-alignment` was not applied: the request was spacing around the title, and trimming is for flush visual alignment.
+- **Would I have done this anyway?**: partially. More title margin, less empty space under the options, and a correct board after a layout switch were the request. Keeping the native dialog, rem/`clamp()` type, and sizing the canvas from the play area came from the guides.
+- **Verdict**: helped
+
+### 2026-12-19: Tighter pause menu spacing
+
+- **Context**: [Snake rules](https://github.com/dshijakovskiTDL/game-dev-lab/issues/9), branches `prototype/snake-rules` and `prototype/games-shell`
+- **Queries**: `modal dialog spacing` → `light-dismiss-a-dialog`, `dialog`, `prevent-page-scroll-under-modal-dialog`, `platform-controls-dismiss-dialog`, `declarative-dialog-popover-control`, `html`, `accessibility`, `persistent-top-layer-ui`, `navigation-drawer`, `css-layout`; `dialog padding layout` → `forms`, `dialog`, `navigation-drawer`, `light-dismiss-a-dialog`, `css-layout`, `prevent-page-scroll-under-modal-dialog`, `overflow-clipping-control`, `precise-text-alignment`, `html`, `form-factor-adaptation`; `touch target spacing` → `accessibility`, `form-factor-adaptation`, `respect-os-text-scale`, `typography`, `equal-width-text-lines`, `drag`, `fluid-scaling`, `2d-panning`, `swipe-to-remove`, `css`; `heading size typography` → `typography`, `respect-os-text-scale`, `responsive-design`, `equal-width-text-lines`, `form-factor-adaptation`, `accessibility`, `css`, `improve-text-layout-and-legibility`, `forms`, `precise-text-alignment`.
+- **Retrieved**: `dialog`, `css-layout`, `form-factor-adaptation`, `typography`, `precise-text-alignment`, `accessibility`, `fluid-scaling`, `respect-os-text-scale`
+- **What it changed**: The pause menu stays a native `<dialog>` opened with `showModal()`. The title is a little smaller, still rem-based inside `clamp()` with a max no more than 2.5 times the min, and uses `text-wrap: balance` ("Apply `text-wrap: balance` to short headings"). Option buttons keep `min-block-size: 44px` ("at least 44×44 on touch screens") and the list uses a smaller `gap`. Extra padding under the last option keeps it off the card edge. `precise-text-alignment` was not applied: the request was spacing, and trimming is "best suited for headings, buttons, and UI labels" when visual flush alignment is the goal. `text-scale` was not added; this prototype already sizes type in rem/`clamp()`.
+- **Would I have done this anyway?**: partially. A smaller title, tighter gaps, and more room under the last option were the request. Keeping the native dialog, 44px targets, rem/`clamp()` type, and balanced heading wrap came from the guides.
+- **Verdict**: helped
+
+### 2026-12-19: Wider Give Daniel an A confirmation copy
+
+- **Context**: [Snake rules](https://github.com/dshijakovskiTDL/game-dev-lab/issues/9), branches `prototype/snake-rules` and `prototype/games-shell`
+- **Queries**: `confirmation modal dialog` → `dialog`, `declarative-dialog-popover-control`, `platform-controls-dismiss-dialog`, `html`, `prevent-page-scroll-under-modal-dialog`, `light-dismiss-a-dialog`, `accessibility`, `persistent-top-layer-ui`, `navigation-drawer`, `persistent-toast-notifications`; `readable text wrapping` → `improve-text-layout-and-legibility`, `typography`, `respect-os-text-scale`, `contrast-color`, `visually-stable-mixed-fonts`, `form-factor-adaptation`, `single-line-overflow`, `equal-width-text-lines`, `custom-text-decorations`, `visually-stable-font-fallbacks`.
+- **Retrieved**: `dialog`, `improve-text-layout-and-legibility`, `typography`, `accessibility`
+- **What it changed**: The confirmation card keeps less horizontal padding and a wider `36ch` measure, so the copy wraps to three lines and the action button is no longer flush with the card edge. The paragraph keeps `text-wrap: pretty` ("Use `text-wrap: pretty` for long-form body text"). Type stays rem-based inside `clamp()`. The pause overlay stays a native `<dialog>` opened with `showModal()`.
+- **Would I have done this anyway?**: partially. Wider copy and three lines were the request. Keeping pretty wrap, rem type, and the native dialog came from the guides.
+- **Verdict**: helped
+
+### 2026-12-19: Slightly larger cabinet Snake cells
+
+- **Context**: [Snake rules](https://github.com/dshijakovskiTDL/game-dev-lab/issues/9), branch `prototype/snake-rules`
+- **Queries**: `resize canvas to container` → `export-html-media-from-canvas`, `expose-canvas-content-to-browser-features`, `fluid-scaling`, `large-scene-rendering`, `responsive-design`, `interactive-content-in-3d-scenes`, `apply-webgl-shaders`, `css-layout`, `2d-panning`, `single-line-overflow`.
+- **Retrieved**: `fluid-scaling`, `responsive-design`, `css-layout`
+- **What it changed**: Cabinet rows dropped from 12 to 11 when the Grid control is on 16, so each square cell is a little larger and still fits the play area. Cell size stays in the play area's CSS pixels, not `cqi`. The canvas stays `display: block`.
+- **Would I have done this anyway?**: yes. Larger cabinet cells were the request. The guides did not change the row-count arithmetic.
+- **Verdict**: neutral
+
+### 2026-12-19: Rectangular small screen and whole Snake cells
+
+- **Context**: [Snake rules](https://github.com/dshijakovskiTDL/game-dev-lab/issues/9), branch `prototype/snake-rules`; small-screen rim also on `prototype/games-shell`
+- **Queries**: `clip overflow rounded` → `overflow-clipping-control`, `single-line-overflow`, `element-shape`, `custom-text-decorations`, `css-layout`, `scoped-component-transitions`, `complex-shapes`, `breadcrumbs`, `progress`, `skeleton`; `resize canvas to container` → `export-html-media-from-canvas`, `expose-canvas-content-to-browser-features`, `fluid-scaling`, `large-scene-rendering`, `responsive-design`, `interactive-content-in-3d-scenes`, `apply-webgl-shaders`, `css-layout`, `2d-panning`, `single-line-overflow`.
+- **Retrieved**: `overflow-clipping-control`, `element-shape`, `complex-shapes`, `css-layout`, `fluid-scaling`, `responsive-design`
+- **What it changed**: The small-screen squircle was coming from the cabinet shell, which stays `display: contents` but still clips descendants to its squircle. Small layout now clears that shell's `border-radius` and `corner-shape`, and the screen uses `clip-path: inset(0)` with `overflow: clip`. `corner-shape` works with `border-radius` ("`corner-shape` works together with `border-radius`"). The board now uses whole square cells that fit inside the play area, scaled to the screen, with no overflow and no half cells. Cabinet rows drop to 75% of the selected grid so each cell is larger. Cell size stays in play-area CSS pixels. The canvas stays `display: block`.
+- **Would I have done this anyway?**: partially. A rectangular small screen, whole cells, and larger cabinet cells were the request. Clearing the contents-shell squircle and clipping without a scroll container came from the guides.
+- **Verdict**: helped
+
+### 2026-12-19: Cabinet square cells, small-screen rim, chrome spacing
+
+- **Context**: [Snake rules](https://github.com/dshijakovskiTDL/game-dev-lab/issues/9), branch `prototype/snake-rules`; small-screen rim also on `prototype/games-shell`
+- **Queries**: `clip overflow rounded` → `overflow-clipping-control`, `single-line-overflow`, `element-shape`, `custom-text-decorations`, `css-layout`, `scoped-component-transitions`, `complex-shapes`, `breadcrumbs`, `progress`, `skeleton`; `equal padding spacing` → `precise-text-alignment`, `equal-width-text-lines`, `fluid-scaling`, `respect-os-text-scale`, `typography`, `forms`, `css-layout`, `overflow-clipping-control`, `state-aware-sticky-headers`, `form-factor-adaptation`; `resize canvas to container` → `export-html-media-from-canvas`, `expose-canvas-content-to-browser-features`, `fluid-scaling`, `large-scene-rendering`, `responsive-design`, `interactive-content-in-3d-scenes`, `apply-webgl-shaders`, `css-layout`, `2d-panning`, `single-line-overflow`.
+- **Retrieved**: `overflow-clipping-control`, `element-shape`, `precise-text-alignment`, `css-layout`, `fluid-scaling`, `responsive-design`
+- **What it changed**: Small screens drop the squircle rim: `corner-shape: square`, `border-radius: 0`, and `overflow: clip`. `corner-shape` works with `border-radius` ("`corner-shape` works together with `border-radius`"). Cabinet and small screen each fill their own play area with square cells that span the play-area height; they no longer share one cell count. Cell size stays in play-area CSS pixels. The canvas stays `display: block`. Screen chrome padding is equal above and below the labels, and on the cabinet the bottom pad also covers the glass rim so the gap to the top of the screen matches the gap to the top of the grid. `precise-text-alignment` did not trim the chrome labels: the strip is two lines, and trimming is "best suited for headings, buttons, and UI labels".
+- **Would I have done this anyway?**: partially. Square cabinet cells, no small-screen squircle, and equal chrome gaps were the request. Clearing `corner-shape`, clipping without a scroll container, and leaving the two-line chrome untrimmed came from the guides.
+- **Verdict**: helped
+
+### 2026-12-19: Small-screen Snake board fill and square screen corners
+
+- **Context**: [Snake rules](https://github.com/dshijakovskiTDL/game-dev-lab/issues/9), branch `prototype/snake-rules`; small-screen corner change also on `prototype/games-shell`
+- **Queries**: `clip overflow rounded` → `overflow-clipping-control`, `single-line-overflow`, `element-shape`, `custom-text-decorations`, `css-layout`, `scoped-component-transitions`, `complex-shapes`, `breadcrumbs`, `progress`, `skeleton`; `resize canvas to container` → `export-html-media-from-canvas`, `expose-canvas-content-to-browser-features`, `fluid-scaling`, `large-scene-rendering`, `responsive-design`, `interactive-content-in-3d-scenes`, `apply-webgl-shaders`, `css-layout`, `2d-panning`, `single-line-overflow`.
+- **Retrieved**: `overflow-clipping-control`, `element-shape`, `complex-shapes`, `css-layout`, `fluid-scaling`, `responsive-design`
+- **What it changed**: The small-screen board again fills the play area under the screen chrome, with square cells spanning the play-area height down to the bottom edge. The cabinet uses that same cell count. Small screens drop the squircle: `corner-shape` works with `border-radius`, and a leftover `corner-shape: squircle` was still rounding the screen after `border-radius: 0` ("`corner-shape` works together with `border-radius`: `border-radius` defines the sizing, while `corner-shape` defines the shape of the corners"). The small screen clips with `overflow: clip` ("Use `overflow: clip` to clip content **without** establishing a scroll container"). Cell size stays in play-area CSS pixels. `overflow-clip-margin` was not used: support is still limited.
+- **Would I have done this anyway?**: partially. Filling the small-screen board and matching the cabinet count were the request. Clearing the leftover squircle and clipping without a scroll container came from the guides.
+- **Verdict**: helped
+
+### 2026-12-19: Shared Snake cell count and screen chrome spacing
+
+- **Context**: [Snake rules](https://github.com/dshijakovskiTDL/game-dev-lab/issues/9), branch `prototype/snake-rules`
+- **Queries**: `resize canvas to container` → `export-html-media-from-canvas`, `expose-canvas-content-to-browser-features`, `fluid-scaling`, `large-scene-rendering`, `responsive-design`, `interactive-content-in-3d-scenes`, `apply-webgl-shaders`, `css-layout`, `2d-panning`, `single-line-overflow`; `align toolbar spacing` → `toolbar`, `css-layout`, `equal-width-text-lines`, `precise-text-alignment`, `typography`, `form-factor-adaptation`, `fluid-scaling`, `icons`, `respect-os-text-scale`, `content-first-noise-reduction`; `fluid scaling layout` → `fluid-scaling`, `respect-os-text-scale`, `css-layout`, `typography`, `form-factor-adaptation`, `equal-width-text-lines`, `responsive-design`, `size-aware-styling`, `interactions-in-complex-layouts`, `navbar`; `letterbox media in container` → `fluid-scaling`, `size-aware-styling`, `form-factor-adaptation`, `card`, `selector-atrule-combinations`, `skeleton`, `css-layout`, `responsive-design`, `overflow-clipping-control`, `responsive-table`.
+- **Retrieved**: `fluid-scaling`, `responsive-design`, `css-layout`, `toolbar`, `precise-text-alignment`, `form-factor-adaptation`
+- **What it changed**: Cabinet and small screen now share one Snake cell count, taken from the landscape small-screen board, then scaled to each play area. Cell size still comes from the play area's CSS pixels, not `cqi`. The canvas stays `display: block`. The screen chrome now uses equal `2.2cqi` padding above and below, so the gap to the screen edge matches the gap to the grid. `precise-text-alignment` did not trim the chrome labels: the strip is two lines, and the guide says trimming is "best suited for headings, buttons, and UI labels". `toolbar` did not apply to the screen chrome: a toolbar is "only for controls that act on something else". The play area still clips with `overflow: clip`.
+- **Would I have done this anyway?**: partially. Matching the cabinet cell count and evening the chrome gaps were the request. Keeping game units in CSS pixels, the block canvas, and leaving the chrome as a labelled strip rather than a toolbar came from the guides.
+- **Verdict**: neutral
+
 ### 2026-12-19: Keep the Snake board inside the screen
 
 - **Context**: [Snake rules](https://github.com/dshijakovskiTDL/game-dev-lab/issues/9), branch `prototype/snake-rules`
