@@ -2,19 +2,17 @@
 <!--
   PROTOTYPE, throw me away. Lives only on the prototype/flappy-potato-rules branch.
 
-  Forked from prototype/games-shell. Flappy Potato is playable on a canvas in
-  the play area. The Flappy toolbar flips the open rules and looks so they can
-  be felt. Snake and Circle Drawer stay still placeholders.
+  Forked from prototype/games-shell. This prototype is Flappy Potato only.
+  The toolbar flips layout, screen, and a hitbox overlay. Pipe hitboxes include the wider pipe ends.
+  The play canvas stays transparent so the glass-well CRT scanlines show during play.
+  The potato uses the two wing frames and tilts with vertical speed.
 
   If the layout changes between cabinet and small screen during Flappy Potato,
   Restart the current level on the new play area.
 
-  Params: ?variant=A|B|C  ?layout=auto|cabinet|small  ?minigame=snake|flappy|circle
-          ?screen=start|intro|play|miss|complete|loss|passed|cutoff|pause
-          ?accuracy=0-40|41-80|81-90|91-99|100  ?line=0..4  ?attempt=1..5
-          ?feel=floaty|classic|heavy  ?gap=tight|mid|wide  ?speed=slow|mid|fast
-          ?ramp=0|1  ?ceiling=loss|bounce|open  ?hit=tight|soft  ?hover=0|1
-          ?look=pixel|round|emoji  ?pass=center|clear  ?boxes=0|1
+  Params: ?variant=A|B|C  ?layout=auto|cabinet|small
+          ?screen=start|intro|play|complete|loss|pause
+          ?boxes=0|1
   Run: open this file, or serve this folder.
 -->
 <html lang="en">
@@ -59,6 +57,8 @@
 @property --scene-accent-2 { syntax: "<color>"; inherits: true; initial-value: #ffd0d3; }
 @property --scene-text { syntax: "<color>"; inherits: true; initial-value: #fff5f5; }
 @property --scene-hole { syntax: "<color>"; inherits: true; initial-value: #120e38; }
+@property --flappy-grass { syntax: "<color>"; inherits: true; initial-value: #ff8a90; }
+@property --flappy-grass-ink { syntax: "<color>"; inherits: true; initial-value: #2a0610; }
 *, *::before, *::after { box-sizing: border-box; }
 html, body { margin: 0; block-size: 100%; }
 body {
@@ -167,10 +167,10 @@ html[data-layout="small"][data-minigame="snake"][data-phase="play"] .touch { dis
    D  Game Boy: molded plastic shell, recessed screen, controls in wells
    ===================================================================== */
  body {
-  --ratio: 1.20;
-  --rows: 22% 1fr 21%;
-  --face: 80.5cqi;
-  --max-h: 620px;
+  --ratio: 1.291;
+  --rows: 18.3% 1fr 17.45%;
+  --face: 84.33cqi;
+  --max-h: 692px;
   --shell-top: #c41e2a;
   --shell-mid: #7a1018;
   --shell-bottom: #3d0810;
@@ -198,6 +198,8 @@ html[data-layout="small"][data-minigame="snake"][data-phase="play"] .touch { dis
   --scene-accent: #ffe14a;
   --scene-accent-2: #ffd0d3;
   --scene-text: #fff5f5;
+  --flappy-grass: #ff8a90;
+  --flappy-grass-ink: #2a0610;
   --scene-glow: none;
   --menu-scrim: rgb(12 8 40 / 0.55);
   --menu-bg: #7a1018;
@@ -211,7 +213,7 @@ html[data-layout="small"][data-minigame="snake"][data-phase="play"] .touch { dis
   --menu-hi-bg: #ffe14a;
   --menu-hi-fg: #2a0610;
   font-family: "VT323", monospace;
-  transition-property: --shell-top, --shell-mid, --shell-bottom, --ink, --btn, --btn-ink, --btn-down, --well, --stick-well, --speaker, --glass-rim, --glass-hi, --glass-mid, --glass-lo, --hud-accent, --bar, --bar-track, --drift, --drift-deep, --menu-bg, --menu-fg, --menu-hi-bg, --menu-hi-fg, --scene-fg, --scene-accent, --scene-accent-2, --scene-text, --scene-hole;
+  transition-property: --shell-top, --shell-mid, --shell-bottom, --ink, --btn, --btn-ink, --btn-down, --well, --stick-well, --speaker, --glass-rim, --glass-hi, --glass-mid, --glass-lo, --hud-accent, --bar, --bar-track, --drift, --drift-deep, --menu-bg, --menu-fg, --menu-hi-bg, --menu-hi-fg, --scene-fg, --scene-accent, --scene-accent-2, --scene-text, --scene-hole, --flappy-grass, --flappy-grass-ink;
   transition-duration: 0.45s;
   transition-timing-function: ease;
 }
@@ -239,6 +241,8 @@ html[data-variant="B"] body {
   --scene-accent: #ff5cad;
   --scene-accent-2: #ffe14a;
   --scene-text: #e7f8ff;
+  --flappy-grass: #5ad4ff;
+  --flappy-grass-ink: #120e38;
   --drift: #b7cff8;
   --drift-deep: #7f9fe0;
 }
@@ -266,6 +270,8 @@ html[data-variant="C"] body {
   --scene-accent: #ffd36a;
   --scene-accent-2: #ffe9a0;
   --scene-text: #e8fff8;
+  --flappy-grass: #7dffe8;
+  --flappy-grass-ink: #041c18;
   --drift: #b7ebe4;
   --drift-deep: #5aada0;
 }
@@ -670,7 +676,7 @@ html[data-layout="small"] .b-screen::after { display: none; }
   letter-spacing: 0.08em;
   pointer-events: none;
 }
-html[data-layout="small"][data-minigame="flappy"][data-phase="play"] .tap-hint { display: block; }
+html[data-layout="small"][data-minigame="flappy"][data-phase="play"] .tap-hint { display: none; }
 .d-mark-btn { display: none; }
 .d-mark-btn {
   place-items: center;
@@ -705,7 +711,6 @@ html[data-layout="small"][data-overlay-open] .d-mark-btn { display: none; }
 html[data-minigame="flappy"] .d-screen { grid-template-rows: auto minmax(0, 1fr); }
 html[data-minigame="flappy"] .d-hud { grid-area: 1 / 1; }
 html[data-minigame="flappy"] .playfield { grid-area: 2 / 1; }
-html[data-minigame="flappy"] .screen.is-jump .playfield { filter: brightness(1.12); }
 
 .flappy-canvas {
   inline-size: 100%;
@@ -715,6 +720,8 @@ html[data-minigame="flappy"] .screen.is-jump .playfield { filter: brightness(1.1
   min-inline-size: 0;
   min-block-size: 0;
   display: block;
+  background: transparent;
+  image-rendering: pixelated;
   touch-action: manipulation;
 }
 html[data-minigame="flappy"] .playfield { overflow: clip; position: relative; }
@@ -722,20 +729,26 @@ html[data-minigame="flappy"][data-phase="play"] .screen { touch-action: manipula
 .flappy-wait {
   position: absolute;
   inset-inline: 8%;
-  bottom: 14%;
+  top: 58%;
+  bottom: auto;
   z-index: 1;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  min-block-size: 0;
   margin: 0;
+  padding: 0;
   color: var(--scene-text);
-  font: 1.45rem/1.2 "VT323", monospace;
+  font: 550 clamp(1.05rem, 3.8cqi, 1.5rem)/1.15 "VT323", monospace;
   text-align: center;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
+  text-box: trim-both cap alphabetic;
   pointer-events: none;
 }
-html[data-layout="small"] .flappy-wait { bottom: 22%; }
+.flappy-wait[hidden] { display: none; }
 html[data-minigame="flappy"] .screen.is-clear .playfield { filter: brightness(1.18); }
 @media (prefers-reduced-motion: reduce) {
-  html[data-minigame="flappy"] .screen.is-jump .playfield,
   html[data-minigame="flappy"] .screen.is-clear .playfield { filter: none; }
 }
 .d-transport {
@@ -781,6 +794,7 @@ html[data-layout="small"] .d-transport { display: none; }
     color: CanvasText;
   }
   .coin-slot-hint { color: CanvasText; }
+  .flappy-wait { color: CanvasText; }
   .b-cab::after { display: none; }
   .d-mark { forced-color-adjust: none; }
   .rotate-prompt {
@@ -1526,79 +1540,19 @@ html[data-confirm-open] .pause-confirm {
     </div>
   </div>
   <span class="proto-sep" role="separator" aria-orientation="vertical"></span>
-  <div class="proto-group" role="group" aria-label="Minigame">
-    <span class="proto-label" id="minigame-label">Minigame</span>
-    <div class="proto-seg" role="group" aria-labelledby="minigame-label">
-      <button type="button" data-minigame-opt="snake" aria-pressed="true">Snake</button>
-      <button type="button" data-minigame-opt="flappy" aria-pressed="false">Flappy Potato</button>
-      <button type="button" data-minigame-opt="circle" aria-pressed="false">Circle Drawer</button>
-    </div>
-  </div>
-  <span class="proto-sep" role="separator" aria-orientation="vertical"></span>
   <div class="proto-group" role="group" aria-label="Screen">
     <label class="proto-label" for="screen-select">Screen</label>
     <select id="screen-select" data-param="screen">
-      <option>start</option><option>intro</option><option>play</option><option>miss</option><option>complete</option><option>loss</option><option>passed</option><option>cutoff</option><option>pause</option>
+      <option>start</option><option>intro</option><option>play</option><option>complete</option><option>loss</option><option>pause</option>
     </select>
   </div>
-  <div class="proto-group" role="group" aria-label="Flappy Potato rules" data-flappy-tools hidden>
-    <span class="proto-sep" role="separator" aria-orientation="vertical"></span>
-    <span class="proto-label" id="flappy-feel-label">Feel</span>
-    <div class="proto-seg" role="group" aria-labelledby="flappy-feel-label">
-      <button type="button" data-flappy-opt="feel" data-value="floaty" aria-pressed="false">Float</button>
-      <button type="button" data-flappy-opt="feel" data-value="classic" aria-pressed="true">Classic</button>
-      <button type="button" data-flappy-opt="feel" data-value="heavy" aria-pressed="false">Heavy</button>
-    </div>
-    <span class="proto-label" id="flappy-gap-label">Gap</span>
-    <div class="proto-seg" role="group" aria-labelledby="flappy-gap-label">
-      <button type="button" data-flappy-opt="gap" data-value="tight" aria-pressed="false">Tight</button>
-      <button type="button" data-flappy-opt="gap" data-value="mid" aria-pressed="true">Mid</button>
-      <button type="button" data-flappy-opt="gap" data-value="wide" aria-pressed="false">Wide</button>
-    </div>
-    <span class="proto-label" id="flappy-speed-label">Speed</span>
-    <div class="proto-seg" role="group" aria-labelledby="flappy-speed-label">
-      <button type="button" data-flappy-opt="speed" data-value="slow" aria-pressed="false">Slow</button>
-      <button type="button" data-flappy-opt="speed" data-value="mid" aria-pressed="true">Mid</button>
-      <button type="button" data-flappy-opt="speed" data-value="fast" aria-pressed="false">Fast</button>
-    </div>
-    <button type="button" class="proto-action" data-flappy-toggle="ramp" aria-pressed="false">Ramp</button>
-    <span class="proto-label" id="flappy-ceiling-label">Ceiling</span>
-    <div class="proto-seg" role="group" aria-labelledby="flappy-ceiling-label">
-      <button type="button" data-flappy-opt="ceiling" data-value="loss" aria-pressed="true">Loss</button>
-      <button type="button" data-flappy-opt="ceiling" data-value="bounce" aria-pressed="false">Bounce</button>
-      <button type="button" data-flappy-opt="ceiling" data-value="open" aria-pressed="false">Open</button>
-    </div>
-    <span class="proto-label" id="flappy-hit-label">Hit</span>
-    <div class="proto-seg" role="group" aria-labelledby="flappy-hit-label">
-      <button type="button" data-flappy-opt="hit" data-value="tight" aria-pressed="false">Tight</button>
-      <button type="button" data-flappy-opt="hit" data-value="soft" aria-pressed="true">Soft</button>
-    </div>
-    <button type="button" class="proto-action" data-flappy-toggle="hover" aria-pressed="true">Hover</button>
-    <span class="proto-label" id="flappy-pass-label">Pass</span>
-    <div class="proto-seg" role="group" aria-labelledby="flappy-pass-label">
-      <button type="button" data-flappy-opt="pass" data-value="center" aria-pressed="true">Center</button>
-      <button type="button" data-flappy-opt="pass" data-value="clear" aria-pressed="false">Clear</button>
-    </div>
-    <span class="proto-label" id="flappy-look-label">Look</span>
-    <div class="proto-seg" role="group" aria-labelledby="flappy-look-label">
-      <button type="button" data-flappy-opt="look" data-value="pixel" aria-pressed="false">Pixel</button>
-      <button type="button" data-flappy-opt="look" data-value="round" aria-pressed="true">Round</button>
-      <button type="button" data-flappy-opt="look" data-value="emoji" aria-pressed="false">Emoji</button>
-    </div>
-    <button type="button" class="proto-action" data-flappy-toggle="boxes" aria-pressed="false">Boxes</button>
-  </div>
-  <div class="proto-group" role="group" aria-label="Circle Drawer" data-circle-tools hidden>
-    <span class="proto-sep" role="separator" aria-orientation="vertical"></span>
-    <label class="proto-label" for="miss-accuracy">Accuracy</label>
-    <select id="miss-accuracy" data-param="accuracy"><option value="0-40">0–40%</option><option value="41-80">41–80%</option><option value="81-90">81–90%</option><option value="91-99">91–99%</option><option value="100">100%</option></select>
-    <button type="button" class="proto-action" data-random-miss>Random line</button>
-    <button type="button" class="proto-action" data-next-attempt>Next attempt</button>
-  </div>
+  <span class="proto-sep" role="separator" aria-orientation="vertical"></span>
+  <button type="button" class="proto-action" data-flappy-toggle="boxes" aria-pressed="true">Show hitbox</button>
   <span class="state" data-state></span>
   <button type="button" class="proto-action" data-help aria-expanded="false" aria-controls="proto-help">Keys</button>
   <button type="button" class="proto-action" data-hide aria-label="Hide prototype bar" title="Hide"><span aria-hidden="true">&times;</span></button>
   <div id="proto-help" class="proto-help" hidden>
-    <p>Play: Space jumps in Flappy Potato. On a small screen, tap anywhere. Esc pauses. Flappy tools restart the current level. Arrow keys move the bar while the grip has focus. H hides the bar.</p>
+    <p>Play: Space jumps in Flappy Potato. On a small screen, tap anywhere. Esc pauses. Show hitbox draws the potato and pipe hitboxes, including the wider pipe ends. Arrow keys move the bar while the grip has focus. H hides the bar.</p>
     <div class="proto-nudge">
       <button type="button" class="proto-action" data-nudge="0,-80">Move up</button>
       <button type="button" class="proto-action" data-nudge="-80,0">Move left</button>
@@ -1624,7 +1578,7 @@ const LEVELS = {
   flappy: { n: 2, level: 'Intermediate', minigame: 'Flappy Potato', p: 0.4, goal: 'Pass through 5 sets of pipes', complete: 'Phew, made it out the pipes...<br>Flappy Potato complete!', loss: 'Potato dropped, potato sad.' },
   circle: { n: 3, level: 'Senior', minigame: 'Circle Drawer', p: 0.73, goal: 'Draw a circle... if you can', complete: 'Now THAT is a circle....<br>Circle Drawer complete!', loss: '' },
 };
-const SCREENS = ['start', 'intro', 'play', 'miss', 'complete', 'loss', 'passed', 'cutoff', 'pause'];
+const SCREENS = ['start', 'intro', 'play', 'complete', 'loss', 'pause'];
 const ACCURACY_BANDS = ['0-40', '41-80', '81-90', '91-99', '100'];
 const MISS_LINES = {
   '0-40': [
@@ -1680,7 +1634,7 @@ const params = new URLSearchParams(location.search);
 const state = {
   variant: LOOKS.some(look => look.key === params.get('variant')) ? params.get('variant') : 'A',
   layout: params.get('layout') ?? 'auto',
-  minigame: LEVELS[params.get('minigame')] ? params.get('minigame') : 'flappy',
+  minigame: 'flappy',
   overlay: params.get('screen') === 'pause' || params.get('overlay') === 'pause',
   minH: Math.min(960, Math.max(640, Number(params.get('minh')) || 760)),
   screen: SCREENS.includes(params.get('screen')) ? params.get('screen') : 'start',
@@ -1691,18 +1645,7 @@ const state = {
   confirmMessage: '',
   count: 5,
   resume: params.get('screen') === 'miss' ? 'miss' : 'play',
-  flappy: {
-    feel: ['floaty', 'classic', 'heavy'].includes(params.get('feel')) ? params.get('feel') : 'classic',
-    gap: ['tight', 'mid', 'wide'].includes(params.get('gap')) ? params.get('gap') : 'mid',
-    speed: ['slow', 'mid', 'fast'].includes(params.get('speed')) ? params.get('speed') : 'mid',
-    ramp: params.get('ramp') === '1',
-    ceiling: ['loss', 'bounce', 'open'].includes(params.get('ceiling')) ? params.get('ceiling') : 'loss',
-    hit: ['tight', 'soft'].includes(params.get('hit')) ? params.get('hit') : 'soft',
-    hover: params.get('hover') !== '0',
-    look: ['pixel', 'round', 'emoji'].includes(params.get('look')) ? params.get('look') : 'round',
-    pass: ['center', 'clear'].includes(params.get('pass')) ? params.get('pass') : 'center',
-    boxes: params.get('boxes') === '1',
-  },
+  showHitboxes: params.get('boxes') !== '0',
 };
 let countTimer = 0;
 let cutoffTimer = 0;
@@ -1823,7 +1766,7 @@ function storyMarkup() {
     return `<div class="story-copy"><h2 tabindex="-1">${lvl.complete}</h2></div>${promptMarkup()}`;
   }
   if (state.screen === 'loss') {
-    const line = lvl.loss || 'Circle Drawer has no loss screen.';
+    const line = (state.minigame === 'flappy' && flappyGame?.lossLine) || lvl.loss || 'Circle Drawer has no loss screen.';
     return `<div class="story-copy"><h2 tabindex="-1">${line}</h2></div>${promptMarkup()}`;
   }
   if (state.screen === 'passed') {
@@ -1930,7 +1873,7 @@ function playPhase() {
 }
 
 function cabinetSize() {
-  const height = parseFloat(getComputedStyle(document.body).getPropertyValue('--max-h')) || 620;
+  const height = parseFloat(getComputedStyle(document.body).getPropertyValue('--max-h')) || 692;
   return { width: height * cabinetRatio(), height };
 }
 
@@ -1951,7 +1894,7 @@ function stateText() {
 }
 
 function render() {
-  if (state.screen === 'miss') state.minigame = 'circle';
+  state.minigame = 'flappy';
   const root = document.documentElement;
   root.dataset.variant = state.variant;
   root.dataset.layout = resolvedLayout();
@@ -1967,7 +1910,7 @@ function render() {
   const wideFlappy = state.minigame === 'flappy' && resolvedLayout() !== 'small';
   const playfield = app.querySelector('[data-playfield]');
   if (flappyOnScreen()) {
-    playfield.innerHTML = `<canvas class="flappy-canvas" role="img" aria-label="Flappy Potato play area"></canvas><p class="flappy-wait" hidden>Press to jump</p>`;
+    playfield.innerHTML = `<canvas class="flappy-canvas" role="img" aria-label="Flappy Potato play area"></canvas><p class="flappy-wait" hidden>${resolvedLayout() === 'small' ? 'Press ANYWHERE to jump' : 'Press SPACE to jump'}</p>`;
   } else {
     playfield.innerHTML = wideFlappy
       ? `<svg class="scene" viewBox="0 0 848 400" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${lvl.minigame} placeholder"><rect width="848" height="400" fill="var(--scene-bg)"/>${scene(state.minigame)}</svg>`
@@ -1993,23 +1936,8 @@ function render() {
   document.querySelectorAll('[data-layout-opt]').forEach(button => {
     button.setAttribute('aria-pressed', String(button.dataset.layoutOpt === state.layout));
   });
-  document.querySelectorAll('[data-minigame-opt]').forEach(button => {
-    button.setAttribute('aria-pressed', String(button.dataset.minigameOpt === state.minigame));
-  });
   document.querySelector('[data-param="screen"]').value = state.screen;
-  const flappyTools = document.querySelector('[data-flappy-tools]');
-  flappyTools.hidden = state.minigame !== 'flappy';
-  document.querySelectorAll('[data-flappy-opt]').forEach(button => {
-    button.setAttribute('aria-pressed', String(state.flappy[button.dataset.flappyOpt] === button.dataset.value));
-  });
-  document.querySelectorAll('[data-flappy-toggle]').forEach(button => {
-    button.setAttribute('aria-pressed', String(Boolean(state.flappy[button.dataset.flappyToggle])));
-  });
-  const circleTools = document.querySelector('[data-circle-tools]');
-  circleTools.hidden = state.minigame !== 'circle';
-  document.querySelector('[data-param="accuracy"]').value = state.accuracy;
-  document.querySelector('[data-random-miss]').setAttribute('aria-disabled', String(state.screen !== 'miss' || state.accuracy === '100'));
-  document.querySelector('[data-next-attempt]').setAttribute('aria-disabled', String(state.screen !== 'miss' || state.attempt >= MAX_ATTEMPTS));
+  document.querySelector('[data-flappy-toggle="boxes"]').setAttribute('aria-pressed', String(state.showHitboxes));
   poseCabinet();
 
   if (state.overlay) {
@@ -2027,24 +1955,7 @@ function render() {
   announceMiss();
   syncFlappy();
 
-  const next = new URLSearchParams({ variant: state.variant, layout: state.layout, minigame: state.minigame, screen: state.screen });
-  if (state.screen === 'miss') {
-    next.set('accuracy', state.accuracy);
-    next.set('line', String(state.line));
-    next.set('attempt', String(state.attempt));
-  }
-  if (state.minigame === 'flappy') {
-    next.set('feel', state.flappy.feel);
-    next.set('gap', state.flappy.gap);
-    next.set('speed', state.flappy.speed);
-    next.set('ramp', state.flappy.ramp ? '1' : '0');
-    next.set('ceiling', state.flappy.ceiling);
-    next.set('hit', state.flappy.hit);
-    next.set('hover', state.flappy.hover ? '1' : '0');
-    next.set('look', state.flappy.look);
-    next.set('pass', state.flappy.pass);
-    next.set('boxes', state.flappy.boxes ? '1' : '0');
-  }
+  const next = new URLSearchParams({ variant: state.variant, layout: state.layout, screen: state.screen, boxes: state.showHitboxes ? '1' : '0' });
   history.replaceState(null, '', `?${next}`);
 
   clearInterval(countTimer);
@@ -2101,13 +2012,10 @@ function poseCabinet() {
 function jumpFace() {
   state.face = Math.random() < 0.5 ? 'A' : 'B';
   poseCabinet();
-  const screen = document.querySelector('.screen');
-  screen?.classList.add('is-jump');
   clearTimeout(faceTimer);
   faceTimer = setTimeout(() => {
     state.face = null;
     poseCabinet();
-    screen?.classList.remove('is-jump');
   }, 220);
 }
 
@@ -2131,38 +2039,15 @@ drift.classList.toggle('is-on', !matchMedia('(prefers-reduced-motion: reduce)').
 document.querySelector('.proto-bar').addEventListener('click', event => {
   const layout = event.target.closest('[data-layout-opt]');
   if (layout) { state.layout = layout.dataset.layoutOpt; render(); return; }
-  const minigame = event.target.closest('[data-minigame-opt]');
-  if (minigame) { state.minigame = minigame.dataset.minigameOpt; render(); }
+  const boxes = event.target.closest('[data-flappy-toggle="boxes"]');
+  if (!boxes) return;
+  state.showHitboxes = !state.showHitboxes;
+  render();
 });
 document.querySelector('[data-param="screen"]').addEventListener('change', e => {
   state.screen = e.target.value;
   state.overlay = state.screen === 'pause';
-  if (state.screen === 'miss') state.minigame = 'circle';
   hideConfirm();
-  render();
-});
-document.querySelector('[data-param="accuracy"]').addEventListener('change', e => {
-  state.accuracy = e.target.value;
-  state.screen = 'miss';
-  state.minigame = 'circle';
-  state.overlay = false;
-  pickMissLine();
-  hideConfirm();
-  render();
-});
-document.querySelector('[data-random-miss]').addEventListener('click', event => {
-  if (event.currentTarget.getAttribute('aria-disabled') === 'true') return;
-  if (state.screen !== 'miss' || state.accuracy === '100') return;
-  pickMissLine(state.line);
-  render();
-});
-document.querySelector('[data-next-attempt]').addEventListener('click', event => {
-  if (event.currentTarget.getAttribute('aria-disabled') === 'true') return;
-  if (state.screen !== 'miss' || state.attempt >= MAX_ATTEMPTS) return;
-  state.attempt += 1;
-  const bands = ACCURACY_BANDS.filter(band => band !== '100');
-  state.accuracy = bands[Math.floor(Math.random() * bands.length)];
-  pickMissLine();
   render();
 });
 document.getElementById('app').addEventListener('click', e => {
@@ -2397,13 +2282,7 @@ function advanceStory() {
 }
 
 function continueRun() {
-  if (state.minigame === 'snake') state.minigame = 'flappy';
-  else if (state.minigame === 'flappy') state.minigame = 'circle';
-  else {
-    goTo('passed');
-    return;
-  }
-  goTo('intro');
+  goTo('start');
 }
 
 function placePauseDialog() {
@@ -2480,13 +2359,12 @@ addEventListener('resize', () => {
 });
 
 const FLAPPY_GOAL = 5;
-const FLAPPY_FEEL = {
-  floaty: { gravity: 1.85, flap: -0.52, terminal: 0.82 },
-  classic: { gravity: 2.55, flap: -0.62, terminal: 1.05 },
-  heavy: { gravity: 3.35, flap: -0.74, terminal: 1.28 },
-};
-const FLAPPY_GAP = { tight: 0.24, mid: 0.32, wide: 0.4 };
-const FLAPPY_SPEED = { slow: 0.28, mid: 0.38, fast: 0.5 };
+const FLAPPY_FEEL = { gravity: 1.85, flap: -0.52, terminal: 0.82 };
+const FLAPPY_GAP = 0.26;
+const FLAPPY_SPEED = 0.28;
+const FLAPPY_PIPE_W = 0.16;
+const FLAPPY_GAP_BAND = 0.24;
+const FLAPPY_GAP_STEP = 0.10;
 let flappyGame = null;
 let flappyRaf = 0;
 let flappyLastTs = 0;
@@ -2514,29 +2392,41 @@ function announceFlappy(text) {
 }
 
 function flappyMetrics(cssW, cssH) {
-  const groundH = Math.max(18, cssH * 0.08);
-  const radius = Math.max(10, cssH * 0.045);
+  const groundH = Math.max(28, cssH * 0.09);
+  const playH = cssH - groundH;
+  const pixel = Math.max(1.5, playH * 0.11 / 28);
   return {
     cssW,
     cssH,
     groundH,
-    playH: cssH - groundH,
-    radius,
-    hitR: radius * (state.flappy.hit === 'soft' ? 0.72 : 0.94),
+    playH,
+    pixel,
     potatoX: cssW * 0.28,
-    pipeW: Math.max(28, cssW * 0.12),
-    gap: cssH * FLAPPY_GAP[state.flappy.gap],
+    pipeW: Math.max(36, cssW * FLAPPY_PIPE_W),
+    pipeLipOut: Math.max(6, cssW * 0.012),
+    pipeLipH: Math.max(12, cssH * 0.045),
+    gap: cssH * FLAPPY_GAP,
     spacing: cssW * 0.58,
   };
 }
 
 function spawnFlappyPipe(game, x) {
+  if (game.spawned >= FLAPPY_GOAL) return;
   const m = game.metrics;
-  const margin = m.gap * 0.55 + m.radius;
-  const minY = margin;
-  const maxY = m.playH - margin;
-  const gapY = minY + Math.random() * Math.max(8, maxY - minY);
+  const margin = m.gap / 2 + potatoHitHalfH(m);
+  const mid = m.playH * 0.5;
+  const spread = m.playH * FLAPPY_GAP_BAND;
+  const last = game.pipesOnScreen.at(-1);
+  const pickGapY = () => Math.min(m.playH - margin, Math.max(margin, mid + (Math.random() * 2 - 1) * spread));
+  let gapY = pickGapY();
+  if (last) {
+    const minDelta = m.playH * FLAPPY_GAP_STEP;
+    for (let i = 0; i < 8 && Math.abs(gapY - last.gapY) < minDelta; i += 1) {
+      gapY = pickGapY();
+    }
+  }
   game.pipesOnScreen.push({ x, gapY, scored: false });
+  game.spawned += 1;
 }
 
 function resetFlappyGame(cssW, cssH) {
@@ -2547,8 +2437,10 @@ function resetFlappyGame(cssW, cssH) {
     vy: 0,
     rot: 0,
     hoverT: 0,
-    waiting: state.flappy.hover,
+    flapT: 0,
+    waiting: true,
     pipes: 0,
+    spawned: 0,
     pipesOnScreen: [],
     scroll: 0,
     lost: false,
@@ -2570,6 +2462,7 @@ function sizeFlappyCanvas() {
   const height = Math.round(cssH * dpr);
   canvas.style.inlineSize = `${cssW}px`;
   canvas.style.blockSize = `${cssH}px`;
+  field.style.setProperty('--flappy-ground', `${Math.max(28, cssH * 0.09)}px`);
   if (canvas.width !== width || canvas.height !== height) {
     canvas.width = width;
     canvas.height = height;
@@ -2592,44 +2485,116 @@ function cssFlappyColor(name, fallback) {
   return value || fallback;
 }
 
-function circleHitsRect(cx, cy, r, x, y, w, h) {
-  const nx = Math.max(x, Math.min(cx, x + w));
-  const ny = Math.max(y, Math.min(cy, y + h));
-  const dx = cx - nx;
-  const dy = cy - ny;
-  return dx * dx + dy * dy <= r * r;
+const POTATO_SPRITE = {
+  w: 26,
+  h: 28,
+  pivotX: 12.5,
+  pivotY: 16,
+  hitX: 3,
+  hitY: 11,
+  hitW: 19,
+  hitH: 13,
+};
+
+function potatoHitHalfH(metrics) {
+  return (POTATO_SPRITE.hitH * metrics.pixel) / 2;
 }
 
-function drawPixelPotato(ctx, x, y, r, rot, fill, hole) {
+function potatoHitPoly(metrics, x, y, rot) {
+  const pixel = metrics.pixel;
+  const left = (POTATO_SPRITE.hitX - POTATO_SPRITE.pivotX) * pixel;
+  const top = (POTATO_SPRITE.hitY - POTATO_SPRITE.pivotY) * pixel;
+  const right = left + POTATO_SPRITE.hitW * pixel;
+  const bottom = top + POTATO_SPRITE.hitH * pixel;
+  const corners = [[left, top], [right, top], [right, bottom], [left, bottom]];
+  const c = Math.cos(rot);
+  const s = Math.sin(rot);
+  return corners.map(([px, py]) => [x + px * c - py * s, y + px * s + py * c]);
+}
+
+function polyHitsRect(poly, rx, ry, rw, rh) {
+  const axes = [[1, 0], [0, 1]];
+  for (let i = 0; i < poly.length; i += 1) {
+    const [x1, y1] = poly[i];
+    const [x2, y2] = poly[(i + 1) % poly.length];
+    axes.push([y1 - y2, x2 - x1]);
+  }
+  const rect = [[rx, ry], [rx + rw, ry], [rx + rw, ry + rh], [rx, ry + rh]];
+  for (const [ax, ay] of axes) {
+    const len = Math.hypot(ax, ay) || 1;
+    const nx = ax / len;
+    const ny = ay / len;
+    let minP = Infinity;
+    let maxP = -Infinity;
+    let minR = Infinity;
+    let maxR = -Infinity;
+    for (const [x, y] of poly) {
+      const p = x * nx + y * ny;
+      minP = Math.min(minP, p);
+      maxP = Math.max(maxP, p);
+    }
+    for (const [x, y] of rect) {
+      const p = x * nx + y * ny;
+      minR = Math.min(minR, p);
+      maxR = Math.max(maxR, p);
+    }
+    if (maxP < minR || maxR < minP) return false;
+  }
+  return true;
+}
+
+function polyExtent(poly, axis) {
+  const values = poly.map(point => point[axis]);
+  return { min: Math.min(...values), max: Math.max(...values) };
+}
+const potatoSprites = { down: null, up: null };
+
+function loadPotatoSprite(src, key) {
+  const img = new Image();
+  img.decoding = 'async';
+  img.src = src;
+  img.addEventListener('load', () => {
+    potatoSprites[key] = img;
+    drawFlappy();
+  });
+}
+loadPotatoSprite('potato-wings-down.png', 'down');
+loadPotatoSprite('potato-wings-up.png', 'up');
+
+function potatoWingsUp() {
+  if (!flappyGame || reducedMotion()) return false;
+  if (flappyGame.flapT > 0) return true;
+  if (flappyGame.waiting) return Math.floor(flappyGame.hoverT * 3) % 2 === 1;
+  return flappyGame.vy < 0;
+}
+
+function drawPotatoSprite(ctx, x, y, pixel, rot) {
+  const img = potatoSprites[potatoWingsUp() ? 'up' : 'down'] || potatoSprites.down || potatoSprites.up;
+  if (!img) return;
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(rot);
-  ctx.fillStyle = fill;
-  const s = r * 0.42;
-  const cells = [[-2,-1],[-1,-2],[0,-2],[1,-2],[2,-1],[2,0],[2,1],[1,2],[0,2],[-1,2],[-2,1],[-2,0],[-1,-1],[0,-1],[1,-1],[-1,0],[0,0],[1,0],[-1,1],[0,1],[1,1]];
-  cells.forEach(([cx, cy]) => ctx.fillRect(cx * s - s / 2, cy * s - s / 2, s + 0.4, s + 0.4));
-  ctx.fillStyle = hole;
-  ctx.fillRect(s * 0.4, -s * 0.7, s * 0.45, s * 0.45);
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(
+    img,
+    -POTATO_SPRITE.pivotX * pixel,
+    -POTATO_SPRITE.pivotY * pixel,
+    POTATO_SPRITE.w * pixel,
+    POTATO_SPRITE.h * pixel
+  );
   ctx.restore();
 }
 
-function drawRoundPotato(ctx, x, y, r, rot, fill, hole, accent) {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.rotate(rot);
-  ctx.fillStyle = fill;
+function drawPotatoHitbox(ctx, poly) {
+  ctx.fillStyle = 'rgb(255 245 245 / 0.28)';
+  ctx.strokeStyle = '#fff5f5';
+  ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.ellipse(0, 0, r * 1.15, r * 0.92, 0, 0, Math.PI * 2);
+  ctx.moveTo(poly[0][0], poly[0][1]);
+  for (let i = 1; i < poly.length; i += 1) ctx.lineTo(poly[i][0], poly[i][1]);
+  ctx.closePath();
   ctx.fill();
-  ctx.fillStyle = accent;
-  ctx.beginPath();
-  ctx.ellipse(-r * 0.25, r * 0.12, r * 0.18, r * 0.12, 0.4, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = hole;
-  ctx.beginPath();
-  ctx.arc(r * 0.38, -r * 0.18, r * 0.12, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
+  ctx.stroke();
 }
 
 function drawFlappy() {
@@ -2638,77 +2603,51 @@ function drawFlappy() {
   const ctx = canvas.getContext('2d');
   const dpr = window.devicePixelRatio || 1;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.imageSmoothingEnabled = false;
   const m = flappyGame.metrics;
   const cssW = m.cssW;
   const cssH = m.cssH;
   ctx.clearRect(0, 0, cssW, cssH);
-  const bg = cssFlappyColor('--scene-bg', '#120e38');
   const fg = cssFlappyColor('--scene-fg', '#ff8a90');
-  const accent = cssFlappyColor('--scene-accent', '#ffe14a');
-  const text = cssFlappyColor('--scene-text', '#fff5f5');
-  const hole = cssFlappyColor('--scene-hole', '#120e38');
-  ctx.fillStyle = !bg || bg === 'transparent' ? '#120e38' : bg;
-  ctx.fillRect(0, 0, cssW, cssH);
+  const grass = cssFlappyColor('--flappy-grass', fg);
+  const grassInk = cssFlappyColor('--flappy-grass-ink', '#2a0610');
 
-  const look = state.flappy.look;
   flappyGame.pipesOnScreen.forEach(pipe => {
     const topH = pipe.gapY - m.gap / 2;
     const botY = pipe.gapY + m.gap / 2;
     ctx.fillStyle = fg;
-    if (look === 'pixel') {
-      ctx.fillRect(pipe.x, 0, m.pipeW, topH);
-      ctx.fillRect(pipe.x, botY, m.pipeW, m.playH - botY);
-      ctx.fillRect(pipe.x - 6, topH - 12, m.pipeW + 12, 12);
-      ctx.fillRect(pipe.x - 6, botY, m.pipeW + 12, 12);
-    } else {
-      const r = 4;
-      ctx.beginPath();
-      ctx.roundRect(pipe.x, 0, m.pipeW, topH, [0, 0, r, r]);
-      ctx.roundRect(pipe.x - 7, topH - 14, m.pipeW + 14, 14, 4);
-      ctx.roundRect(pipe.x, botY, m.pipeW, m.playH - botY, [r, r, 0, 0]);
-      ctx.roundRect(pipe.x - 7, botY, m.pipeW + 14, 14, 4);
-      ctx.fill();
-    }
-    if (state.flappy.boxes) {
-      ctx.strokeStyle = accent;
-      ctx.lineWidth = 1;
+    ctx.fillRect(pipe.x, 0, m.pipeW, topH);
+    ctx.fillRect(pipe.x, botY, m.pipeW, m.playH - botY);
+    ctx.fillRect(pipe.x - m.pipeLipOut, topH - m.pipeLipH, m.pipeW + m.pipeLipOut * 2, m.pipeLipH);
+    ctx.fillRect(pipe.x - m.pipeLipOut, botY, m.pipeW + m.pipeLipOut * 2, m.pipeLipH);
+    if (state.showHitboxes) {
+      ctx.strokeStyle = '#fff5f5';
+      ctx.lineWidth = 2;
       ctx.strokeRect(pipe.x, 0, m.pipeW, topH);
+      ctx.strokeRect(pipe.x - m.pipeLipOut, topH - m.pipeLipH, m.pipeW + m.pipeLipOut * 2, m.pipeLipH);
       ctx.strokeRect(pipe.x, botY, m.pipeW, m.playH - botY);
+      ctx.strokeRect(pipe.x - m.pipeLipOut, botY, m.pipeW + m.pipeLipOut * 2, m.pipeLipH);
     }
   });
 
-  ctx.fillStyle = fg;
-  ctx.globalAlpha = 0.55;
+  ctx.fillStyle = grass;
   ctx.fillRect(0, m.playH, cssW, m.groundH);
-  ctx.globalAlpha = 1;
-  ctx.fillStyle = accent;
+  ctx.fillStyle = grassInk;
   ctx.fillRect(0, m.playH, cssW, 3);
 
   const rot = reducedMotion() ? 0 : flappyGame.rot;
-  if (look === 'emoji') {
-    ctx.save();
-    ctx.translate(m.potatoX, flappyGame.y);
-    ctx.rotate(rot);
-    ctx.font = `${Math.round(m.radius * 2.4)}px serif`;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('🥔', 0, 0);
-    ctx.restore();
-  } else if (look === 'pixel') {
-    drawPixelPotato(ctx, m.potatoX, flappyGame.y, m.radius, rot, accent, hole);
-  } else {
-    drawRoundPotato(ctx, m.potatoX, flappyGame.y, m.radius, rot, accent, hole, fg);
-  }
-  if (state.flappy.boxes) {
-    ctx.strokeStyle = accent;
-    ctx.beginPath();
-    ctx.arc(m.potatoX, flappyGame.y, m.hitR, 0, Math.PI * 2);
-    ctx.stroke();
+  drawPotatoSprite(ctx, m.potatoX, flappyGame.y, m.pixel, rot);
+  if (state.showHitboxes) {
+    drawPotatoHitbox(ctx, potatoHitPoly(m, m.potatoX, flappyGame.y, rot));
   }
 
   canvas.setAttribute('aria-label', `Flappy Potato, ${flappyGame.pipes} of ${FLAPPY_GOAL} pipes`);
   const wait = document.querySelector('.flappy-wait');
-  if (wait) wait.hidden = !(flappyGame.waiting && playPhase() === 'play');
+  if (wait) {
+    const small = resolvedLayout() === 'small';
+    wait.textContent = small ? 'Press ANYWHERE to jump' : 'Press SPACE to jump';
+    wait.hidden = !(flappyGame.waiting && playPhase() === 'play');
+  }
   const bar = document.querySelector('.d-progress .bar');
   const screen = document.querySelector('.screen');
   if (bar && state.minigame === 'flappy') {
@@ -2719,17 +2658,24 @@ function drawFlappy() {
 function flapPotato() {
   jumpFace();
   if (!flappyGame || playPhase() !== 'play' || state.overlay || flappyGame.lost || flappyGame.cleared) return;
-  const feel = FLAPPY_FEEL[state.flappy.feel];
   flappyGame.waiting = false;
-  flappyGame.vy = feel.flap * flappyGame.metrics.playH;
+  flappyGame.vy = FLAPPY_FEEL.flap * flappyGame.metrics.playH;
+  flappyGame.flapT = reducedMotion() ? 0 : 0.16;
   flappyGame.rot = reducedMotion() ? 0 : -0.45;
 }
 
-function loseFlappy(reason) {
+const FLAPPY_LOSS = {
+  pipe: 'Potato hit pipe, potato sad.',
+  ground: 'Potato dropped, potato sad.',
+  ceiling: 'Potato fly away, potato sad.',
+};
+
+function loseFlappy(kind) {
   if (!flappyGame || flappyGame.lost) return;
   flappyGame.lost = true;
+  flappyGame.lossLine = FLAPPY_LOSS[kind];
   stopFlappyLoop();
-  announceFlappy(reason);
+  announceFlappy(flappyGame.lossLine);
   goTo('loss');
 }
 
@@ -2751,7 +2697,7 @@ function clearFlappy() {
 function stepFlappy(dt) {
   if (!flappyGame || flappyGame.lost || flappyGame.cleared) return;
   const m = flappyGame.metrics;
-  const feel = FLAPPY_FEEL[state.flappy.feel];
+  const feel = FLAPPY_FEEL;
   const seconds = dt / 1000;
   if (flappyGame.waiting) {
     flappyGame.hoverT += seconds;
@@ -2762,9 +2708,11 @@ function stepFlappy(dt) {
     }
     flappyGame.vy = 0;
     flappyGame.rot = 0;
+    flappyGame.flapT = 0;
     return;
   }
 
+  if (flappyGame.flapT > 0) flappyGame.flapT = Math.max(0, flappyGame.flapT - seconds);
   flappyGame.vy += feel.gravity * m.playH * seconds;
   const terminal = feel.terminal * m.playH;
   if (flappyGame.vy > terminal) flappyGame.vy = terminal;
@@ -2774,45 +2722,42 @@ function stepFlappy(dt) {
     flappyGame.rot += (target - flappyGame.rot) * Math.min(1, seconds * 8);
   }
 
-  let speed = FLAPPY_SPEED[state.flappy.speed] * m.cssW;
-  if (state.flappy.ramp) speed *= 1 + flappyGame.pipes * 0.12;
+  const speed = FLAPPY_SPEED * m.cssW;
   flappyGame.pipesOnScreen.forEach(pipe => { pipe.x -= speed * seconds; });
   flappyGame.pipesOnScreen = flappyGame.pipesOnScreen.filter(pipe => pipe.x + m.pipeW > -20);
   const last = flappyGame.pipesOnScreen.at(-1);
-  if (!last || last.x < m.cssW - m.spacing) {
+  if (flappyGame.spawned < FLAPPY_GOAL && (!last || last.x < m.cssW - m.spacing)) {
     spawnFlappyPipe(flappyGame, (last ? last.x : m.cssW) + m.spacing);
   }
 
-  if (flappyGame.y + m.hitR >= m.playH) {
-    loseFlappy('Potato dropped');
+  const rot = reducedMotion() ? 0 : flappyGame.rot;
+  const hitPoly = potatoHitPoly(m, m.potatoX, flappyGame.y, rot);
+  const hitX = polyExtent(hitPoly, 0);
+  const hitY = polyExtent(hitPoly, 1);
+  if (hitY.max >= m.playH) {
+    loseFlappy('ground');
     return;
   }
-  if (flappyGame.y - m.hitR <= 0) {
-    if (state.flappy.ceiling === 'loss') {
-      loseFlappy('Hit the ceiling');
-      return;
-    }
-    if (state.flappy.ceiling === 'bounce') {
-      flappyGame.y = m.hitR;
-      flappyGame.vy = Math.abs(flappyGame.vy) * 0.35;
-    } else {
-      flappyGame.y = Math.max(flappyGame.y, -m.radius);
-    }
+  if (hitY.min <= 0) {
+    loseFlappy('ceiling');
+    return;
   }
 
   for (const pipe of flappyGame.pipesOnScreen) {
     const topH = pipe.gapY - m.gap / 2;
     const botY = pipe.gapY + m.gap / 2;
+    const lipX = pipe.x - m.pipeLipOut;
+    const lipW = m.pipeW + m.pipeLipOut * 2;
     if (
-      circleHitsRect(m.potatoX, flappyGame.y, m.hitR, pipe.x, 0, m.pipeW, topH) ||
-      circleHitsRect(m.potatoX, flappyGame.y, m.hitR, pipe.x, botY, m.pipeW, m.playH - botY)
+      polyHitsRect(hitPoly, pipe.x, 0, m.pipeW, topH) ||
+      polyHitsRect(hitPoly, lipX, topH - m.pipeLipH, lipW, m.pipeLipH) ||
+      polyHitsRect(hitPoly, pipe.x, botY, m.pipeW, m.playH - botY) ||
+      polyHitsRect(hitPoly, lipX, botY, lipW, m.pipeLipH)
     ) {
-      loseFlappy('Hit a pipe');
+      loseFlappy('pipe');
       return;
     }
-    const passed = state.flappy.pass === 'clear'
-      ? m.potatoX - m.hitR > pipe.x + m.pipeW
-      : m.potatoX > pipe.x + m.pipeW;
+    const passed = hitX.min > pipe.x + m.pipeW + m.pipeLipOut;
     if (!pipe.scored && passed) {
       pipe.scored = true;
       flappyGame.pipes += 1;
@@ -2862,32 +2807,6 @@ function syncFlappy() {
     flappyRaf = requestAnimationFrame(tickFlappy);
   }
 }
-
-function applyFlappyRule(mutator) {
-  mutator();
-  flappyGame = null;
-  if (state.minigame === 'flappy' && (state.screen === 'play' || state.screen === 'pause')) {
-    state.overlay = false;
-    state.screen = 'play';
-  }
-  render();
-}
-
-document.querySelector('[data-flappy-tools]').addEventListener('click', event => {
-  const option = event.target.closest('[data-flappy-opt]');
-  if (option) {
-    applyFlappyRule(() => {
-      state.flappy[option.dataset.flappyOpt] = option.dataset.value;
-    });
-    return;
-  }
-  const toggle = event.target.closest('[data-flappy-toggle]');
-  if (!toggle) return;
-  applyFlappyRule(() => {
-    const key = toggle.dataset.flappyToggle;
-    state.flappy[key] = !state.flappy[key];
-  });
-});
 
 render();
 </script>
