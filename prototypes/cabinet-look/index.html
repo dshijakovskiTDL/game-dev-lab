@@ -1,24 +1,31 @@
 <!doctype html>
 <!--
-  PROTOTYPE, throw me away. Lives only on the prototype/cabinet-look branch.
+  PROTOTYPE, throw me away. Lives only on the prototype/controls-across-devices branch.
 
-  Question (wayfinder ticket "Cabinet look", game-dev-lab#4): what does GameDevLab look like?
+  Question (wayfinder ticket "Controls across devices"): do the decorative cabinet
+  controls, the top-left play/pause switch, the small-screen Snake d-pad, and
+  tap-anywhere Flappy Potato feel right on the settled cabinet look?
   One Game Boy shape, three color schemes, switchable via ?variant=A|B|C.
     A  Cherry
     B  Bubble
     C  Lagoon
   Screen graphics stay flat.
-  The screen's top-right corner is the TDL mark. Pause is the play/pause switch.
-  The cabinet sits in the viewport (it does not fill it), goes full screen
-  below a minimum, and asks for a sideways phone in portrait.
-  Params: ?variant=A|B|C  ?layout=auto|cabinet|small  ?minigame=snake|flappy|circle  ?overlay=pause  ?minh=640..960
+  The screen's top-right corner is the TDL mark. Play/pause sits on the top left
+  of the cabinet, opposite the theme switcher. The joystick and A/B only animate.
+  Params: ?variant=A|B|C  ?layout=auto|cabinet|small  ?minigame=snake|flappy|circle
+          ?overlay=pause  ?phase=play|idle  ?minh=640..960
+  Small screens: during play the pause logo (tdl-logo-pause.png) is the pause control.
+  Idle screens keep the TDL mark decorative. The d-pad shows only during Snake play.
+  While the pause menu is open the d-pad stays visible behind the overlay and is inert,
+  and the TDL mark returns. The cabinet keeps the TDL mark decorative and pauses from
+  the play/pause switch.
   Run: open this file in a browser, or `npx serve prototypes/cabinet-look`.
 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>PROTOTYPE: Cabinet look</title>
+<title>PROTOTYPE: Controls across devices</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@700;800&family=VT323&display=swap">
@@ -112,17 +119,14 @@ html[data-layout="small"] .screen {
 }
 html[data-layout="small"] .screen::after { display: none; }
 html[data-layout="small"] .touch {
-  display: grid;
-  grid-template-columns: auto auto;
-  align-items: end;
-  gap: 1rem;
-  position: fixed;
-  z-index: 5;
-  right: max(1.25rem, env(safe-area-inset-right, 0px));
+  display: none;
+  position: absolute;
+  z-index: 2;
+  left: max(1.25rem, env(safe-area-inset-left, 0px));
   bottom: max(1.25rem, env(safe-area-inset-bottom, 0px));
 }
+html[data-layout="small"][data-minigame="snake"][data-phase="play"] .touch { display: grid; }
 html[data-layout="small"] .touch .btn { inline-size: 4.5rem; font-size: 1.1rem; }
-html[data-layout="small"] .touch .btn-2 { margin-block-end: 2.5rem; }
 
 /* ---------- pause menu ---------- */
 [data-overlay] { display: contents; }
@@ -284,7 +288,22 @@ html:not([data-layout="small"]) .b-body .screen {
   inline-size: 66cqi;
   margin: 0;
 }
-.d-stick { position: relative; inline-size: 15.5cqi; block-size: 15.5cqi; flex: none; }
+.d-stick {
+  position: relative;
+  inline-size: 15.5cqi;
+  block-size: 15.5cqi;
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+}
+.d-stick:disabled,
+.d-btn:disabled {
+  opacity: 1;
+  cursor: default;
+}
+.d-stick:focus-visible { outline: 3px solid #ffe14a; outline-offset: 3px; border-radius: 50%; }
 .d-stick .base {
   position: absolute;
   left: 50%;
@@ -307,12 +326,15 @@ html:not([data-layout="small"]) .b-body .screen {
   translate: -50% -50%;
   transform-origin: 50% 80%;
   @media (prefers-reduced-motion: no-preference) {
-    transition: rotate 0.08s ease-out;
+    transition: rotate 0.08s ease-out, translate 0.08s ease-out;
   }
 }
-@media (prefers-reduced-motion: no-preference) {
-  .d-stick:active .lever { rotate: -12deg; }
-}
+.d-stick[data-dir="left"] .lever { rotate: -18deg; }
+.d-stick[data-dir="right"] .lever { rotate: 18deg; }
+.d-stick[data-dir="up"] .lever { translate: -50% -62%; }
+.d-stick[data-dir="down"] .lever { translate: -50% -38%; }
+.d-panel { cursor: default; pointer-events: none; }
+html[data-phase="idle"] .d-panel { cursor: pointer; pointer-events: auto; }
 .d-stick .shaft { display: none; }
 .d-stick .knob {
   position: absolute;
@@ -334,19 +356,19 @@ html:not([data-layout="small"]) .b-body .screen {
 .d-switch {
   display: flex;
   align-items: center;
-  gap: 0.8cqi;
-  padding: 1.1cqi 1.3cqi;
+  gap: 0.28cqi;
+  padding: 0.75cqi 0.9cqi;
   border-radius: calc(infinity * 1px);
   background: radial-gradient(circle at 50% 42%, var(--well), var(--stick-well) 72%);
   box-shadow:
-    inset 0 0.45cqi 0.7cqi rgb(6 2 24 / 0.5),
-    inset 0 -0.16cqi 0.3cqi rgb(255 255 255 / 0.1);
+    inset 0 0.22cqi 0.35cqi rgb(6 2 24 / 0.5),
+    inset 0 -0.08cqi 0.16cqi rgb(255 255 255 / 0.12);
 }
 .d-switch-btn {
   display: grid;
   place-items: center;
-  inline-size: 7cqi;
-  block-size: 4.4cqi;
+  inline-size: 4.62cqi;
+  block-size: 2.9cqi;
   min-inline-size: 24px;
   min-block-size: 24px;
   padding: 0;
@@ -355,11 +377,11 @@ html:not([data-layout="small"]) .b-body .screen {
   background: var(--btn);
   color: var(--btn-ink);
   box-shadow:
-    inset 0 0.28cqi 0.4cqi rgb(255 255 255 / 0.32),
-    inset 0 -0.22cqi 0.35cqi rgb(16 8 48 / 0.4),
-    0 0.16cqi 0.28cqi rgb(16 8 40 / 0.28);
+    inset 0 0.16cqi 0.24cqi rgb(255 255 255 / 0.5),
+    inset 0 -0.12cqi 0.2cqi rgb(16 8 48 / 0.45),
+    0 0.1cqi 0.16cqi rgb(16 8 40 / 0.3);
 }
-.d-switch-btn svg { inline-size: 0.85rem; block-size: 0.85rem; display: block; }
+.d-switch-btn svg { inline-size: 0.62rem; block-size: 0.62rem; display: block; }
 .d-switch-btn[aria-pressed="true"] {
   background: var(--btn-down);
   box-shadow: inset 0 0.32cqi 0.5cqi rgb(8 4 24 / 0.6);
@@ -395,19 +417,129 @@ html:not([data-layout="small"]) .b-body .screen {
     transition: translate 0.08s ease-out;
   }
 }
+.d-btn.is-down,
 .d-btn:active { box-shadow: inset 0 0.5cqi 0.8cqi rgb(12 6 36 / 0.55); }
 @media (prefers-reduced-motion: no-preference) {
+  .d-btn.is-down,
   .d-btn:active { translate: 0 0.14cqi; }
 }
 .d-btn:focus-visible { outline: 3px solid #ffe14a; outline-offset: 3px; }
-html[data-layout="small"] .touch .d-btn { inline-size: 4.5rem; }
-html[data-layout="small"] .touch {
-  display: flex;
-  align-items: end;
-  gap: 0.75rem;
+html[data-layout="small"] .d-switch { gap: 0.2rem; padding: 0.28rem 0.34rem; }
+html[data-layout="small"] .d-switch-btn { inline-size: 1.85rem; block-size: 1.16rem; }
+.d-pad {
+  position: relative;
+  inline-size: 10rem;
+  block-size: 10rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 58%, var(--stick-well) 0%, var(--well) 62%, var(--btn) 100%);
+  box-shadow:
+    inset 0 0.45rem 0.7rem rgb(6 2 22 / 0.55),
+    inset 0 -0.14rem 0.28rem rgb(255 255 255 / 0.12);
 }
-html[data-layout="small"] .d-switch { gap: 0.35rem; padding: 0.3rem; }
-html[data-layout="small"] .d-switch-btn { inline-size: 2.75rem; block-size: 1.75rem; }
+.d-pad .knob {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 1;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, #fff3b0, #ffe14a 46%, #f0b000);
+  box-shadow: 0 0.28rem 0.4rem rgb(28 16 60 / 0.34);
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .d-pad .knob { transition: translate 0.08s ease-out; }
+}
+.d-pad[data-dir="left"] .knob { translate: -118% -50%; }
+.d-pad[data-dir="right"] .knob { translate: 18% -50%; }
+.d-pad[data-dir="up"] .knob { translate: -50% -118%; }
+.d-pad[data-dir="down"] .knob { translate: -50% 18%; }
+.d-pad button {
+  position: absolute;
+  z-index: 2;
+  inline-size: 3.05rem;
+  block-size: 3.05rem;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink);
+  font: 800 1.45rem/1 "Rubik", system-ui, sans-serif;
+}
+.d-pad button:active,
+.d-pad button.is-down { color: var(--scene-accent); }
+.d-pad button:focus-visible { outline: 3px solid #ffe14a; outline-offset: 2px; }
+.d-pad [data-dir="up"] { left: 50%; top: 0.28rem; translate: -50% 0; }
+.d-pad [data-dir="left"] { left: 0.28rem; top: 50%; translate: 0 -50%; }
+.d-pad [data-dir="right"] { right: 0.28rem; top: 50%; translate: 0 -50%; }
+.d-pad [data-dir="down"] { left: 50%; bottom: 0.28rem; translate: -50% 0; }
+.tap-hint {
+  display: none;
+  position: absolute;
+  inset-inline: 8%;
+  bottom: max(2.2cqi, env(safe-area-inset-bottom, 0px));
+  z-index: 2;
+  margin: 0;
+  color: var(--scene-text);
+  font: 1.5rem/1.2 "VT323", monospace;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  pointer-events: none;
+}
+html[data-layout="small"][data-minigame="flappy"] .tap-hint { display: block; }
+.d-pause, .d-mark-btn, .d-thumb-pause { display: none; }
+.d-pause, .d-mark-btn, .d-thumb-pause {
+  place-items: center;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--scene-text);
+  cursor: pointer;
+}
+.d-pause svg, .d-thumb-pause svg { inline-size: 1.35rem; block-size: 1.35rem; display: block; }
+.d-pause:focus-visible, .d-mark-btn:focus-visible, .d-thumb-pause:focus-visible {
+  outline: 3px solid #ffe14a;
+  outline-offset: 3px;
+}
+.d-mark-btn {
+  position: relative;
+  justify-self: end;
+}
+.d-mark-btn .d-mark {
+  inline-size: 8.5cqi;
+  block-size: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+html[data-layout="small"][data-phase="play"] .d-mark-btn { display: grid; }
+html[data-layout="small"][data-phase="play"] .d-hud > .d-mark { display: none; }
+html[data-layout="small"][data-phase="idle"] .d-mark-btn { display: none; }
+html[data-layout="small"][data-phase="idle"] .d-hud > .d-mark { display: block; }
+html[data-layout="small"][data-overlay-open] .d-hud > .d-mark { display: block; }
+@media (prefers-reduced-motion: no-preference) {
+  .d-mark-btn:active { scale: 0.96; }
+}
+html[data-overlay-open] .d-pause,
+html[data-overlay-open] .d-mark-btn,
+html[data-overlay-open] .d-thumb-pause,
+html[data-layout="small"][data-overlay-open] .d-mark-btn { display: none; }
+@media (forced-colors: active) {
+  .d-mark-btn:focus-visible { outline-color: Highlight; }
+}
+html[data-minigame="flappy"] .d-screen {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+html[data-minigame="flappy"] .d-hud { grid-area: 1 / 1; }
+html[data-minigame="flappy"] .playfield { grid-area: 2 / 1; }
+html[data-minigame="flappy"] .screen.is-jump .playfield { filter: brightness(1.12); }
  .d-panel .buttons {
   padding: 1.1cqi 1.3cqi;
   gap: 1.6cqi;
@@ -546,7 +678,9 @@ html[data-layout="small"] .d-switch-btn { inline-size: 2.75rem; block-size: 1.75
    .d-stick .base,
    .d-panel .buttons,
    .d-btn,
-   .d-switch-btn {
+   .d-switch-btn,
+   .d-pad,
+   .d-pad button {
     border: 2px solid #f7fbff;
   }
    .d-speaker span { background: #f7fbff; box-shadow: none; }
@@ -559,6 +693,9 @@ html[data-layout="small"] .d-switch-btn { inline-size: 2.75rem; block-size: 1.75
    .d-panel .buttons,
    .d-btn,
    .d-switch-btn,
+   .d-pad,
+   .d-pad .knob,
+   .d-pad button,
    .d-speaker span,
    .pause-menu {
     border: 1px solid CanvasText;
@@ -577,7 +714,6 @@ html[data-layout="small"] .d-switch-btn { inline-size: 2.75rem; block-size: 1.75
   }
 }
 
-html[data-overlay-open] .touch { display: none; }
 
 .rotate-prompt { display: none; }
 @media (orientation: portrait) {
@@ -676,6 +812,13 @@ html[data-overlay-open] .touch { display: none; }
 @keyframes drift {
   to { translate: -120px -160px; }
 }
+.d-transport {
+  position: absolute;
+  z-index: 4;
+  inset-inline-start: calc((100% - var(--face)) / 2);
+  top: 5.8cqi;
+}
+html[data-layout="small"] .d-transport { display: none; }
 .d-themes {
   position: absolute;
   z-index: 4;
@@ -798,6 +941,10 @@ html[data-overlay-open] .touch { display: none; }
     <header class="b-marquee deco">
       <div class="b-brand">
         <span class="title">GameDevLab</span>
+        <div class="d-switch d-transport" role="group" aria-label="Play and pause">
+          <button type="button" class="d-switch-btn" data-transport="play" aria-label="Play" aria-pressed="true"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3.2 1.6v8.8L10.2 6z" fill="currentColor"/></svg></button>
+          <button type="button" class="d-switch-btn" data-transport="pause" aria-label="Pause" aria-pressed="false"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.2 1.6h2.6v8.8H2.2zm5 0h2.6v8.8H7.2z" fill="currentColor"/></svg></button>
+        </div>
         <fieldset class="d-themes">
           <legend>Theme</legend>
           <label class="d-chip d-chip-a"><input type="radio" name="cabinet-theme" value="A" data-theme><span class="visually-hidden">Cherry</span></label>
@@ -811,6 +958,7 @@ html[data-overlay-open] .touch { display: none; }
       <div class="bezel wrap">
         <section class="screen b-screen d-screen" aria-label="Screen">
           <div class="playfield" data-playfield></div>
+          <p class="tap-hint">Press anywhere to jump</p>
           <div class="d-hud">
             <div class="d-col">
               <p class="d-kicker" data-level-no></p>
@@ -821,29 +969,30 @@ html[data-overlay-open] .touch { display: none; }
               <div class="d-progress"><div class="bar"></div></div>
             </div>
             <img class="d-mark" src="tdl-logo-pixelated.webp" alt="TDL" width="177" height="177">
+            <button type="button" class="d-mark-btn" data-pause aria-label="Pause"><img class="d-mark" src="tdl-logo-pause.png" alt="" width="177" height="177"></button>
+            <button type="button" class="d-pause" data-pause aria-label="Pause"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.2 1.6h2.6v8.8H2.2zm5 0h2.6v8.8H7.2z" fill="currentColor"/></svg></button>
+          </div>
+          <button type="button" class="d-thumb-pause" data-pause aria-label="Pause"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.2 1.6h2.6v8.8H2.2zm5 0h2.6v8.8H7.2z" fill="currentColor"/></svg></button>
+          <div class="touch">
+            <div class="d-pad" role="group" aria-label="Snake directions">
+              <span class="knob" aria-hidden="true"></span>
+              <button type="button" data-dir="up" aria-label="Up">↑</button>
+              <button type="button" data-dir="left" aria-label="Left">←</button>
+              <button type="button" data-dir="right" aria-label="Right">→</button>
+              <button type="button" data-dir="down" aria-label="Down">↓</button>
+            </div>
           </div>
           <div data-overlay></div>
         </section>
       </div>
     </div>
-    <div class="panel d-panel deco">
-      <div class="d-stick" role="img" aria-label="Joystick"><span class="base"></span><span class="lever"><span class="shaft"></span><span class="knob"></span></span></div>
+    <div class="panel d-panel deco" aria-hidden="true">
+      <button type="button" class="d-stick" data-idle="stick" aria-label="Joystick"><span class="base"></span><span class="lever"><span class="shaft"></span><span class="knob"></span></span></button>
       <div class="d-speaker" aria-hidden="true"><span></span><span></span><span></span></div>
       <div class="d-actions">
-        <div class="d-switch" role="group" aria-label="Play and pause">
-          <button type="button" class="d-switch-btn" data-transport="play" aria-label="Play" aria-pressed="true"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3.2 1.6v8.8L10.2 6z" fill="currentColor"/></svg></button>
-          <button type="button" class="d-switch-btn" data-transport="pause" aria-label="Pause" aria-pressed="false"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.2 1.6h2.6v8.8H2.2zm5 0h2.6v8.8H7.2z" fill="currentColor"/></svg></button>
-        </div>
-        <div class="buttons"><button class="btn d-btn btn-2">B</button><button class="btn d-btn btn-1">A</button></div>
+        <div class="buttons"><button type="button" class="btn d-btn btn-2" data-idle="B" aria-label="B">B</button><button type="button" class="btn d-btn btn-1" data-idle="A" aria-label="A">A</button></div>
       </div>
     </div>
-  </div>
-  <div class="touch">
-    <div class="d-switch" role="group" aria-label="Play and pause">
-      <button type="button" class="d-switch-btn" data-transport="play" aria-label="Play" aria-pressed="true"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3.2 1.6v8.8L10.2 6z" fill="currentColor"/></svg></button>
-      <button type="button" class="d-switch-btn" data-transport="pause" aria-label="Pause" aria-pressed="false"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.2 1.6h2.6v8.8H2.2zm5 0h2.6v8.8H7.2z" fill="currentColor"/></svg></button>
-    </div>
-    <button class="btn d-btn btn-2">B</button><button class="btn d-btn btn-1">A</button>
   </div>
 </template>
 
@@ -859,13 +1008,14 @@ html[data-overlay-open] .touch { display: none; }
   <label><input type="checkbox" data-motion> drift</label>
   <label>layout <select data-param="layout"><option>auto</option><option>cabinet</option><option>small</option></select></label>
   <label>minigame <select data-param="minigame"><option>snake</option><option>flappy</option><option>circle</option></select></label>
+  <label>phase <select data-param="phase"><option>play</option><option>idle</option></select></label>
   <label><input type="checkbox" data-param="overlay"> pause menu</label>
   <label>full screen below <input type="range" min="640" max="960" step="10" data-param="minh"> <output data-minh></output>px</label>
   <span class="state" data-state></span>
   <button type="button" data-help aria-expanded="false" aria-controls="proto-help">Keys</button>
   <button type="button" data-hide><span aria-hidden="true">&times;</span><span class="visually-hidden">Hide prototype bar</span></button>
   <div id="proto-help" class="proto-help" hidden>
-    <p>Arrow keys move the bar while the grip has focus. H hides the bar.</p>
+    <p>Play: WASD or arrows tilt the stick. Space jumps in Flappy Potato and depresses A or B. Esc pauses. Idle: A and B press in place and do nothing. The joystick tilts in a random direction. Arrow keys move the bar while the grip has focus. H hides the bar.</p>
     <div class="proto-nudge">
       <button type="button" data-nudge="0,-80">Move up</button>
       <button type="button" data-nudge="-80,0">Move left</button>
@@ -900,8 +1050,18 @@ const state = {
   layout: params.get('layout') ?? 'auto',
   minigame: LEVELS[params.get('minigame')] ? params.get('minigame') : 'snake',
   overlay: params.get('overlay') === 'pause',
+  phase: params.get('phase') === 'idle' ? 'idle' : 'play',
   minH: Math.min(960, Math.max(640, Number(params.get('minh')) || 760)),
+  dir: null,
+  face: null,
 };
+const DIR_KEYS = {
+  ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right',
+  w: 'up', a: 'left', s: 'down', d: 'right',
+  W: 'up', A: 'left', S: 'down', D: 'right',
+};
+let idleTimer = 0;
+let faceTimer = 0;
 
 function faceGradient(id, hi, mid, shade) {
   return `<linearGradient id="${id}" gradientUnits="objectBoundingBox" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${hi}"/><stop offset="0.22" stop-color="${mid}"/><stop offset="1" stop-color="${shade}"/></linearGradient>`;
@@ -931,17 +1091,21 @@ function scene(kind) {
       ${slab('accent', `<circle cx="${15*20+10}" cy="${9*20+10}" r="8"/>`)}`;
   }
   if (kind === 'flappy') {
+    const wide = resolvedLayout() !== 'small';
+    const floor = wide ? 388 : 316;
+    const shift = wide ? 2.12 : 1;
     const column = (x, topH, gapY) => slab('fg', `
       <rect x="${x}" y="0" width="44" height="${topH}" rx="3"/>
       <rect x="${x - 8}" y="${topH - 10}" width="60" height="18" rx="4"/>
-      <rect x="${x}" y="${gapY}" width="44" height="${292 - gapY}" rx="3"/>
+      <rect x="${x}" y="${gapY}" width="44" height="${floor - gapY}" rx="3"/>
       <rect x="${x - 8}" y="${gapY - 8}" width="60" height="18" rx="4"/>`);
+    const birdX = 78 * shift;
     return `${ground}
-      ${column(140, 95, 198)}
-      ${column(300, 55, 158)}
-      ${slab('gold', `<ellipse cx="78" cy="150" rx="22" ry="16"/>`)}
+      ${column(140 * shift, 95, 198)}
+      ${column(300 * shift, 55, 158)}
+      ${slab('gold', `<ellipse cx="${birdX}" cy="150" rx="22" ry="16"/>`)}
       <g fill="var(--scene-hole, var(--scene-bg))">
-        <circle cx="88" cy="144" r="2.6"/><circle cx="70" cy="156" r="1.7"/><circle cx="64" cy="142" r="1.7"/>
+        <circle cx="${birdX + 10}" cy="144" r="2.6"/><circle cx="${birdX - 8}" cy="156" r="1.7"/><circle cx="${birdX - 14}" cy="142" r="1.7"/>
       </g>`;
   }
   const pts = [];
@@ -983,18 +1147,23 @@ function render() {
   const root = document.documentElement;
   root.dataset.variant = state.variant;
   root.dataset.layout = resolvedLayout();
+  root.dataset.minigame = state.minigame;
+  root.dataset.phase = state.phase;
   root.toggleAttribute('data-overlay-open', state.overlay);
 
   const app = document.getElementById('app');
   app.replaceChildren(document.getElementById('tpl-A').content.cloneNode(true));
   const lvl = LEVELS[state.minigame];
-  app.querySelector('[data-playfield]').innerHTML =
-    `<svg class="scene" viewBox="0 -50 400 400" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${lvl.minigame} placeholder"><rect y="-50" width="400" height="400" fill="var(--scene-bg)"/>${scene(state.minigame)}</svg>`;
+  const wideFlappy = state.minigame === 'flappy' && resolvedLayout() !== 'small';
+  app.querySelector('[data-playfield]').innerHTML = wideFlappy
+    ? `<svg class="scene" viewBox="0 0 848 400" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${lvl.minigame} placeholder"><rect width="848" height="400" fill="var(--scene-bg)"/>${scene(state.minigame)}</svg>`
+    : `<svg class="scene" viewBox="0 -50 400 400" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${lvl.minigame} placeholder"><rect y="-50" width="400" height="400" fill="var(--scene-bg)"/>${scene(state.minigame)}</svg>`;
   app.querySelector('[data-level-no]').textContent = `level ${lvl.n}:`;
   app.querySelector('[data-game]').textContent = lvl.minigame;
   app.querySelector('[data-rank]').textContent = lvl.level;
   app.querySelector('.screen').style.setProperty('--p', lvl.p);
   app.querySelector('[data-overlay]').innerHTML = state.overlay ? PAUSE_MENU : '';
+  app.querySelector('.touch')?.toggleAttribute('inert', state.overlay);
   app.querySelectorAll('[data-transport="play"]').forEach(button => button.setAttribute('aria-pressed', String(!state.overlay)));
   app.querySelectorAll('[data-transport="pause"]').forEach(button => button.setAttribute('aria-pressed', String(state.overlay)));
 
@@ -1004,11 +1173,62 @@ function render() {
   document.querySelector('[data-minh]').textContent = String(state.minH);
   document.querySelector('[data-param="layout"]').value = state.layout;
   document.querySelector('[data-param="minigame"]').value = state.minigame;
+  document.querySelector('[data-param="phase"]').value = state.phase;
   document.querySelector('[data-param="overlay"]').checked = state.overlay;
+  poseCabinet();
 
-  const next = new URLSearchParams({ variant: state.variant, layout: state.layout, minigame: state.minigame, minh: String(state.minH) });
+  const next = new URLSearchParams({ variant: state.variant, layout: state.layout, minigame: state.minigame, phase: state.phase, minh: String(state.minH) });
   if (state.overlay) next.set('overlay', 'pause');
   history.replaceState(null, '', `?${next}`);
+}
+
+function poseCabinet() {
+  const idle = state.phase === 'idle' && !state.overlay;
+  const panel = document.querySelector('.d-panel');
+  if (panel) {
+    panel.toggleAttribute('aria-hidden', !idle);
+    panel.querySelectorAll('[data-idle]').forEach(control => {
+      control.disabled = !idle;
+    });
+  }
+  const stick = document.querySelector('.d-stick');
+  if (stick) {
+    if (state.dir) stick.dataset.dir = state.dir;
+    else delete stick.dataset.dir;
+  }
+  const pad = document.querySelector('.d-pad');
+  if (pad) {
+    if (state.dir) pad.dataset.dir = state.dir;
+    else delete pad.dataset.dir;
+  }
+  document.querySelectorAll('.d-btn').forEach(button => {
+    button.classList.toggle('is-down', button.classList.contains(state.face === 'A' ? 'btn-1' : 'btn-2') && state.face);
+  });
+  document.querySelectorAll('.d-pad [data-dir]').forEach(button => {
+    button.classList.toggle('is-down', button.dataset.dir === state.dir);
+  });
+}
+
+function jumpFace() {
+  state.face = Math.random() < 0.5 ? 'A' : 'B';
+  poseCabinet();
+  const screen = document.querySelector('.screen');
+  screen?.classList.add('is-jump');
+  clearTimeout(faceTimer);
+  faceTimer = setTimeout(() => {
+    state.face = null;
+    poseCabinet();
+    screen?.classList.remove('is-jump');
+  }, 220);
+}
+
+function playIdleStick() {
+  const dirs = ['up', 'down', 'left', 'right'];
+  state.face = null;
+  state.dir = dirs[Math.floor(Math.random() * dirs.length)];
+  poseCabinet();
+  clearTimeout(idleTimer);
+  idleTimer = setTimeout(() => { state.dir = null; poseCabinet(); }, 220);
 }
 
 document.getElementById('app').addEventListener('change', event => {
@@ -1024,12 +1244,56 @@ motion.addEventListener('change', () => drift.classList.toggle('is-on', motion.c
 drift.classList.toggle('is-on', motion.checked);
 document.querySelector('[data-param="layout"]').addEventListener('change', e => { state.layout = e.target.value; render(); });
 document.querySelector('[data-param="minigame"]').addEventListener('change', e => { state.minigame = e.target.value; render(); });
+document.querySelector('[data-param="phase"]').addEventListener('change', e => { state.phase = e.target.value; render(); });
 document.querySelector('[data-param="overlay"]').addEventListener('change', e => { state.overlay = e.target.checked; render(); });
 document.getElementById('app').addEventListener('click', e => {
   const transport = e.target.closest('[data-transport]');
-  if (!transport) return;
-  state.overlay = transport.dataset.transport === 'pause';
-  render();
+  if (transport) {
+    state.overlay = transport.dataset.transport === 'pause';
+    if (!state.overlay) state.phase = 'play';
+    render();
+    return;
+  }
+  if (e.target.closest('[data-pause]') && state.phase === 'play' && !state.overlay) {
+    state.overlay = true;
+    render();
+    return;
+  }
+  const pad = e.target.closest('.d-pad [data-dir]');
+  if (pad && e.detail === 0 && state.phase === 'play' && !state.overlay) {
+    state.dir = pad.dataset.dir;
+    poseCabinet();
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(() => { state.dir = null; poseCabinet(); }, 180);
+    return;
+  }
+  const idleControl = e.target.closest('[data-idle="stick"]');
+  if (idleControl && state.phase === 'idle' && !state.overlay) {
+    playIdleStick();
+    return;
+  }
+  if (state.minigame === 'flappy' && resolvedLayout() === 'small' && state.phase === 'play' && !state.overlay && e.target.closest('.screen')) {
+    jumpFace();
+  }
+});
+document.getElementById('app').addEventListener('pointerdown', e => {
+  const pad = e.target.closest('.d-pad [data-dir]');
+  if (pad && state.phase === 'play' && !state.overlay) {
+    state.dir = pad.dataset.dir;
+    poseCabinet();
+  }
+});
+document.getElementById('app').addEventListener('pointerup', e => {
+  if (e.target.closest('.d-pad')) {
+    state.dir = null;
+    poseCabinet();
+  }
+});
+document.getElementById('app').addEventListener('pointercancel', e => {
+  if (e.target.closest('.d-pad')) {
+    state.dir = null;
+    poseCabinet();
+  }
 });
 
 const bar = document.querySelector('.proto-bar');
@@ -1148,8 +1412,33 @@ bar.addEventListener('click', event => {
   announce(moveMessage(dx ? 'x' : 'y', dx || dy, placed));
 });
 document.addEventListener('keydown', e => {
-  if (e.target.closest('input, textarea, select, [contenteditable]')) return;
+  if (e.target instanceof Element && e.target.closest('input, textarea, select, [contenteditable]')) return;
   if (e.key === 'h' || e.key === 'H') setBarHidden(!bar.hidden);
+  if (e.repeat) return;
+  if (e.key === 'Escape') {
+    if (state.phase !== 'play' && !state.overlay) return;
+    state.overlay = !state.overlay;
+    render();
+    return;
+  }
+  if (state.overlay || state.phase !== 'play') return;
+  const dir = DIR_KEYS[e.key];
+  if (dir) {
+    e.preventDefault();
+    state.dir = dir;
+    poseCabinet();
+    return;
+  }
+  if (e.key === ' ' && state.minigame === 'flappy') {
+    e.preventDefault();
+    jumpFace();
+  }
+});
+document.addEventListener('keyup', e => {
+  if (DIR_KEYS[e.key] && state.dir === DIR_KEYS[e.key]) {
+    state.dir = null;
+    poseCabinet();
+  }
 });
 document.querySelector('[data-param="minh"]').addEventListener('input', e => { state.minH = Number(e.target.value); render(); });
 addEventListener('resize', () => {
