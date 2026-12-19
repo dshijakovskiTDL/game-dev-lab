@@ -19,6 +19,15 @@ Append one entry per consultation. Be honest about misses: "returned nothing rel
 
 ## Entries
 
+### 2026-12-19: Keep the Snake board inside the screen
+
+- **Context**: [Snake rules](https://github.com/dshijakovskiTDL/game-dev-lab/issues/9), branch `prototype/snake-rules`
+- **Queries**: `clip overflow rounded` → `overflow-clipping-control`, `single-line-overflow`, `element-shape`, `custom-text-decorations`, `css-layout`, `scoped-component-transitions`, `complex-shapes`, `breadcrumbs`, `progress`, `skeleton`; `resize canvas to container` → canvas and layout guides; `css overflow clip` → `overflow-clipping-control`, `css-layout`, `complex-shapes`.
+- **Retrieved**: `overflow-clipping-control`, `css-layout`, `complex-shapes`, `element-shape`
+- **What it changed**: The canvas is now sized from the play area, not from its own box, and it can shrink with `min-block-size: 0`. The backing-store attributes had been stretching the canvas past the screen, so the bottom rows spilled out of the squircle. The play area uses `overflow: clip` ("Use `overflow: clip` to clip content **without** establishing a scroll container"). The canvas stays `display: block`. `overflow-clip-margin` was not used: support is still limited, and the board no longer overflows.
+- **Would I have done this anyway?**: partially. Fitting the board inside the screen was the request. Measuring the play area, letting the canvas shrink, and clipping without making a scroll container came from the guides.
+- **Verdict**: helped
+
 ### 2026-12-19: Smaller Snake d-pad
 
 - **Context**: [Snake rules](https://github.com/dshijakovskiTDL/game-dev-lab/issues/9), branch `prototype/snake-rules`

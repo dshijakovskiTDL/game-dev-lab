@@ -698,8 +698,13 @@ html[data-minigame="snake"]:is([data-screen="play"], [data-screen="pause"]) .pla
 .snake-canvas {
   inline-size: 100%;
   block-size: 100%;
+  max-inline-size: 100%;
+  max-block-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 0;
   display: block;
 }
+html[data-minigame="snake"] .playfield { overflow: clip; }
 .snake-wait {
   position: absolute;
   inset-inline: 8%;
@@ -2542,17 +2547,22 @@ function snakeCanvas() {
 
 function sizeSnakeCanvas() {
   const canvas = snakeCanvas();
-  if (!canvas) return;
-  const rect = canvas.getBoundingClientRect();
+  const field = canvas?.parentElement;
+  if (!canvas || !field) return;
+  const rect = field.getBoundingClientRect();
   const dpr = window.devicePixelRatio || 1;
-  const width = Math.max(1, Math.round(rect.width * dpr));
-  const height = Math.max(1, Math.round(rect.height * dpr));
+  const cssW = Math.max(1, rect.width);
+  const cssH = Math.max(1, rect.height);
+  const width = Math.max(1, Math.round(cssW * dpr));
+  const height = Math.max(1, Math.round(cssH * dpr));
+  canvas.style.inlineSize = `${cssW}px`;
+  canvas.style.blockSize = `${cssH}px`;
   if (canvas.width !== width || canvas.height !== height) {
     canvas.width = width;
     canvas.height = height;
   }
-  if (snakeGame && !snakeGame.boardLocked && rect.width > 1 && rect.height > 1) {
-    const board = snakeBoardMetrics(rect.width, rect.height);
+  if (snakeGame && !snakeGame.boardLocked && cssW > 1 && cssH > 1) {
+    const board = snakeBoardMetrics(cssW, cssH);
     resetSnakeGame(board.cols, board.rows);
     snakeGame.boardLocked = true;
   }
@@ -2771,7 +2781,7 @@ function syncSnake() {
   const canvas = snakeCanvas();
   if (!canvas) return;
   snakeObserver = new ResizeObserver(() => sizeSnakeCanvas());
-  snakeObserver.observe(canvas);
+  snakeObserver.observe(canvas.parentElement);
   sizeSnakeCanvas();
   if (playPhase() === 'play' && !state.overlay) {
     snakeRaf = requestAnimationFrame(tickSnake);
