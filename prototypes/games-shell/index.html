@@ -64,7 +64,8 @@ body {
 button { font: inherit; color: inherit; cursor: pointer; }
 
 .cab {
-  block-size: min(74dvh, calc(86dvw / var(--ratio)), var(--max-h));
+  block-size: var(--max-h);
+  inline-size: calc(var(--max-h) * var(--ratio));
   aspect-ratio: var(--ratio);
   container: cab / size;
   display: grid;
@@ -135,12 +136,12 @@ html[data-layout="small"][data-minigame="snake"][data-phase="play"] .touch { dis
   display: grid;
   position: relative;
 }
-.pause-menu h1, .pause-menu h2 { margin: 0 0 1.4cqi; font-size: clamp(1rem, 4cqi, 1.8rem); font-weight: inherit; }
+.pause-menu h1, .pause-menu h2 { margin: 0 0 1.4cqi; font-size: clamp(1.35rem, 5cqi, 2.1rem); font-weight: inherit; }
 .pause-menu ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6cqi; }
 .pause-menu button {
   inline-size: 100%;
   min-block-size: 44px;
-  font-size: clamp(0.7rem, 2.4cqi, 1.15rem);
+  font-size: clamp(1.05rem, 3.2cqi, 1.45rem);
   background: transparent;
   border: 0;
   padding: 0.4cqi 1.4cqi;
@@ -152,9 +153,9 @@ html[data-layout="small"][data-minigame="snake"][data-phase="play"] .touch { dis
    D  Game Boy: molded plastic shell, recessed screen, controls in wells
    ===================================================================== */
  body {
-  --ratio: 1.15;
+  --ratio: 1.20;
   --rows: 22% 1fr 21%;
-  --face: 84cqi;
+  --face: 80.5cqi;
   --max-h: 620px;
   --shell-top: #c41e2a;
   --shell-mid: #7a1018;
@@ -192,7 +193,7 @@ html[data-layout="small"][data-minigame="snake"][data-phase="play"] .touch { dis
   --menu-shadow:
     inset 0 0.45cqi 0.8cqi rgb(255 255 255 / 0.2),
     0 1.4cqi 2.6cqi rgb(20 12 50 / 0.32);
-  --menu-font: "Rubik", system-ui, sans-serif;
+  --menu-font: "VT323", monospace;
   --menu-hi-bg: #ffe14a;
   --menu-hi-fg: #2a0610;
   font-family: "VT323", monospace;
@@ -272,19 +273,21 @@ html:not([data-layout="small"]) .b-body .screen {
 .d-panel {
   position: relative;
   container: controls / inline-size;
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
   align-items: safe center;
-  justify-content: space-between;
+  justify-items: center;
   justify-self: center;
   align-self: center;
-  inline-size: 66cqi;
+  inline-size: var(--face);
   margin: 0;
+  --ctrl: calc(66 / 84 * 1cqi);
 }
 .d-stick {
   position: relative;
-  inline-size: 15.5cqi;
-  block-size: 15.5cqi;
+  inline-size: calc(17 * var(--ctrl));
+  block-size: calc(17 * var(--ctrl));
   flex: none;
   padding: 0;
   border: 0;
@@ -341,11 +344,11 @@ html[data-phase="idle"] .d-panel { cursor: pointer; pointer-events: auto; }
 }
 .d-speaker {
   display: grid;
-  gap: 0.9cqi;
+  gap: calc(0.9 * var(--ctrl));
   align-content: center;
   justify-items: center;
 }
-.d-actions { display: flex; align-items: center; align-items: safe center; gap: 2.2cqi; flex: none; }
+.d-actions { display: flex; align-items: center; align-items: safe center; gap: calc(2.2 * var(--ctrl)); flex: none; }
 .d-switch {
   display: flex;
   align-items: center;
@@ -384,8 +387,8 @@ html[data-phase="idle"] .d-panel { cursor: pointer; pointer-events: auto; }
   .d-switch-btn { min-inline-size: 44px; min-block-size: 44px; }
 }
 .d-speaker span {
-  inline-size: 12cqi;
-  block-size: 1.1cqi;
+  inline-size: calc(12 * var(--ctrl));
+  block-size: calc(1.1 * var(--ctrl));
   border-radius: calc(infinity * 1px);
   background: var(--speaker);
   box-shadow:
@@ -394,14 +397,14 @@ html[data-phase="idle"] .d-panel { cursor: pointer; pointer-events: auto; }
 }
 .d-btn {
   aspect-ratio: 1;
-  inline-size: 11cqi;
+  inline-size: calc(12 * var(--ctrl));
   border: 0;
   border-radius: 50%;
   background: var(--btn);
   color: var(--btn-ink);
   font-family: "Rubik", system-ui, sans-serif;
   font-weight: 800;
-  font-size: clamp(0.65rem, 4.2cqi, 0.95rem);
+  font-size: clamp(0.65rem, calc(4.2 * var(--ctrl)), 0.95rem);
   box-shadow:
     inset 0 0.5cqi 0.75cqi rgb(255 255 255 / 0.32),
     inset 0 -0.4cqi 0.6cqi rgb(16 8 48 / 0.42),
@@ -420,8 +423,8 @@ html[data-phase="idle"] .d-panel { cursor: pointer; pointer-events: auto; }
 html[data-layout="small"] .d-switch { gap: 0.2rem; padding: 0.28rem 0.34rem; }
 html[data-layout="small"] .d-switch-btn { inline-size: 1.85rem; block-size: 1.16rem; }
  .d-panel .buttons {
-  padding: 1.1cqi 1.3cqi;
-  gap: 1.6cqi;
+  padding: calc(1.1 * var(--ctrl)) calc(1.3 * var(--ctrl));
+  gap: calc(1.6 * var(--ctrl));
   border-radius: calc(infinity * 1px);
   background: radial-gradient(circle at 50% 42%, var(--well), var(--stick-well) 72%);
   box-shadow:
@@ -446,7 +449,12 @@ html[data-layout="small"] .d-switch-btn { inline-size: 1.85rem; block-size: 1.16
 .d-col-mid { justify-self: center; justify-items: center; }
 .d-kicker, .d-game, .d-rank { margin: 0; text-transform: uppercase; letter-spacing: 0.08em; }
 .d-game { color: var(--hud-accent); }
-.d-progress { display: flex; justify-content: center; }
+.d-progress {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  block-size: 1lh;
+}
 .d-progress .bar {
   inline-size: 22cqi;
   block-size: 0.6rem;
@@ -457,15 +465,35 @@ html[data-layout="small"] .d-switch-btn { inline-size: 1.85rem; block-size: 1.16
 /* D shell: one squircle of soft plastic. Wells are inset; graphics stay flat. */
  .b-cab {
   background:
-    linear-gradient(to bottom, rgb(255 255 255 / 0.07), transparent 16%),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.1), transparent 18%),
     linear-gradient(to bottom var(--in-oklab), var(--shell-top), var(--shell-mid) 46%, var(--shell-bottom));
   border: 0;
   border-radius: 12cqi;
   corner-shape: squircle;
   box-shadow:
+    inset 0 0.38cqi 0 rgb(255 255 255 / 0.42),
+    inset 0 -0.46cqi 0 rgb(0 0 0 / 0.46),
+    inset 0.28cqi 0 0 rgb(255 255 255 / 0.2),
+    inset -0.28cqi 0 0 rgb(0 0 0 / 0.28),
     inset 0 1.6cqi 2.2cqi rgb(255 255 255 / 0.14),
     inset 0 -1.2cqi 1.8cqi rgb(18 8 48 / 0.28),
+    0 0.55cqi 0 color-mix(in oklab, var(--shell-bottom), black 32%),
+    0 0.9cqi 0.28cqi rgb(0 0 0 / 0.26),
     0 3.6cqi 6.5cqi rgb(62 78 150 / 0.2);
+}
+.b-cab::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  border-radius: inherit;
+  corner-shape: inherit;
+  box-shadow:
+    inset 0 0.48cqi 0.28cqi rgb(255 255 255 / 0.48),
+    inset 0 -0.62cqi 0.42cqi rgb(0 0 0 / 0.5),
+    inset 0.36cqi 0 0.26cqi rgb(255 255 255 / 0.22),
+    inset -0.36cqi 0 0.3cqi rgb(0 0 0 / 0.32);
 }
  .b-marquee {
   display: grid;
@@ -532,7 +560,7 @@ html[data-layout="small"] .d-switch-btn { inline-size: 1.85rem; block-size: 1.16
     radial-gradient(80% 42% at 22% 0%, rgb(255 255 255 / 0.38), transparent 58%),
     linear-gradient(to bottom, rgb(255 255 255 / 0.08), transparent 24% 72%, rgb(0 0 0 / 0.32));
 }
- .pause-menu { corner-shape: squircle; font-weight: 800; }
+ .pause-menu { corner-shape: squircle; font-weight: 400; }
  .d-progress .bar {
   border: 0;
   block-size: 0.45rem;
@@ -673,6 +701,8 @@ html[data-layout="small"] .d-transport { display: none; }
     border: 2px solid #f7fbff;
   }
    .d-speaker span { background: #f7fbff; box-shadow: none; }
+   .coin-slot-plate,
+   .coin-slot-hint { outline: 2px solid #f7fbff; }
 }
 @media (forced-colors: active) {
   .b-screen::after { display: none; }
@@ -686,12 +716,16 @@ html[data-layout="small"] .d-transport { display: none; }
    .d-pad .knob,
    .d-pad button,
    .d-speaker span,
-   .pause-menu {
+   .pause-menu,
+   .coin-slot-plate,
+   .coin-slot-slit {
     border: 1px solid CanvasText;
     box-shadow: none;
     background: Canvas;
     color: CanvasText;
   }
+  .coin-slot-hint { color: CanvasText; }
+  .b-cab::after { display: none; }
   .d-mark { forced-color-adjust: none; }
   .rotate-prompt {
     background: Canvas;
@@ -701,6 +735,60 @@ html[data-layout="small"] .d-transport { display: none; }
     border-color: CanvasText;
     box-shadow: none;
   }
+}
+
+.coin-slot {
+  position: absolute;
+  z-index: 3;
+  inset-inline-end: calc((100% - var(--face)) / 4);
+  top: 47%;
+  translate: 50% -50%;
+  display: grid;
+  justify-items: center;
+  gap: 0.95cqi;
+  pointer-events: none;
+  color: #ffe14a;
+}
+.coin-slot-plate {
+  display: grid;
+  place-items: center;
+  inline-size: 3.05cqi;
+  block-size: 13.2cqi;
+  min-inline-size: 16px;
+  min-block-size: 66px;
+  border-radius: 0.8cqi;
+  background:
+    linear-gradient(to right, rgb(255 255 255 / 0.16), transparent 30% 70%, rgb(0 0 0 / 0.28)),
+    linear-gradient(to bottom var(--in-oklab), var(--shell-mid), var(--well) 55%, var(--stick-well));
+  box-shadow:
+    inset 0 0.22cqi 0.32cqi rgb(0 0 0 / 0.45),
+    inset 0 -0.12cqi 0.2cqi rgb(255 255 255 / 0.12),
+    0 0.12cqi 0.2cqi rgb(255 255 255 / 0.08);
+}
+html[data-variant="A"] .coin-slot-plate,
+html[data-variant="B"] .coin-slot-plate {
+  background:
+    linear-gradient(to right, rgb(255 255 255 / 0.22), transparent 30% 70%, rgb(0 0 0 / 0.2)),
+    linear-gradient(to bottom var(--in-oklab), var(--shell-top), var(--shell-mid) 58%, var(--well));
+}
+.coin-slot-slit {
+  inline-size: 0.5cqi;
+  block-size: 9.6cqi;
+  min-inline-size: 3px;
+  min-block-size: 48px;
+  border-radius: calc(infinity * 1px);
+  background: linear-gradient(to right, var(--speaker), var(--glass-rim) 45%, var(--stick-well));
+  box-shadow:
+    inset 0 0.2cqi 0.28cqi rgb(0 0 0 / 0.75),
+    0 0.08cqi 0 rgb(255 255 255 / 0.12);
+}
+.coin-slot-hint {
+  inline-size: 3.9cqi;
+  block-size: 5.2cqi;
+  min-inline-size: 20px;
+  min-block-size: 28px;
+  display: block;
+  filter: drop-shadow(0 0.12cqi 0.16cqi rgb(18 8 20 / 0.4));
 }
 
 html[data-overlay-open] .touch { pointer-events: none; }
@@ -1055,12 +1143,12 @@ html[data-overlay-open] .touch { pointer-events: none; }
 }
 .story-copy.start-copy h2 {
   margin-block-end: 0.4cqi;
-  font-size: clamp(2.1rem, 10cqi, 3.8rem);
+  font-size: clamp(1.8rem, 8.5cqi, 3.2rem);
 }
-.story-copy.start-copy p { font-size: clamp(1.4rem, 5.6cqi, 2.35rem); }
+.story-copy.start-copy p { font-size: clamp(1.2rem, 4.8cqi, 2rem); }
 html[data-screen="start"] .story-prompts .blink,
 html[data-screen="start"] .story-hit .blink {
-  font-size: clamp(1.25rem, 4.8cqi, 1.9rem);
+  font-size: clamp(1.1rem, 4.1cqi, 1.6rem);
 }
 html[data-screen="cutoff"] .story-copy {
   inline-size: 96cqi;
@@ -1182,10 +1270,11 @@ dialog.pause-dialog[open] {
   overflow: hidden;
   max-inline-size: none;
   max-block-size: none;
+  background: var(--menu-scrim);
 }
 dialog.pause-dialog:modal { overscroll-behavior: contain; }
 dialog.pause-dialog::backdrop {
-  background: var(--menu-scrim);
+  background: transparent;
   overflow: hidden;
   overscroll-behavior: contain;
 }
@@ -1215,8 +1304,8 @@ dialog.pause-dialog::backdrop {
 .pause-confirm p {
   margin: 0;
   max-inline-size: 28ch;
-  font-size: clamp(0.9rem, 3cqi, 1.2rem);
-  font-weight: 800;
+  font-size: clamp(1.05rem, 3.4cqi, 1.35rem);
+  font-weight: 400;
   line-height: 1.5;
   text-wrap: pretty;
 }
@@ -1229,7 +1318,7 @@ dialog.pause-dialog::backdrop {
   padding: 0.4cqi 1.4cqi;
   background: var(--menu-hi-bg);
   color: var(--menu-hi-fg);
-  font-size: clamp(0.7rem, 2.4cqi, 1.15rem);
+  font-size: clamp(1.05rem, 3.2cqi, 1.45rem);
 }
 .pause-confirm button:focus-visible { outline: 3px solid #ffe14a; outline-offset: 3px; }
 html[data-confirm-open] .pause-menu {
@@ -1328,6 +1417,16 @@ html[data-confirm-open] .pause-confirm {
       <div class="d-actions">
         <div class="buttons"><button type="button" class="btn d-btn btn-2" data-idle="B" aria-label="B">B</button><button type="button" class="btn d-btn btn-1" data-idle="A" aria-label="A">A</button></div>
       </div>
+    </div>
+    <div class="coin-slot deco" aria-hidden="true">
+      <span class="coin-slot-plate"><span class="coin-slot-slit"></span></span>
+      <svg class="coin-slot-hint" viewBox="0 0 28 36" aria-hidden="true">
+        <path d="M14 1.6 8.2 8.4h11.6z" fill="currentColor"/>
+        <circle cx="14" cy="23.2" r="9.2" fill="#ffe14a"/>
+        <circle cx="14" cy="23.2" r="9.2" fill="none" stroke="#f0b000" stroke-width="1.4"/>
+        <circle cx="14" cy="23.2" r="6.3" fill="none" stroke="#fff3b0" stroke-width="1.1"/>
+        <circle cx="11.4" cy="20.6" r="1.5" fill="#fff3b0"/>
+      </svg>
     </div>
   </div>
 </template>
@@ -1715,16 +1814,22 @@ function playPhase() {
   return (state.screen === 'play' || state.screen === 'miss') && !state.overlay ? 'play' : 'idle';
 }
 
+function cabinetSize() {
+  const height = parseFloat(getComputedStyle(document.body).getPropertyValue('--max-h')) || 620;
+  return { width: height * cabinetRatio(), height };
+}
+
 function resolvedLayout() {
   if (state.layout === 'cabinet' || state.layout === 'small') return state.layout;
-  const ratio = cabinetRatio();
-  const fits = innerWidth >= state.minH * ratio + 2 * CABINET_MARGIN && innerHeight >= state.minH + 2 * CABINET_MARGIN;
+  const cab = cabinetSize();
+  const fits = innerWidth >= cab.width + 2 * CABINET_MARGIN && innerHeight >= cab.height + 2 * CABINET_MARGIN;
   return fits ? 'cabinet' : 'small';
 }
 
 function stateText() {
-  const width = Math.round(state.minH * cabinetRatio() + 2 * CABINET_MARGIN);
-  const height = state.minH + 2 * CABINET_MARGIN;
+  const cab = cabinetSize();
+  const width = Math.round(cab.width + 2 * CABINET_MARGIN);
+  const height = cab.height + 2 * CABINET_MARGIN;
   const rule = ` (small below ${width}×${height})`;
   const attempt = state.screen === 'miss' || state.minigame === 'circle' ? ` · attempt ${state.attempt}/${MAX_ATTEMPTS}` : '';
   return `${state.layout === 'auto' ? 'auto → ' : ''}${resolvedLayout()} · ${innerWidth}×${innerHeight}${rule}${attempt}`;
@@ -2167,6 +2272,7 @@ function placePauseDialog() {
   pauseDialog.style.width = `${rect.width}px`;
   pauseDialog.style.height = `${rect.height}px`;
   pauseDialog.style.borderRadius = style.borderRadius;
+  pauseDialog.style.cornerShape = style.cornerShape;
 }
 
 document.addEventListener('keydown', e => {
