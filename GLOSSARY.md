@@ -28,25 +28,42 @@ Crashing out of Snake or Flappy Potato before reaching the level goal. Circle Dr
 _Avoid_: Game over, death
 
 **Restart**:
-Replaying the current level from zero progress. Labelled "Restart" in the pause menu and "Try again" on the loss screen.
-_Avoid_: Retry, reset
+Replaying the current level from zero progress. Labelled "Restart" in the pause menu and on the loss screen.
+_Avoid_: Retry, reset, Try again
 
 **Start over**:
-Abandoning the run and beginning a new one from the Junior level.
+Abandoning the run and beginning a new one from the start screen.
 _Avoid_: Restart, new game
+
+**Start screen**:
+The screen a run opens on. It holds the story hook and Start. A refresh returns here.
+_Avoid_: Title screen, splash, menu
+
+**Level intro**:
+The screen before each level, Junior included. It shows the rank, the minigame name, the level goal, and the control hints, counts down from 5, and then play starts. Start skips the rest.
+_Avoid_: Loading screen, get ready, level select
+
+**Level-complete screen**:
+The screen after a level goal is reached. It leads to the next level intro, or to the passed screen after a 100% attempt.
+_Avoid_: Victory, stage clear
 
 ## Circle Drawer
 
 **Attempt**:
-One drawn circle in Circle Drawer, scored by its accuracy. The level ends on a 100% attempt, or automatically after the 10th.
+One drawn circle in Circle Drawer, scored by its accuracy. The level ends on a 100% attempt, or automatically after the 5th.
 _Avoid_: Try, round
 
 **Accuracy**:
 How evenly distant every point of an attempt is from the center point, as a percentage.
 _Avoid_: Score
 
-**Give up**:
-The player-initiated end of Circle Drawer, available from the 3rd–4th attempt until the 10th.
+**Passed screen**:
+The end-of-run screen after a 100% attempt. It offers Start Over.
+_Avoid_: Win screen, victory
+
+**Cutoff screen**:
+The end-of-run screen after a 5th attempt short of 100% accuracy. It has no way out.
+_Avoid_: Game over, fail screen
 
 ## The machine
 
@@ -55,20 +72,36 @@ The arcade machine frame surrounding the screen and control panel, shown only on
 _Avoid_: Machine, frame, shell
 
 **Screen**:
-The area where the current minigame and its overlays render.
+The glass well that holds the screen chrome and the play area.
 _Avoid_: Canvas, viewport
 
-**Control panel**:
-The joystick and action buttons on the cabinet that drive the minigame. The pause button sits beside the panel.
-_Avoid_: Controls, gamepad, pause button
+**Screen chrome**:
+The strip at the top of the screen with the level, the minigame name, progress toward the level goal, and the TDL mark, or the pause logo during play on a small viewport.
+_Avoid_: Toolbar, HUD, header
 
-**Pause button**:
-The cabinet control, beside the control panel, that opens the pause menu.
-_Avoid_: Control panel
+**Play area**:
+The region of the screen below the screen chrome, where the current minigame is played.
+_Avoid_: Canvas, stage, game area
+
+**Control panel**:
+The joystick and A/B buttons on the cabinet. They show keyboard play. They are not pressed to play.
+_Avoid_: Controls, gamepad
+
+**Play/pause switch**:
+The cabinet control on the top left, opposite the theme switcher, that starts play and opens the pause menu.
+_Avoid_: Pause button, control panel
+
+**D-pad**:
+The four direction buttons shown for Snake during play on a small viewport.
+_Avoid_: Joystick, control panel
+
+**Pause logo**:
+The small-screen control in the screen chrome during play. It opens the pause menu.
+_Avoid_: Pause button, TDL mark, play/pause switch
 
 **Pause menu**:
-The overlay shown when the run is paused, offering Continue, Restart, Start over and Give Daniel an A.
+The overlay shown when the run is paused, offering Continue, Restart, Start Over and Give Daniel an A.
 _Avoid_: Pause screen
 
 **Give Daniel an A**:
-The pause menu action that copies a congratulatory message for Daniel to the clipboard and confirms it with a toast.
+The pause menu action that copies a congratulatory message for Daniel to the clipboard and confirms it.
