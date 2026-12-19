@@ -19,6 +19,15 @@ Append one entry per consultation. Be honest about misses: "returned nothing rel
 
 ## Entries
 
+### 2026-12-20: Circle Drawer cutoff first line stays intact
+
+- **Context**: [Circle Drawer scoring](https://github.com/dshijakovskiTDL/game-dev-lab/issues/11), branch `prototype/circle-drawer-scoring`
+- **Queries**: `single line overflow` → `single-line-overflow`, `typography`, `css-layout`, `equal-width-text-lines`, `custom-text-decorations`, `tabs`, `overflow-clipping-control`, `skeleton`, `teaser`, `precise-text-alignment`; `readable UI typography` → `accessibility`, `typography`, `responsive-design`, `improve-text-layout-and-legibility`, `css`, `visually-stable-mixed-fonts`, `respect-os-text-scale`, `equal-width-text-lines`, `visually-stable-font-fallbacks`, `css-layout`
+- **Retrieved**: `single-line-overflow`, `typography`, `equal-width-text-lines`, `css-layout`
+- **What it changed**: Each cutoff line is its own block with `white-space: nowrap`, so `Alright, that's enough distractions for today,` stays on one line and `get back to work.` stays on the next. The heading size scales with the screen so the first line fits with the side padding. Ellipsis truncation was not used: the full sentence has to stay visible. `text-fit` was not used: the two lines should stay the same size.
+- **Would I have done this anyway?**: partially. One line before `get back to work` was the request. Forced line blocks with nowrap came from the equal-width lockup guide.
+- **Verdict**: helped
+
 ### 2026-12-20: Circle Drawer plain trail and cutoff wrap
 
 - **Context**: [Circle Drawer scoring](https://github.com/dshijakovskiTDL/game-dev-lab/issues/11), branch `prototype/circle-drawer-scoring`

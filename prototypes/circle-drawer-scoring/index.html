@@ -1238,13 +1238,20 @@ html[data-screen="start"] .story-hit .blink {
   font-size: clamp(1.1rem, 4.1cqi, 1.6rem);
 }
 html[data-screen="cutoff"] .story-copy {
-  inline-size: min(88cqi, 36rem);
-  max-inline-size: 88cqi;
-  padding-inline: 6cqi;
+  inline-size: min(92cqi, 40rem);
+  max-inline-size: 92cqi;
+  padding-inline: 5cqi;
 }
 html[data-screen="cutoff"] .story-copy h2 {
-  font-size: clamp(1.15rem, 4.2cqi, 1.65rem);
+  display: grid;
+  justify-items: center;
+  gap: 0.35em;
+  font-size: clamp(0.95rem, 3.5cqi, 1.45rem);
   text-wrap: wrap;
+}
+html[data-screen="cutoff"] .story-copy h2 span {
+  display: block;
+  white-space: nowrap;
 }
 html[data-screen="start"] .story { padding-block-end: 16cqb; }
 html[data-layout="small"] .story-copy.start-copy { gap: 1.8cqi; }
@@ -1814,7 +1821,7 @@ function storyMarkup() {
   }
   if (state.screen === 'cutoff') {
     const best = circleGame ? `<p>Best accuracy ${circleGame.best}%.</p>` : '';
-    return `<div class="story-copy"><h2 tabindex="-1">Alright, that's enough distractions for today,<br>get back to work.</h2>${best}</div>`;
+    return `<div class="story-copy"><h2 tabindex="-1"><span>Alright, that's enough distractions for today,</span><span>get back to work.</span></h2>${best}</div>`;
   }
   if (state.screen === 'miss') {
     const line = circleGame?.invalidLine || missLine();
