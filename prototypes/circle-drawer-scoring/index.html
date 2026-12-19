@@ -1570,7 +1570,6 @@ html[data-confirm-open] .pause-confirm {
     <button type="button" class="proto-action" data-circle-opt="formula" data-value="mad" aria-pressed="false">Mean dev</button>
     <button type="button" class="proto-action" data-circle-toggle="resample" aria-pressed="true">Resample</button>
     <button type="button" class="proto-action" data-circle-toggle="sweep" aria-pressed="true">Need 360°</button>
-    <button type="button" class="proto-action" data-circle-toggle="close" aria-pressed="false">Need close</button>
     <button type="button" class="proto-action" data-circle-toggle="minRadius" aria-pressed="true">Min radius</button>
     <button type="button" class="proto-action" data-circle-toggle="reverse" aria-pressed="false">No reverse</button>
     <button type="button" class="proto-action" data-circle-toggle="invalidCounts" aria-pressed="false">Invalid counts</button>
@@ -1675,7 +1674,6 @@ const state = {
   formula: 'cv',
   resample: true,
   sweep: true,
-  close: false,
   minRadius: true,
   reverse: false,
   invalidCounts: false,
@@ -2074,6 +2072,7 @@ document.getElementById('app').addEventListener('change', event => {
   if (!theme || !theme.checked) return;
   state.variant = theme.value;
   render();
+  redrawCircleTheme();
 });
 const drift = document.querySelector('.drift');
 drift.classList.toggle('is-on', !matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -2415,7 +2414,6 @@ const INVALID_LINES = {
   short: 'That stroke is too short.',
   sweep: 'Go all the way around.',
   small: 'That circle is too small.',
-  close: 'Finish where you started.',
   reverse: 'Do not reverse direction.',
 };
 let circleGame = null;
@@ -2423,6 +2421,7 @@ let circleStroke = null;
 let circleObserver = null;
 let circleClearTimer = 0;
 let circleLayout = '';
+let circleThemeFrame = 0;
 
 function circleOnScreen() {
   return ['intro', 'play', 'miss', 'pause', 'complete'].includes(state.screen);
@@ -2530,10 +2529,6 @@ function scoreStroke(rawPoints, center, minSide) {
   const { sweep, reversed } = pathSweep(sampled, center);
   if (state.sweep && sweep < Math.PI * 2 * 0.97) return { valid: false, reason: INVALID_LINES.sweep, accuracy: 0, mean };
   if (state.minRadius && mean < minRadius) return { valid: false, reason: INVALID_LINES.small, accuracy: 0, mean };
-  const start = sampled[0];
-  const end = sampled[sampled.length - 1];
-  const closed = Math.hypot(end.x - start.x, end.y - start.y) <= Math.max(12, mean * 0.18);
-  if (state.close && !closed) return { valid: false, reason: INVALID_LINES.close, accuracy: 0, mean };
   if (state.reverse && reversed) return { valid: false, reason: INVALID_LINES.reverse, accuracy: 0, mean };
   let error;
   if (state.formula === 'mad') {
@@ -2557,6 +2552,26 @@ function cssCircleColor(name, fallback) {
   return getComputedStyle(canvas).getPropertyValue(name).trim() || fallback;
 }
 
+function shadeThemeColor(base, blackPercent) {
+  const canvas = circleCanvas();
+  if (!canvas || blackPercent <= 0) return base;
+  const previous = canvas.style.color;
+  canvas.style.color = `color-mix(in oklab, ${base}, black ${blackPercent}%)`;
+  const mixed = getComputedStyle(canvas).color || base;
+  canvas.style.color = previous;
+  return mixed;
+}
+
+function redrawCircleTheme() {
+  cancelAnimationFrame(circleThemeFrame);
+  const start = performance.now();
+  const tick = now => {
+    drawCircle();
+    if (now - start < 500) circleThemeFrame = requestAnimationFrame(tick);
+  };
+  circleThemeFrame = requestAnimationFrame(tick);
+}
+
 function drawCircle() {
   const canvas = circleCanvas();
   if (!canvas || !circleGame) return;
@@ -2566,17 +2581,16 @@ function drawCircle() {
   ctx.clearRect(0, 0, circleGame.cssW, circleGame.cssH);
   const cx = circleGame.cssW / 2;
   const cy = circleGame.cssH / 2;
-  const fg = cssCircleColor('--scene-fg', '#22e5ff');
-  const accent = cssCircleColor('--scene-accent', '#ff2fd0');
-  const grid = cssCircleColor('--scene-grid', '#3a4a88');
+  const fg = cssCircleColor('--scene-fg', '#ff8a90');
+  const accent = cssCircleColor('--scene-accent', '#ffe14a');
   ctx.fillStyle = accent;
   ctx.beginPath();
   ctx.arc(cx, cy, Math.max(4, Math.min(circleGame.cssW, circleGame.cssH) * 0.018), 0, Math.PI * 2);
   ctx.fill();
   if (state.ideal && circleGame.resultReady && circleGame.lastMean > 0) {
-    ctx.strokeStyle = grid;
-    ctx.lineWidth = 2;
-    ctx.setLineDash([6, 6]);
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = 2.5;
+    ctx.setLineDash([7, 6]);
     ctx.beginPath();
     ctx.arc(cx, cy, circleGame.lastMean, 0, Math.PI * 2);
     ctx.stroke();
@@ -2584,14 +2598,31 @@ function drawCircle() {
   }
   const points = circleGame.points;
   if (state.trail && points.length) {
-    ctx.strokeStyle = fg;
-    ctx.lineWidth = Math.max(3, Math.min(circleGame.cssW, circleGame.cssH) * 0.012);
+    const width = Math.max(3, Math.min(circleGame.cssW, circleGame.cssH) * 0.012);
+    ctx.lineWidth = width;
     ctx.lineJoin = 'round';
     ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(points[0].x, points[0].y);
-    for (let i = 1; i < points.length; i += 1) ctx.lineTo(points[i].x, points[i].y);
-    ctx.stroke();
+    const heat = circleGame.resultReady && circleGame.lastMean > 0;
+    if (!heat || points.length === 1) {
+      ctx.strokeStyle = fg;
+      ctx.beginPath();
+      ctx.moveTo(points[0].x, points[0].y);
+      for (let i = 1; i < points.length; i += 1) ctx.lineTo(points[i].x, points[i].y);
+      ctx.stroke();
+    } else {
+      for (let i = 1; i < points.length; i += 1) {
+        const a = points[i - 1];
+        const b = points[i];
+        const radius = (Math.hypot(a.x - cx, a.y - cy) + Math.hypot(b.x - cx, b.y - cy)) / 2;
+        const err = Math.abs(radius - circleGame.lastMean) / circleGame.lastMean;
+        const black = Math.min(55, Math.round((err / 0.18) * 55));
+        ctx.strokeStyle = shadeThemeColor(fg, black);
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.stroke();
+      }
+    }
   }
   const hud = document.querySelector('[data-circle-hud]');
   if (hud) {

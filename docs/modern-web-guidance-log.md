@@ -19,6 +19,15 @@ Append one entry per consultation. Be honest about misses: "returned nothing rel
 
 ## Entries
 
+### 2026-12-20: Circle Drawer theme trail, ideal overlay, and heat shading
+
+- **Context**: [Circle Drawer scoring](https://github.com/dshijakovskiTDL/game-dev-lab/issues/11), branch `prototype/circle-drawer-scoring`
+- **Queries**: `theme color switch` → `switch`, `dark-mode-toggle`, `component-specific-light-dark-theme`, `dark-mode`, `color`, `brand-consistent-forms`, `browser-ui-theming`, `contrast-color`, `styling-web-components`, `usage-aware-component-variations`; `canvas stroke color` → `contrast-color`, `expose-canvas-content-to-browser-features`, `export-html-media-from-canvas`, `color`, `complex-shapes`, `apply-webgl-shaders`, `custom-text-decorations`, `interactive-content-in-3d-scenes`, `large-scene-rendering`, `dark-mode`; `accessible color contrast` → `accessibility`, `color`, `contrast-color`, `switch`, `visual-effects`, `adapt-scrollbar-to-contrast-preferences`, `browser-ui-theming`, `highlight-text-ranges`, `brand-consistent-forms`, `dark-mode`
+- **Retrieved**: `color`, `visual-effects`, `contrast-color`, `accessibility`. `expose-canvas-content-to-browser-features` was not retrieved: the earlier canvas-html gate still applies.
+- **What it changed**: The canvas now redraws through the 0.45s theme fade, so the trail picks up `--scene-fg` as soon as the theme changes. The ideal circle uses `--scene-accent` instead of the transparent grid color, so the dashed overlay is visible. After a stroke, each segment mixes the theme trail toward black with `color-mix(in oklab, …)` ("You can use `color-mix()` to mix with white or black"). Accuracy is still also shown as a number and a miss line, so the heat trail is not the only signal ("Don't use color alone to indicate the presence of a user interface component or its state").
+- **Would I have done this anyway?**: partially. Theme-matched trail, a visible ideal circle, and darker off-circle segments were the request. `color-mix` in oklab and keeping a numeric accuracy readout came from the guides.
+- **Verdict**: helped
+
 ### 2026-12-20: Circle Drawer feedback after a drawn stroke
 
 - **Context**: [Circle Drawer scoring](https://github.com/dshijakovskiTDL/game-dev-lab/issues/11), branch `prototype/circle-drawer-scoring`
