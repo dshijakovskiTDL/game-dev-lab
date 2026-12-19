@@ -19,6 +19,24 @@ Append one entry per consultation. Be honest about misses: "returned nothing rel
 
 ## Entries
 
+### 2026-12-19: Pause title margin and layout-switch Snake board
+
+- **Context**: [Snake rules](https://github.com/dshijakovskiTDL/game-dev-lab/issues/9), branches `prototype/snake-rules` and `prototype/games-shell`
+- **Queries**: `modal dialog spacing` → `light-dismiss-a-dialog`, `dialog`, `prevent-page-scroll-under-modal-dialog`, `platform-controls-dismiss-dialog`, `declarative-dialog-popover-control`, `html`, `accessibility`, `persistent-top-layer-ui`, `navigation-drawer`, `css-layout`; `resize canvas to container` → `export-html-media-from-canvas`, `expose-canvas-content-to-browser-features`, `fluid-scaling`, `large-scene-rendering`, `responsive-design`, `interactive-content-in-3d-scenes`, `apply-webgl-shaders`, `css-layout`, `2d-panning`, `single-line-overflow`.
+- **Retrieved**: `dialog`, `css-layout`, `form-factor-adaptation`, `typography`, `fluid-scaling`, `responsive-design`, `precise-text-alignment`
+- **What it changed**: The pause title keeps a little more block margin, especially below, and the card's bottom padding comes back down so the last option is not stranded above a large empty band. The pause overlay stays a native `<dialog>`. Title type stays rem-based inside `clamp()`, and the heading keeps `text-wrap: balance`. `precise-text-alignment` was not applied: the request was spacing around the title, and trimming is for flush visual alignment.
+- **Would I have done this anyway?**: partially. More title margin and less empty space under the options were the request. Keeping the native dialog and rem/`clamp()` type came from the guides.
+- **Verdict**: helped
+
+### 2026-12-19: Tighter pause menu spacing
+
+- **Context**: [Snake rules](https://github.com/dshijakovskiTDL/game-dev-lab/issues/9), branches `prototype/snake-rules` and `prototype/games-shell`
+- **Queries**: `modal dialog spacing` → `light-dismiss-a-dialog`, `dialog`, `prevent-page-scroll-under-modal-dialog`, `platform-controls-dismiss-dialog`, `declarative-dialog-popover-control`, `html`, `accessibility`, `persistent-top-layer-ui`, `navigation-drawer`, `css-layout`; `dialog padding layout` → `forms`, `dialog`, `navigation-drawer`, `light-dismiss-a-dialog`, `css-layout`, `prevent-page-scroll-under-modal-dialog`, `overflow-clipping-control`, `precise-text-alignment`, `html`, `form-factor-adaptation`; `touch target spacing` → `accessibility`, `form-factor-adaptation`, `respect-os-text-scale`, `typography`, `equal-width-text-lines`, `drag`, `fluid-scaling`, `2d-panning`, `swipe-to-remove`, `css`; `heading size typography` → `typography`, `respect-os-text-scale`, `responsive-design`, `equal-width-text-lines`, `form-factor-adaptation`, `accessibility`, `css`, `improve-text-layout-and-legibility`, `forms`, `precise-text-alignment`.
+- **Retrieved**: `dialog`, `css-layout`, `form-factor-adaptation`, `typography`, `precise-text-alignment`, `accessibility`, `fluid-scaling`, `respect-os-text-scale`
+- **What it changed**: The pause menu stays a native `<dialog>` opened with `showModal()`. The title is a little smaller, still rem-based inside `clamp()` with a max no more than 2.5 times the min, and uses `text-wrap: balance` ("Apply `text-wrap: balance` to short headings"). Option buttons keep `min-block-size: 44px` ("at least 44×44 on touch screens") and the list uses a smaller `gap`. Extra padding under the last option keeps it off the card edge. `precise-text-alignment` was not applied: the request was spacing, and trimming is "best suited for headings, buttons, and UI labels" when visual flush alignment is the goal. `text-scale` was not added; this prototype already sizes type in rem/`clamp()`.
+- **Would I have done this anyway?**: partially. A smaller title, tighter gaps, and more room under the last option were the request. Keeping the native dialog, 44px targets, rem/`clamp()` type, and balanced heading wrap came from the guides.
+- **Verdict**: helped
+
 ### 2026-12-19: Match screen chrome column spacing
 
 - **Context**: [Combined prototype shell](https://github.com/dshijakovskiTDL/game-dev-lab/issues/17), branch `prototype/games-shell`

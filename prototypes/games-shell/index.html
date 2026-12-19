@@ -98,6 +98,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* ---------- small viewports: the screen is the whole viewport ---------- */
 html[data-layout="small"] .cab,
 html[data-layout="small"] .wrap { display: contents; }
+html[data-layout="small"] .cab,
+html[data-layout="small"] .b-cab {
+  border-radius: 0;
+  corner-shape: square;
+}
 html[data-layout="small"] .deco { display: none; }
 html[data-layout="small"] .screen {
   position: fixed;
@@ -105,8 +110,11 @@ html[data-layout="small"] .screen {
   inline-size: auto;
   aspect-ratio: auto;
   border-radius: 0;
+  corner-shape: square;
   border: 0;
   box-shadow: none;
+  overflow: clip;
+  clip-path: inset(0);
 }
 html[data-layout="small"] .screen::after { display: none; }
 html[data-layout="small"] .touch {
@@ -124,8 +132,8 @@ html[data-layout="small"][data-minigame="snake"][data-phase="play"] .touch { dis
 .pause-menu {
   min-inline-size: min(52cqi, 18rem);
   max-inline-size: 86%;
-  max-block-size: 92%;
-  padding: 2cqi 3.2cqi;
+  max-block-size: 96%;
+  padding: 1.8cqi 3.2cqi 1.5cqi;
   background: var(--menu-bg);
   color: var(--menu-fg);
   border: var(--menu-border);
@@ -136,8 +144,8 @@ html[data-layout="small"][data-minigame="snake"][data-phase="play"] .touch { dis
   display: grid;
   position: relative;
 }
-.pause-menu h1, .pause-menu h2 { margin: 0 0 1.4cqi; font-size: clamp(1.35rem, 5cqi, 2.1rem); font-weight: inherit; }
-.pause-menu ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6cqi; }
+.pause-menu h1, .pause-menu h2 { margin: 0.35cqi 0 1.5cqi; font-size: clamp(1.15rem, 4cqi, 1.7rem); font-weight: inherit; text-wrap: balance; }
+.pause-menu ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.15cqi; }
 .pause-menu button {
   inline-size: 100%;
   min-block-size: 44px;
@@ -560,6 +568,16 @@ html[data-layout="small"] .d-switch-btn { inline-size: 1.85rem; block-size: 1.16
     radial-gradient(80% 42% at 22% 0%, rgb(255 255 255 / 0.38), transparent 58%),
     linear-gradient(to bottom, rgb(255 255 255 / 0.08), transparent 24% 72%, rgb(0 0 0 / 0.32));
 }
+html[data-layout="small"] .screen.b-screen,
+html[data-layout="small"] .b-screen {
+  border: 0;
+  border-radius: 0;
+  corner-shape: square;
+  box-shadow: none;
+  overflow: clip;
+  clip-path: inset(0);
+}
+html[data-layout="small"] .b-screen::after { display: none; }
  .pause-menu { corner-shape: squircle; font-weight: 400; }
  .d-progress .bar {
   border: 0;
@@ -1289,7 +1307,7 @@ dialog.pause-dialog::backdrop {
   gap: 1.6rem;
   justify-items: center;
   align-content: center;
-  padding: 2.4cqi 3.4cqi;
+  padding: 2.4cqi 1.6cqi;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -1303,7 +1321,7 @@ dialog.pause-dialog::backdrop {
 }
 .pause-confirm p {
   margin: 0;
-  max-inline-size: 28ch;
+  max-inline-size: 36ch;
   font-size: clamp(1.05rem, 3.4cqi, 1.35rem);
   font-weight: 400;
   line-height: 1.5;
