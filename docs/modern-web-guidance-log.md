@@ -19,6 +19,15 @@ Append one entry per consultation. Be honest about misses: "returned nothing rel
 
 ## Entries
 
+### 2026-12-19: Smaller Snake d-pad
+
+- **Context**: [Snake rules](https://github.com/dshijakovskiTDL/game-dev-lab/issues/9), branch `prototype/snake-rules`
+- **Queries**: `touch target size` → `accessibility`, `form-factor-adaptation`, `drag`, `swipe-to-remove`, `css`, `swipe-to-reveal`, `tabs`, `context-menu`, `interactive-content-reveal`, `2d-panning`; `accessible color contrast` → `accessibility`, `color`, `contrast-color`, `switch`, `visual-effects`, `adapt-scrollbar-to-contrast-preferences`, `browser-ui-theming`, `highlight-text-ranges`, `brand-consistent-forms`, `dark-mode`.
+- **Retrieved**: `form-factor-adaptation`, `accessibility`
+- **What it changed**: The d-pad well shrank from 10rem to 8rem, with a smaller knob and arrows. Each direction key stays at least 44×44 CSS pixels ("at least 44×44 on touch screens"). The cluster stays padded by the safe-area insets.
+- **Would I have done this anyway?**: partially. A smaller d-pad was the request. Holding the 44px floor while the well shrank came from the guides.
+- **Verdict**: helped
+
 ### 2026-12-19: Longer Snake start and a see-through d-pad
 
 - **Context**: [Snake rules](https://github.com/dshijakovskiTDL/game-dev-lab/issues/9), branch `prototype/snake-rules`
