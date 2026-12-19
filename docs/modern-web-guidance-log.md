@@ -19,6 +19,33 @@ Append one entry per consultation. Be honest about misses: "returned nothing rel
 
 ## Entries
 
+### 2026-12-19: Widen cabinet horizontal padding
+
+- **Context**: [Cabinet look](https://github.com/dshijakovskiTDL/game-dev-lab/issues/4), branch `prototype/games-shell`
+- **Queries**: `horizontal spacing layout` → `equal-width-text-lines`, `respect-os-text-scale`, `css-layout`, `typography`, `fluid-scaling`, `precise-text-alignment`, `carousel`, `form-fields-automatically-fit-contents`, `2d-panning`, `swipe-to-reveal`; `css padding layout` → `forms`, `overflow-clipping-control`, `precise-text-alignment`, `respect-os-text-scale`, `fluid-scaling`, `form-factor-adaptation`, `css-layout`, `content-based-styling`, `state-aware-sticky-headers`, `custom-text-decorations`; `form factor adaptation` → `form-factor-adaptation`, `usage-aware-component-variations`, `forms`, `style-parent-with-has`, `sortable-table`, `card`, `rich-media-picker`, `agentic-forms`, `custom-select-picker-layouts`, `tabs`
+- **Retrieved**: `css-layout`, `fluid-scaling`, `form-factor-adaptation`, `responsive-design`, `css`, `precise-text-alignment`
+- **What it changed**: Side padding on the cabinet grew from about 49px to about 70px. Vertical padding, cabinet height, and the 753×445 screen stayed the same. The shell is now about 893×692. Inner sizes still use container query units ("Use container query units (`cqi`, `cqb`, etc.) to set sizes relative to the container's dimensions.").
+- **Would I have done this anyway?**: yes. Wider horizontal padding was the request. The guides did not prescribe a padding amount.
+- **Verdict**: neutral
+
+### 2026-12-19: Shrink cabinet padding, keep the screen size
+
+- **Context**: [Cabinet look](https://github.com/dshijakovskiTDL/game-dev-lab/issues/4), branch `prototype/games-shell`
+- **Queries**: `reduce layout padding` → `forms`, `overflow-clipping-control`, `precise-text-alignment`, `respect-os-text-scale`, `calculate-with-intrinsic-sizes`, `form-factor-adaptation`, `content-first-noise-reduction`, `state-aware-sticky-headers`, `fluid-scaling`, `reduce-style-repetition`; `compact spacing layout` → `content-first-noise-reduction`, `fluid-scaling`, `css-layout`, `equal-width-text-lines`, `form-factor-adaptation`, `precise-text-alignment`, `respect-os-text-scale`, `typography`, `navbar`, `responsive-design`; `container size layout` → `size-aware-styling`, `css-layout`, `responsive-design`, `fluid-scaling`, `form-factor-adaptation`, `calculate-with-intrinsic-sizes`, `card`, `respect-os-text-scale`, `styling-web-components`, `interactions-in-complex-layouts`; `form factor adaptation` → `form-factor-adaptation`, `usage-aware-component-variations`, `forms`, `style-parent-with-has`, `sortable-table`, `card`, `rich-media-picker`, `agentic-forms`, `custom-select-picker-layouts`, `tabs`
+- **Retrieved**: `content-first-noise-reduction`, `fluid-scaling`, `form-factor-adaptation`, `css-layout`, `calculate-with-intrinsic-sizes`, `size-aware-styling`, `responsive-design`, `css`
+- **What it changed**: Cabinet padding shrank while the cabinet screen stayed about 753×445. The shell is now 851×692. Title, play/pause, themes, joystick, and A/B still fit, and cabinet controls stay at least 24×24 ("Make every control at least 24×24 CSS pixels"). Inner sizes still use container query units.
+- **Would I have done this anyway?**: partially. Less blank shell around the same screen was the request. Keeping 24px targets and container-relative chrome came from the guides.
+- **Verdict**: helped
+
+### 2026-12-19: Larger cabinet and earlier small screen
+
+- **Context**: [Cabinet look](https://github.com/dshijakovskiTDL/game-dev-lab/issues/4), branch `prototype/games-shell`
+- **Queries**: `responsive viewport layout` → `responsive-design`, `css-layout`, `respect-os-text-scale`, `navbar`, `form-factor-adaptation`, `responsive-table`, `css`, `typography`, `size-aware-styling`, `fluid-scaling`; `container size layout` → `size-aware-styling`, `css-layout`, `responsive-design`, `fluid-scaling`, `form-factor-adaptation`, `calculate-with-intrinsic-sizes`, `card`, `respect-os-text-scale`, `styling-web-components`, `interactions-in-complex-layouts`; `form factor adaptation` → `form-factor-adaptation`, `usage-aware-component-variations`, `forms`, `style-parent-with-has`, `sortable-table`, `card`, `rich-media-picker`, `agentic-forms`, `custom-select-picker-layouts`, `tabs`
+- **Retrieved**: `responsive-design`, `css-layout`, `form-factor-adaptation`, `size-aware-styling`, `fluid-scaling`, `css`
+- **What it changed**: The cabinet max size is now 936×780. Auto layout still switches to the small screen when the viewport cannot hold that cabinet plus the 16px margin, so the small screen now starts below 968×812. The cabinet stays a fixed size and uses container query units inside the shell ("Use container query units (`cqi`, `cqb`, etc.) to set sizes relative to the container's dimensions.").
+- **Would I have done this anyway?**: partially. Larger cabinet and earlier small screen were the request. Keeping the fixed cabinet and container-relative chrome came from the earlier shell work and the guides.
+- **Verdict**: neutral
+
 ### 2026-12-19: Pause title margin and layout-switch Snake board
 
 - **Context**: [Snake rules](https://github.com/dshijakovskiTDL/game-dev-lab/issues/9), branches `prototype/snake-rules` and `prototype/games-shell`

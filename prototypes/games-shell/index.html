@@ -161,10 +161,10 @@ html[data-layout="small"][data-minigame="snake"][data-phase="play"] .touch { dis
    D  Game Boy: molded plastic shell, recessed screen, controls in wells
    ===================================================================== */
  body {
-  --ratio: 1.20;
-  --rows: 22% 1fr 21%;
-  --face: 80.5cqi;
-  --max-h: 620px;
+  --ratio: 1.291;
+  --rows: 18.3% 1fr 17.45%;
+  --face: 84.33cqi;
+  --max-h: 692px;
   --shell-top: #c41e2a;
   --shell-mid: #7a1018;
   --shell-bottom: #3d0810;
@@ -1833,7 +1833,7 @@ function playPhase() {
 }
 
 function cabinetSize() {
-  const height = parseFloat(getComputedStyle(document.body).getPropertyValue('--max-h')) || 620;
+  const height = parseFloat(getComputedStyle(document.body).getPropertyValue('--max-h')) || 692;
   return { width: height * cabinetRatio(), height };
 }
 
