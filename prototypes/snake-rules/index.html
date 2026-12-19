@@ -1520,8 +1520,8 @@ html[data-confirm-open] .pause-confirm {
     <span class="proto-sep" role="separator" aria-orientation="vertical"></span>
     <span class="proto-label" id="snake-grid-label">Grid</span>
     <div class="proto-seg" role="group" aria-labelledby="snake-grid-label">
-      <button type="button" data-snake-opt="grid" data-value="16" aria-pressed="false">16</button>
-      <button type="button" data-snake-opt="grid" data-value="20" aria-pressed="true">20</button>
+      <button type="button" data-snake-opt="grid" data-value="16" aria-pressed="true">16</button>
+      <button type="button" data-snake-opt="grid" data-value="20" aria-pressed="false">20</button>
       <button type="button" data-snake-opt="grid" data-value="24" aria-pressed="false">24</button>
     </div>
     <span class="proto-label" id="snake-speed-label">Speed</span>
@@ -1650,7 +1650,7 @@ const state = {
   count: 5,
   resume: params.get('screen') === 'miss' ? 'miss' : 'play',
   snake: {
-    grid: ['16', '20', '24'].includes(params.get('grid')) ? Number(params.get('grid')) : 20,
+    grid: ['16', '20', '24'].includes(params.get('grid')) ? Number(params.get('grid')) : 16,
     speed: ['slow', 'medium', 'fast'].includes(params.get('speed')) ? params.get('speed') : 'slow',
     ramp: params.get('ramp') === '1',
     walls: params.get('walls') === 'solid' ? 'solid' : 'wrap',

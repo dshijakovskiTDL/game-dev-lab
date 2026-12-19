@@ -19,6 +19,15 @@ Append one entry per consultation. Be honest about misses: "returned nothing rel
 
 ## Entries
 
+### 2026-12-19: Larger Snake cells
+
+- **Context**: [Snake rules](https://github.com/dshijakovskiTDL/game-dev-lab/issues/9), branch `prototype/snake-rules`
+- **Queries**: `resize canvas to container` → `export-html-media-from-canvas`, `expose-canvas-content-to-browser-features`, `fluid-scaling`, `large-scene-rendering`, `responsive-design`, `interactive-content-in-3d-scenes`, `apply-webgl-shaders`, `css-layout`, `2d-panning`, `single-line-overflow`; `fluid scaling layout` → `fluid-scaling`, `respect-os-text-scale`, `css-layout`, `typography`, `form-factor-adaptation`, `equal-width-text-lines`, `responsive-design`, `size-aware-styling`, `interactions-in-complex-layouts`, `navbar`.
+- **Retrieved**: `fluid-scaling`, `responsive-design`, `css-layout`
+- **What it changed**: Default row count dropped from 20 to 16 so each cell is larger while the board still fills the play area under the screen chrome. Cell size still comes from the play-area CSS height, not `cqi` or the viewport. The canvas stays `display: block`.
+- **Would I have done this anyway?**: yes. Bigger cells on a filled board means fewer rows. The guides did not change that arithmetic.
+- **Verdict**: neutral
+
 ### 2026-12-19: Snake board fills the play area
 
 - **Context**: [Snake rules](https://github.com/dshijakovskiTDL/game-dev-lab/issues/9), branch `prototype/snake-rules`
