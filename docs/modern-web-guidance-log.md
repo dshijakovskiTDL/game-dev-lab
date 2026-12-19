@@ -19,6 +19,15 @@ Append one entry per consultation. Be honest about misses: "returned nothing rel
 
 ## Entries
 
+### 2026-12-19: Snake board fills the play area
+
+- **Context**: [Snake rules](https://github.com/dshijakovskiTDL/game-dev-lab/issues/9), branch `prototype/snake-rules`
+- **Queries**: `resize canvas to container` → `export-html-media-from-canvas`, `expose-canvas-content-to-browser-features`, `fluid-scaling`, `large-scene-rendering`, `responsive-design`, `interactive-content-in-3d-scenes`, `apply-webgl-shaders`, `css-layout`, `2d-panning`, `single-line-overflow`; `css grid layout` → `css-layout`, `custom-select-picker-layouts`, `interactions-in-complex-layouts`, `reduce-style-repetition`, `drag-and-drop`, `content-based-styling`, `form-factor-adaptation`, `card`, `responsive-design`, `navigation-drawer`; `fluid scaling layout` → `fluid-scaling`, `respect-os-text-scale`, `css-layout`, `typography`, `form-factor-adaptation`, `equal-width-text-lines`, `responsive-design`, `size-aware-styling`, `interactions-in-complex-layouts`, `navbar`.
+- **Retrieved**: `fluid-scaling`, `responsive-design`. `css-layout` was already retrieved on this ticket. Canvas-html and `2d-panning` stayed gated.
+- **What it changed**: The Snake board now fills the play area under the screen chrome: full play-area width, same row height as the earlier square board. Column count follows the play area's CSS size. `fluid-scaling` did not move cell size onto `cqi`: game positions stay the play area's CSS pixels, matching How minigames render. The canvas stays `display: block`. `responsive-design` kept the board tied to the play-area container rather than the viewport ("Use `@container` queries to create component-driven responsive layouts that adapt to their parent container's size rather than the viewport.").
+- **Would I have done this anyway?**: partially. Filling the play-area width was the request. Keeping game units in CSS pixels, and sizing from the play area rather than the viewport, came from the earlier canvas decision and these guides.
+- **Verdict**: neutral
+
 ### 2026-12-19: Playable Snake canvas and rules toolbar
 
 - **Context**: [Snake rules](https://github.com/dshijakovskiTDL/game-dev-lab/issues/9), branch `prototype/snake-rules`
