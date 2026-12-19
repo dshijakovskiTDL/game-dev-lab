@@ -19,6 +19,15 @@ Append one entry per consultation. Be honest about misses: "returned nothing rel
 
 ## Entries
 
+### 2026-12-20: Circle Drawer live heat trail, no ideal overlay
+
+- **Context**: [Circle Drawer scoring](https://github.com/dshijakovskiTDL/game-dev-lab/issues/11), branch `prototype/circle-drawer-scoring`
+- **Queries**: `canvas stroke color` → `contrast-color`, `expose-canvas-content-to-browser-features`, `export-html-media-from-canvas`, `color`, `complex-shapes`, `apply-webgl-shaders`, `custom-text-decorations`, `interactive-content-in-3d-scenes`, `large-scene-rendering`, `dark-mode`; `accessible color contrast` → `accessibility`, `color`, `contrast-color`, `switch`, `visual-effects`, `adapt-scrollbar-to-contrast-preferences`, `browser-ui-theming`, `highlight-text-ranges`, `brand-consistent-forms`, `dark-mode`
+- **Retrieved**: `color`, `accessibility`, `contrast-color`. `expose-canvas-content-to-browser-features` was not retrieved: the earlier canvas-html gate still applies.
+- **What it changed**: The ideal overlay is gone. The trail is thicker and shades live against the running mean radius while the stroke is still being drawn, still mixing toward black with `color-mix(in oklab, …)`. The accuracy number and miss line remain after the stroke, so the heat trail is not the only score signal ("Don't use color alone to indicate the presence of a user interface component or its state").
+- **Would I have done this anyway?**: partially. Live heat, a thicker trail, and dropping the ideal circle were the request. Keeping `color-mix` and a numeric score beside the shading came from the guides.
+- **Verdict**: helped
+
 ### 2026-12-20: Circle Drawer theme trail, ideal overlay, and heat shading
 
 - **Context**: [Circle Drawer scoring](https://github.com/dshijakovskiTDL/game-dev-lab/issues/11), branch `prototype/circle-drawer-scoring`
