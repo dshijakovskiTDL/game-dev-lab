@@ -19,6 +19,15 @@ Append one entry per consultation. Be honest about misses: "returned nothing rel
 
 ## Entries
 
+### 2026-12-20: Circle Drawer plain trail and cutoff wrap
+
+- **Context**: [Circle Drawer scoring](https://github.com/dshijakovskiTDL/game-dev-lab/issues/11), branch `prototype/circle-drawer-scoring`
+- **Queries**: `readable UI typography` → `accessibility`, `typography`, `responsive-design`, `improve-text-layout-and-legibility`, `css`, `visually-stable-mixed-fonts`, `respect-os-text-scale`, `equal-width-text-lines`, `visually-stable-font-fallbacks`, `css-layout`; `css padding layout` → `forms`, `overflow-clipping-control`, `precise-text-alignment`, `respect-os-text-scale`, `fluid-scaling`, `form-factor-adaptation`, `css-layout`, `content-based-styling`, `state-aware-sticky-headers`, `custom-text-decorations`
+- **Retrieved**: `typography`, `improve-text-layout-and-legibility`, `css-layout`, `fluid-scaling`, `form-factor-adaptation`
+- **What it changed**: The heat trail is gone. The stroke is one theme-colored line, and the percentage stays on screen. The cutoff heading uses an explicit break before `get back to work.`, more inline padding, and a slightly smaller size so the first line can stay intact on the cabinet. Padding uses container units. `text-wrap: balance` was not used: the break is deliberate, and balance would fight that wrap.
+- **Would I have done this anyway?**: partially. Plain trail, more cutoff padding, and the line break were the request. Container-relative padding and leaving the deliberate break un-balanced came from the guides.
+- **Verdict**: helped
+
 ### 2026-12-20: Circle Drawer live heat trail, no ideal overlay
 
 - **Context**: [Circle Drawer scoring](https://github.com/dshijakovskiTDL/game-dev-lab/issues/11), branch `prototype/circle-drawer-scoring`

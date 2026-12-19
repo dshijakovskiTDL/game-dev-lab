@@ -1238,10 +1238,14 @@ html[data-screen="start"] .story-hit .blink {
   font-size: clamp(1.1rem, 4.1cqi, 1.6rem);
 }
 html[data-screen="cutoff"] .story-copy {
-  inline-size: 96cqi;
-  max-inline-size: 96cqi;
+  inline-size: min(88cqi, 36rem);
+  max-inline-size: 88cqi;
+  padding-inline: 6cqi;
 }
-html[data-screen="cutoff"] .story-copy h2 { text-wrap: wrap; }
+html[data-screen="cutoff"] .story-copy h2 {
+  font-size: clamp(1.15rem, 4.2cqi, 1.65rem);
+  text-wrap: wrap;
+}
 html[data-screen="start"] .story { padding-block-end: 16cqb; }
 html[data-layout="small"] .story-copy.start-copy { gap: 1.8cqi; }
 html[data-layout="small"] .story-copy.start-copy h2 { font-size: clamp(1.8rem, 7.4cqi, 2.8rem); }
@@ -1810,7 +1814,7 @@ function storyMarkup() {
   }
   if (state.screen === 'cutoff') {
     const best = circleGame ? `<p>Best accuracy ${circleGame.best}%.</p>` : '';
-    return `<div class="story-copy"><h2 tabindex="-1">Alright, that's enough distractions for today, get back to work.</h2>${best}</div>`;
+    return `<div class="story-copy"><h2 tabindex="-1">Alright, that's enough distractions for today,<br>get back to work.</h2>${best}</div>`;
   }
   if (state.screen === 'miss') {
     const line = circleGame?.invalidLine || missLine();
@@ -2550,23 +2554,6 @@ function cssCircleColor(name, fallback) {
   return getComputedStyle(canvas).getPropertyValue(name).trim() || fallback;
 }
 
-function trailMeanRadius(points, cx, cy) {
-  if (!points.length) return 0;
-  let sum = 0;
-  for (const point of points) sum += Math.hypot(point.x - cx, point.y - cy);
-  return sum / points.length;
-}
-
-function shadeThemeColor(base, blackPercent) {
-  const canvas = circleCanvas();
-  if (!canvas || blackPercent <= 0) return base;
-  const previous = canvas.style.color;
-  canvas.style.color = `color-mix(in oklab, ${base}, black ${blackPercent}%)`;
-  const mixed = getComputedStyle(canvas).color || base;
-  canvas.style.color = previous;
-  return mixed;
-}
-
 function redrawCircleTheme() {
   cancelAnimationFrame(circleThemeFrame);
   const start = performance.now();
@@ -2598,27 +2585,11 @@ function drawCircle() {
     ctx.lineWidth = width;
     ctx.lineJoin = 'round';
     ctx.lineCap = 'round';
-    const mean = trailMeanRadius(points, cx, cy);
-    if (points.length === 1 || mean <= 0) {
-      ctx.strokeStyle = fg;
-      ctx.beginPath();
-      ctx.moveTo(points[0].x, points[0].y);
-      for (let i = 1; i < points.length; i += 1) ctx.lineTo(points[i].x, points[i].y);
-      ctx.stroke();
-    } else {
-      for (let i = 1; i < points.length; i += 1) {
-        const a = points[i - 1];
-        const b = points[i];
-        const radius = (Math.hypot(a.x - cx, a.y - cy) + Math.hypot(b.x - cx, b.y - cy)) / 2;
-        const err = Math.abs(radius - mean) / mean;
-        const black = Math.min(55, Math.round((err / 0.18) * 55));
-        ctx.strokeStyle = shadeThemeColor(fg, black);
-        ctx.beginPath();
-        ctx.moveTo(a.x, a.y);
-        ctx.lineTo(b.x, b.y);
-        ctx.stroke();
-      }
-    }
+    ctx.strokeStyle = fg;
+    ctx.beginPath();
+    ctx.moveTo(points[0].x, points[0].y);
+    for (let i = 1; i < points.length; i += 1) ctx.lineTo(points[i].x, points[i].y);
+    ctx.stroke();
   }
   const hud = document.querySelector('[data-circle-hud]');
   if (hud) {
