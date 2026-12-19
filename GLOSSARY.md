@@ -75,8 +75,16 @@ The arcade machine frame surrounding the screen and control panel, shown only on
 _Avoid_: Machine, frame, shell
 
 **Screen**:
-The area where the current minigame and its overlays render.
+The glass well that holds the screen chrome and the play area.
 _Avoid_: Canvas, viewport
+
+**Screen chrome**:
+The strip at the top of the screen with the level, the minigame name, progress toward the level goal, and the TDL mark.
+_Avoid_: Toolbar, HUD, header
+
+**Play area**:
+The region of the screen below the screen chrome, where the current minigame is played.
+_Avoid_: Canvas, stage, game area
 
 **Control panel**:
 The joystick and action buttons the player uses to control the minigame.
