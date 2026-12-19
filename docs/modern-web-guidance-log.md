@@ -19,6 +19,15 @@ Append one entry per consultation. Be honest about misses: "returned nothing rel
 
 ## Entries
 
+### 2026-12-20: Circle Drawer cutoff matches Passed heading size
+
+- **Context**: [Circle Drawer scoring](https://github.com/dshijakovskiTDL/game-dev-lab/issues/11), branch `prototype/circle-drawer-scoring`
+- **Queries**: `readable UI typography` → `accessibility`, `typography`, `responsive-design`, `improve-text-layout-and-legibility`, `css`, `visually-stable-mixed-fonts`, `respect-os-text-scale`, `equal-width-text-lines`, `visually-stable-font-fallbacks`, `css-layout`
+- **Retrieved**: `typography`, `equal-width-text-lines`, `css-layout`, `improve-text-layout-and-legibility`
+- **What it changed**: The cutoff heading now uses the same `clamp(1.25rem, 5.2cqi, 2rem)` as the Passed screen. Best accuracy is gone from cutoff. The first line stays `nowrap`. Small-screen padding shrinks so that longer line still fits at the Passed size. The size uses `clamp()` with a container-relative middle value.
+- **Would I have done this anyway?**: partially. Matching Passed size and dropping best accuracy were the request. Keeping the forced nowrap lines and container-relative type came from the guides.
+- **Verdict**: helped
+
 ### 2026-12-20: Circle Drawer cutoff first line stays intact
 
 - **Context**: [Circle Drawer scoring](https://github.com/dshijakovskiTDL/game-dev-lab/issues/11), branch `prototype/circle-drawer-scoring`
