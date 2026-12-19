@@ -723,13 +723,24 @@ html[data-minigame="circle"][data-phase="play"] .screen { touch-action: none; }
   inset-inline: 8%;
   top: 6%;
   z-index: 1;
+  display: grid;
+  gap: 0.35em;
   margin: 0;
   color: var(--scene-text);
   font: 550 clamp(1.05rem, 3.8cqi, 1.5rem)/1.15 "VT323", monospace;
   text-align: center;
-  text-transform: uppercase;
   letter-spacing: 0.06em;
   pointer-events: none;
+}
+.circle-hud .circle-hud-draw {
+  text-transform: uppercase;
+}
+.circle-hud .circle-hud-rules,
+.story-copy .circle-rules {
+  margin: 0;
+  font-size: clamp(0.95rem, 3.2cqi, 1.25rem);
+  text-wrap: pretty;
+  letter-spacing: 0.03em;
 }
 .circle-hud[hidden] { display: none; }
 html[data-minigame="circle"] .screen.is-clear .playfield { filter: brightness(1.18); }
@@ -973,6 +984,17 @@ html[data-overlay-open] .touch { pointer-events: none; }
   color: var(--bar-fg);
   font: inherit;
 }
+.proto-bar .proto-action[aria-pressed="true"] {
+  background: var(--bar-accent);
+  color: var(--bar-accent-ink);
+  border-color: var(--bar-accent);
+  outline: 2px solid var(--bar-accent);
+  outline-offset: 1px;
+}
+.proto-bar .proto-action[aria-pressed="false"] {
+  background: var(--bar-chip);
+  color: var(--bar-muted);
+}
 .proto-bar select,
 .proto-bar select::picker(select) {
   appearance: base-select;
@@ -1016,6 +1038,17 @@ html[data-overlay-open] .touch { pointer-events: none; }
 @media (forced-colors: active) {
   .proto-bar { border-color: CanvasText; background: Canvas; color: CanvasText; }
   .proto-seg button[aria-pressed="true"] { outline: 2px solid Highlight; }
+  .proto-bar .proto-action[aria-pressed="true"] {
+    background: Highlight;
+    color: HighlightText;
+    border-color: Highlight;
+    outline: 2px solid Highlight;
+  }
+  .proto-bar .proto-action[aria-pressed="false"] {
+    background: Canvas;
+    color: ButtonText;
+    border-color: ButtonText;
+  }
 }
 .drift {
   position: fixed;
@@ -1757,7 +1790,17 @@ function hintMarkup() {
   if (state.minigame === 'flappy') {
     return `<p class="hint"><span class="hint-text">${small ? 'Press ANYWHERE to jump' : 'Press SPACE to jump'}</span></p>`;
   }
-  return `<p class="hint"><span class="hint-text">Draw on the screen</span></p>`;
+  const rules = circleRuleCopy();
+  return `<p class="hint"><span class="hint-text">Draw on the screen</span></p>${rules ? `<p class="circle-rules">${rules}</p>` : ''}`;
+}
+
+function circleRuleCopy() {
+  const lines = [];
+  if (state.sweep) lines.push('Go all the way around the center.');
+  if (state.close) lines.push('Finish where you started.');
+  if (state.minRadius) lines.push('Keep the circle big enough to judge.');
+  if (state.reverse) lines.push('Do not reverse direction.');
+  return lines.join(' ');
 }
 
 function storyMarkup() {
@@ -1917,7 +1960,7 @@ function render() {
   const lvl = LEVELS[state.minigame];
   const playfield = app.querySelector('[data-playfield]');
   if (circleOnScreen()) {
-    playfield.innerHTML = `<canvas class="circle-canvas" role="img" aria-label="Circle Drawer play area"></canvas><p class="circle-hud" data-circle-hud hidden></p>`;
+    playfield.innerHTML = `<canvas class="circle-canvas" role="img" aria-label="Circle Drawer play area"></canvas><div class="circle-hud" data-circle-hud hidden></div>`;
   } else {
     playfield.innerHTML = `<svg class="scene" viewBox="0 -50 400 400" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${lvl.minigame} placeholder"><rect y="-50" width="400" height="400" fill="var(--scene-bg)"/>${scene(state.minigame)}</svg>`;
   }
@@ -2562,16 +2605,18 @@ function drawCircle() {
   if (hud) {
     if (circleGame.resultReady && circleGame.lastAccuracy != null && !circleGame.invalidLine) {
       hud.hidden = false;
-      hud.textContent = `${circleGame.lastAccuracy}%  ·  best ${circleGame.best}%`;
+      hud.innerHTML = `<span class="circle-hud-draw">${circleGame.lastAccuracy}%  ·  best ${circleGame.best}%</span>`;
     } else if (state.screen === 'play' && !circleGame.drawing && !circleGame.resultReady) {
+      const rules = circleRuleCopy();
       hud.hidden = false;
-      hud.textContent = 'Draw on the screen';
+      hud.innerHTML = `<span class="circle-hud-draw">Draw on the screen</span>${rules ? `<span class="circle-hud-rules">${rules}</span>` : ''}`;
     } else {
       hud.hidden = true;
     }
   }
+  const rules = circleRuleCopy();
   canvas.setAttribute('aria-label', circleGame.lastAccuracy == null
-    ? 'Circle Drawer play area. Draw a circle around the center point.'
+    ? `Circle Drawer play area. Draw a circle around the center point. ${rules}`.trim()
     : `Circle Drawer attempt at ${circleGame.lastAccuracy}% accuracy. Best ${circleGame.best}%.`);
 }
 

@@ -19,6 +19,15 @@ Append one entry per consultation. Be honest about misses: "returned nothing rel
 
 ## Entries
 
+### 2026-12-20: Circle Drawer toolbar pressed state and rule copy
+
+- **Context**: [Circle Drawer scoring](https://github.com/dshijakovskiTDL/game-dev-lab/issues/11), branch `prototype/circle-drawer-scoring`
+- **Queries**: `toggle button pressed` → `custom-button-actions`, `accordion`, `context-menu`, `dark-mode-toggle`, `menu`, `tooltip`, `navbar`, `copy-button`, `declarative-dialog-popover-control`, `skeleton`; `toolbar form controls` → `toolbar`, `form-factor-adaptation`, `forms`, `agentic-forms`, `browser-ui-theming`, `app-menus`, `switch`, `scroll-target-on-load`, `form-fields-automatically-fit-contents`, `brand-consistent-forms`; `instructional hint text` → `tooltip`, `accessibility`, `hovercard`, `forms`, `toolbar`, `improve-text-layout-and-legibility`, `form-factor-adaptation`, `scrollability-affordance-hints`, `autofill-payment-form`, `single-line-overflow`; `pressed button state` → `custom-button-actions`, `accordion`, `menu`, `accessibility`, `copy-button`, `app-menus`, `toolbar`, `context-menu`, `tabs`, `scroll-position-aware-elements`
+- **Retrieved**: `toolbar`, `switch`, `accessibility`, `improve-text-layout-and-legibility`, `form-factor-adaptation`, `color`. `switch` did not apply: these are toolbar toggles, not form switches.
+- **What it changed**: Pressed toolbar toggles now fill yellow and keep an outline, styled from `[aria-pressed="true"]` ("Style toggled state from the ARIA attribute (`[aria-pressed="true"]`), not a separate class"). Labels stay the same when toggled. Forced colors uses `Highlight`. The intro and play HUD now show the active circle rules in wrapping body text (`text-wrap: pretty`). Those rules stay visible in the play area, not only in a tooltip, because a hint "must only carry content the user can afford to miss."
+- **Would I have done this anyway?**: partially. Clearer selected toggles and player-facing rules were the request. Styling from `aria-pressed`, the extra outline, and keeping the rules inline came from the guides.
+- **Verdict**: helped
+
 ### 2026-12-19: Circle Drawer drawing prototype
 
 - **Context**: [Circle Drawer scoring](https://github.com/dshijakovskiTDL/game-dev-lab/issues/11), branch `prototype/circle-drawer-scoring`
