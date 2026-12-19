@@ -79,7 +79,7 @@ The glass well that holds the screen chrome and the play area.
 _Avoid_: Canvas, viewport
 
 **Screen chrome**:
-The strip at the top of the screen with the level, the minigame name, progress toward the level goal, and the TDL mark.
+The strip at the top of the screen with the level, the minigame name, progress toward the level goal, and the TDL mark, or the pause logo during play on a small viewport.
 _Avoid_: Toolbar, HUD, header
 
 **Play area**:
@@ -87,8 +87,20 @@ The region of the screen below the screen chrome, where the current minigame is 
 _Avoid_: Canvas, stage, game area
 
 **Control panel**:
-The joystick and action buttons the player uses to control the minigame.
+The joystick and A/B buttons on the cabinet. They show keyboard play. They are not pressed to play.
 _Avoid_: Controls, gamepad
+
+**Play/pause switch**:
+The cabinet control on the top left, opposite the theme switcher, that starts play and opens the pause menu.
+_Avoid_: Pause button, control panel
+
+**D-pad**:
+The four direction buttons shown for Snake during play on a small viewport.
+_Avoid_: Joystick, control panel
+
+**Pause logo**:
+The small-screen control in the screen chrome during play. It opens the pause menu.
+_Avoid_: Pause button, TDL mark, play/pause switch
 
 **Pause menu**:
 The overlay shown when the run is paused, offering Continue, Restart, Start over and Give Daniel an A.
