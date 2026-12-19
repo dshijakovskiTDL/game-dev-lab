@@ -19,6 +19,15 @@ Append one entry per consultation. Be honest about misses: "returned nothing rel
 
 ## Entries
 
+### 2026-12-20: Circle Drawer feedback after a drawn stroke
+
+- **Context**: [Circle Drawer scoring](https://github.com/dshijakovskiTDL/game-dev-lab/issues/11), branch `prototype/circle-drawer-scoring`
+- **Queries**: `live region announce` → `accessibility`, `accessible-error-announcement`, `select-menu-interaction`, `style-parent-with-has`, `out-of-order-html-streaming`, `required-field-feedback`, `validate-input-after-interaction`, `persistent-toast-notifications`, `skeleton`, `dynamic-sort`; `accessible error announcement` → `accessible-error-announcement`, `style-parent-with-has`, `select-menu-interaction`, `accessibility`, `required-field-feedback`, `validate-input-after-interaction`, `persistent-toast-notifications`, `forms`, `html`, `accessible-generated-content`
+- **Retrieved**: `validate-input-after-interaction`, `required-field-feedback`, `accessibility`, `accessible-error-announcement`
+- **What it changed**: Rule copy no longer appears on the intro or at the start of play. After a stroke, the play area shows only the broken rule, and the existing polite live region announces that line ("Announce dynamic errors via live regions"). Feedback waits until the stroke ends ("validation feedback is provided only after the user has finished interacting"). Each line says how to fix the stroke.
+- **Would I have done this anyway?**: partially. After-draw feedback for the broken rule was the request. Waiting until the stroke ends and announcing through one live region came from the guides.
+- **Verdict**: helped
+
 ### 2026-12-20: Circle Drawer toolbar pressed state and rule copy
 
 - **Context**: [Circle Drawer scoring](https://github.com/dshijakovskiTDL/game-dev-lab/issues/11), branch `prototype/circle-drawer-scoring`

@@ -1790,17 +1790,7 @@ function hintMarkup() {
   if (state.minigame === 'flappy') {
     return `<p class="hint"><span class="hint-text">${small ? 'Press ANYWHERE to jump' : 'Press SPACE to jump'}</span></p>`;
   }
-  const rules = circleRuleCopy();
-  return `<p class="hint"><span class="hint-text">Draw on the screen</span></p>${rules ? `<p class="circle-rules">${rules}</p>` : ''}`;
-}
-
-function circleRuleCopy() {
-  const lines = [];
-  if (state.sweep) lines.push('Go all the way around the center.');
-  if (state.close) lines.push('Finish where you started.');
-  if (state.minRadius) lines.push('Keep the circle big enough to judge.');
-  if (state.reverse) lines.push('Do not reverse direction.');
-  return lines.join(' ');
+  return `<p class="hint"><span class="hint-text">Draw on the screen</span></p>`;
 }
 
 function storyMarkup() {
@@ -1823,7 +1813,8 @@ function storyMarkup() {
     return `<div class="story-copy"><h2 tabindex="-1">That's all folks! GameDevLab out.</h2></div>${promptMarkup()}`;
   }
   if (state.screen === 'cutoff') {
-    return `<div class="story-copy"><h2 tabindex="-1">Alright alright, that's enough distractions for today, get back to work.</h2></div>`;
+    const best = circleGame ? `<p>Best accuracy ${circleGame.best}%.</p>` : '';
+    return `<div class="story-copy"><h2 tabindex="-1">Alright alright, that's enough distractions for today, get back to work.</h2>${best}</div>`;
   }
   if (state.screen === 'miss') {
     const line = circleGame?.invalidLine || missLine();
@@ -2420,12 +2411,13 @@ addEventListener('resize', () => {
   document.querySelector('[data-state]').textContent = stateText();
 });
 
-const INVALID_LINES = [
-  'That stroke never made a circle.',
-  'A circle needs a full lap.',
-  'Too small to judge.',
-  'The line wandered off the brief.',
-];
+const INVALID_LINES = {
+  short: 'That stroke is too short.',
+  sweep: 'Go all the way around.',
+  small: 'That circle is too small.',
+  close: 'Finish where you started.',
+  reverse: 'Do not reverse direction.',
+};
 let circleGame = null;
 let circleStroke = null;
 let circleObserver = null;
@@ -2531,18 +2523,18 @@ function pathSweep(points, center) {
 
 function scoreStroke(rawPoints, center, minSide) {
   const sampled = state.resample ? resamplePath(rawPoints, Math.max(2, minSide * 0.012)) : rawPoints;
-  if (sampled.length < 8) return { valid: false, reason: INVALID_LINES[0], accuracy: 0, mean: 0 };
+  if (sampled.length < 8) return { valid: false, reason: INVALID_LINES.short, accuracy: 0, mean: 0 };
   const radii = sampled.map(point => Math.hypot(point.x - center.x, point.y - center.y));
   const mean = radii.reduce((sum, radius) => sum + radius, 0) / radii.length;
   const minRadius = minSide * 0.08;
-  if (state.minRadius && mean < minRadius) return { valid: false, reason: INVALID_LINES[2], accuracy: 0, mean };
   const { sweep, reversed } = pathSweep(sampled, center);
-  if (state.sweep && sweep < Math.PI * 2 * 0.97) return { valid: false, reason: INVALID_LINES[1], accuracy: 0, mean };
+  if (state.sweep && sweep < Math.PI * 2 * 0.97) return { valid: false, reason: INVALID_LINES.sweep, accuracy: 0, mean };
+  if (state.minRadius && mean < minRadius) return { valid: false, reason: INVALID_LINES.small, accuracy: 0, mean };
   const start = sampled[0];
   const end = sampled[sampled.length - 1];
   const closed = Math.hypot(end.x - start.x, end.y - start.y) <= Math.max(12, mean * 0.18);
-  if (state.close && !closed) return { valid: false, reason: INVALID_LINES[3], accuracy: 0, mean };
-  if (state.reverse && reversed) return { valid: false, reason: INVALID_LINES[3], accuracy: 0, mean };
+  if (state.close && !closed) return { valid: false, reason: INVALID_LINES.close, accuracy: 0, mean };
+  if (state.reverse && reversed) return { valid: false, reason: INVALID_LINES.reverse, accuracy: 0, mean };
   let error;
   if (state.formula === 'mad') {
     error = radii.reduce((sum, radius) => sum + Math.abs(radius - mean), 0) / radii.length / mean;
@@ -2607,17 +2599,17 @@ function drawCircle() {
       hud.hidden = false;
       hud.innerHTML = `<span class="circle-hud-draw">${circleGame.lastAccuracy}%  ·  best ${circleGame.best}%</span>`;
     } else if (state.screen === 'play' && !circleGame.drawing && !circleGame.resultReady) {
-      const rules = circleRuleCopy();
       hud.hidden = false;
-      hud.innerHTML = `<span class="circle-hud-draw">Draw on the screen</span>${rules ? `<span class="circle-hud-rules">${rules}</span>` : ''}`;
+      hud.innerHTML = `<span class="circle-hud-draw">Draw on the screen</span>`;
     } else {
       hud.hidden = true;
     }
   }
-  const rules = circleRuleCopy();
-  canvas.setAttribute('aria-label', circleGame.lastAccuracy == null
-    ? `Circle Drawer play area. Draw a circle around the center point. ${rules}`.trim()
-    : `Circle Drawer attempt at ${circleGame.lastAccuracy}% accuracy. Best ${circleGame.best}%.`);
+  canvas.setAttribute('aria-label', circleGame.invalidLine
+    ? `Circle Drawer play area. ${circleGame.invalidLine}`
+    : circleGame.lastAccuracy == null
+      ? 'Circle Drawer play area. Draw a circle around the center point.'
+      : `Circle Drawer attempt at ${circleGame.lastAccuracy}% accuracy. Best ${circleGame.best}%.`);
 }
 
 function sizeCircleCanvas() {
