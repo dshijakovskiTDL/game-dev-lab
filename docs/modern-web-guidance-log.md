@@ -971,3 +971,39 @@ Append one entry per consultation. Be honest about misses: "returned nothing rel
 - **What it changed**: replaced the 0.45s custom-property `transition` on `body` (which repainted the blurred floor grid on every frame) with `document.startViewTransition` gated on `prefers-reduced-motion: no-preference`, per "Use **View Transitions** to animate between complex layout states seamlessly" and "Prefer to animate `opacity` and `transform` … to ensure animations stay on the compositor thread". Separately, removed `scale(0.25)` and shrank `.arcade-bg-grid` from `1600%`×`960px` to `400%`×`240px` so its `drop-shadow` layer stays under Chrome's GPU texture limit on wide screens.
 - **Would I have done this anyway?**: partially. View Transitions for a compositor-only crossfade came from `motion`; the GPU texture-limit fix came from inspecting the element's dimensions.
 - **Verdict**: helped
+
+### 2026-12-20: Uniform text size on the level intro countdown screen
+
+- **Context**: 1.0.0 polish, matching the goal and hint font sizes to the minigame name on the level intro screen, branch `feat/improvements`
+- **Queries**: `responsive typography font size` → typography, responsive-design, respect-os-text-scale, fluid-scaling, …
+- **Retrieved**: none
+- **What it changed**: nothing guide-backed. The screen already uses `clamp(1.25rem, calc(5.2 * var(--su)), 2rem)` on `.story-copy h1`; I applied the same `font-size` to `html[data-screen='intro'] .story-copy p:not(.count)` so the game name, goal, and hint match while `.count` stays larger.
+- **Would I have done this anyway?**: yes.
+- **Verdict**: miss
+
+### 2026-12-20: Three-step type scale inside the screen
+
+- **Context**: 1.0.0 polish, the screen used about 14 different text sizes; collapsing them to three, branch `feat/improvements`
+- **Queries**: `responsive typography font size` → typography, responsive-design, fluid-scaling, …
+- **Retrieved**: `typography`
+- **What it changed**: added `--text-sm`, `--text-md`, and `--text-lg` on `html` and pointed every in-screen text rule at one of them. I kept all three as `clamp()` with `rem` bounds and checked each against "keep the maximum no more than 2.5 times the minimum" (1.5/1.05, 2/1.25, 3.4/2) so browser zoom can still reach 200%. The hint key icons switched from their own `clamp()` to `1.2em` so they track the text. Removed the unused `.story-actions`, `.story-restart`, and `.tap-hint` rules.
+- **Would I have done this anyway?**: partially. The token split was the plan; the 2.5× check on the clamp bounds came from the guide.
+- **Verdict**: helped
+
+### 2026-12-20: Loss blink and bottom-aligned level intro hint
+
+- **Context**: 1.0.0 polish, a 1-second blinking hold before the Snake and Flappy Potato loss screens, and moving the level intro hint to the bottom of the screen, branch `feat/improvements`
+- **Queries**: `flashing animation reduced motion` → motion, spinner, animate-element-entry-exit, …
+- **Retrieved**: `motion`
+- **What it changed**: I first drafted a 125ms toggle (four blinks a second) and slowed it to 250ms so the snake or potato blinks twice in the 1-second hold, per "Don't exceed flash limits (three per second)… This applies whatever the user's motion preference". With `prefers-reduced-motion: reduce` the piece holds still for the same second rather than blinking. The hint just reuses the blinking prompts' absolute insets (`inset-inline: 5%; inset-block-end: 6%`), which isn't guide-backed.
+- **Would I have done this anyway?**: no for the blink rate; the flash limit came from the guide.
+- **Verdict**: helped
+
+### 2026-12-20: Hide cursor over the game screen on non-mobile devices
+
+- **Context**: 1.0.0 polish, hiding the pointer when hovering inside `.screen` on desktop/mouse devices, branch `feat/improvements`
+- **Queries**: `hide mouse cursor hover pointer` → natural-interactions, drag, menu, accessibility, …
+- **Retrieved**: none
+- **What it changed**: nothing guide-backed. Added `@media (hover: hover) and (pointer: fine) { .screen { cursor: none; } }`; Circle Drawer's canvas keeps its explicit `cursor: crosshair`, and the pause `<dialog>` sits outside `.screen` so its buttons keep their pointer cursor.
+- **Would I have done this anyway?**: yes.
+- **Verdict**: miss

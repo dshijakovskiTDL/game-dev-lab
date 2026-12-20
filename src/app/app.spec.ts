@@ -126,7 +126,7 @@ describe('screen wiring', () => {
     run.dispatch({ type: 'goal' });
     fixture.detectChanges();
     expect(text(root)).toContain('Snake complete!');
-    run.dispatch({ type: 'tick', ms: 5000 });
+    run.dispatch({ type: 'tick', ms: INTRO_MS });
     fixture.detectChanges();
     expect(run.phase()).toBe('complete');
     run.dispatch({ type: 'start' });
@@ -471,50 +471,47 @@ describe('screen focus on the cabinet', () => {
     expect(root.querySelector('.standby-line')).toBeNull();
   });
 
-  it('holds the level intro countdown on standby until focus returns', async () => {
-    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
-    try {
-      const { fixture, run, root } = await setup();
-      press('Enter');
-      fixture.detectChanges();
-      await fixture.whenStable();
-      root.querySelector<HTMLInputElement>('input[value="bubble"]')?.focus();
-      fixture.detectChanges();
-
-      vi.advanceTimersByTime(2000);
-      fixture.detectChanges();
-      expect(run.state().remainingMs).toBe(INTRO_MS);
-      expect(root.querySelector('.standby-line')?.textContent.trim()).toBe(STANDBY_LINE);
-      expect(root.querySelector('.story-copy h1')?.textContent.trim()).toBe('Snake');
-
-      screen(root).focus();
-      vi.advanceTimersByTime(1000);
-      fixture.detectChanges();
-      expect(run.state().remainingMs).toBe(INTRO_MS - 1000);
-      expect(root.querySelector('.standby-line')).toBeNull();
-    } finally {
-      vi.useRealTimers();
-    }
-  });
-
-  it('shows standby over the loss screen but never over the cutoff screen', async () => {
+  it('does not show standby on non-play screens when focus leaves', async () => {
     const { fixture, run, root } = await setup();
     const theme = root.querySelector<HTMLInputElement>('input[value="bubble"]');
+
+    // start
+    theme?.focus();
+    fixture.detectChanges();
+    expect(run.phase()).toBe('start');
+    expect(root.querySelector('.standby-line')).toBeNull();
+
+    // intro
     run.dispatch({ type: 'start' });
+    fixture.detectChanges();
+    await fixture.whenStable();
+    theme?.focus();
+    fixture.detectChanges();
+    expect(run.phase()).toBe('intro');
+    expect(root.querySelector('.standby-line')).toBeNull();
+
+    // loss
     run.dispatch({ type: 'tick', ms: INTRO_MS });
     run.dispatch({ type: 'lost' }, { lossLine: SNAKE_LOSS });
     fixture.detectChanges();
     await fixture.whenStable();
-    expect(screen(root).classList.contains('is-standby')).toBe(false);
     theme?.focus();
     fixture.detectChanges();
-    expect(root.querySelector('.standby-line')).not.toBeNull();
-    expect(screen(root).classList.contains('is-standby')).toBe(true);
-    expect(root.querySelector('.blink')).not.toBeNull();
+    expect(run.phase()).toBe('loss');
+    expect(root.querySelector('.standby-line')).toBeNull();
 
+    // complete
     run.dispatch({ type: 'restart' });
     run.dispatch({ type: 'tick', ms: INTRO_MS });
     run.dispatch({ type: 'goal' });
+    fixture.detectChanges();
+    await fixture.whenStable();
+    theme?.focus();
+    fixture.detectChanges();
+    expect(run.phase()).toBe('complete');
+    expect(root.querySelector('.standby-line')).toBeNull();
+
+    // cutoff
     run.dispatch({ type: 'start' });
     run.dispatch({ type: 'tick', ms: INTRO_MS });
     run.dispatch({ type: 'goal' });

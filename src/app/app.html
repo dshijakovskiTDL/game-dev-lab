@@ -110,7 +110,6 @@
       <section
         class="screen b-screen d-screen"
         [class.is-celebrating]="celebrating()"
-        [class.is-standby]="standby()"
         [style.--scan-period]="scanPeriod()"
         [style.--scan-offset]="scanOffset()"
         aria-label="Screen"
@@ -265,6 +264,7 @@
                   <p class="count">{{ run.introCount() }}</p>
                   @if (run.minigame() === 'snake' && layout() === 'cabinet') {
                     <p class="hint">
+                      <span class="hint-text">Use</span>
                       <img
                         ngSrc="arrow-keys-pixelated.svg"
                         alt="Arrow keys"
@@ -282,6 +282,7 @@
                     </p>
                   } @else if (run.minigame() === 'snake') {
                     <p class="hint">
+                      <span class="hint-text">Use</span>
                       <img
                         ngSrc="circular-dpad-pixelated.svg"
                         alt="D-pad"

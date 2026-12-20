@@ -14,6 +14,7 @@ import {
 } from '@angular/core';
 import { FLAPPY_LOSS } from '../../copy/copy';
 import type { LayoutKind } from '../../layout/layout';
+import { LossHold } from '../loss-hold';
 import {
   createFlappyState,
   flapFlappy,
@@ -80,6 +81,7 @@ export class FlappyMinigame implements OnDestroy {
   private running = false;
   private celebrating = false;
   private celebrateTimer = 0;
+  private readonly lossHold = new LossHold(this.document.defaultView);
   private observer: ResizeObserver | null = null;
   private ready = false;
 
@@ -105,7 +107,7 @@ export class FlappyMinigame implements OnDestroy {
 
     effect(() => {
       const frozen = this.frozen();
-      if (!this.ready || this.celebrating) {
+      if (!this.ready || this.celebrating || this.lossHold.active) {
         return;
       }
       if (frozen) {
@@ -117,7 +119,7 @@ export class FlappyMinigame implements OnDestroy {
   }
 
   start(): void {
-    if (this.celebrating) {
+    if (this.celebrating || this.lossHold.active) {
       return;
     }
     this.ensureState();
@@ -142,6 +144,7 @@ export class FlappyMinigame implements OnDestroy {
   restart(): void {
     this.pause();
     this.clearCelebration();
+    this.lossHold.stop();
     this.state = null;
     this.waiting.set(true);
     this.setProgress(0);
@@ -163,6 +166,7 @@ export class FlappyMinigame implements OnDestroy {
   ngOnDestroy(): void {
     this.pause();
     this.clearCelebration();
+    this.lossHold.stop();
     this.observer?.disconnect();
     this.observer = null;
   }
@@ -259,9 +263,19 @@ export class FlappyMinigame implements OnDestroy {
 
     const result = stepFlappy(this.state, dt, this.reducedMotion());
     if (result.kind === 'loss') {
-      this.draw();
+      const lossLine = FLAPPY_LOSS[result.reason];
       this.pause();
-      this.lost.emit(FLAPPY_LOSS[result.reason]);
+      this.lossHold.start({
+        frozen: () => this.frozen(),
+        blink: !this.reducedMotion(),
+        redraw: () => {
+          this.draw();
+        },
+        done: () => {
+          this.lost.emit(lossLine);
+        },
+      });
+      this.draw();
       return;
     }
     if (result.kind === 'passed') {
@@ -393,7 +407,7 @@ export class FlappyMinigame implements OnDestroy {
     const rot = reduced ? 0 : this.state.rot;
     const wingsUp = flappyWingsUp(this.state, reduced);
     const img = this.sprites[wingsUp ? 'up' : 'down'] ?? this.sprites.down ?? this.sprites.up;
-    if (img) {
+    if (img && this.lossHold.shown) {
       ctx.save();
       ctx.translate(m.potatoX, this.state.y);
       ctx.rotate(rot);

@@ -14,6 +14,7 @@ import {
 import { SNAKE_LOSS } from '../../copy/copy';
 import type { Direction } from '../../input/input';
 import type { LayoutKind } from '../../layout/layout';
+import { LossHold } from '../loss-hold';
 import {
   cellsInRects,
   computeSnakeBoard,
@@ -87,6 +88,7 @@ export class SnakeMinigame implements OnDestroy {
   private running = false;
   private celebrating = false;
   private celebrateTimer = 0;
+  private readonly lossHold = new LossHold(this.document.defaultView);
   private observer: ResizeObserver | null = null;
   private ready = false;
   private gridLine = 1;
@@ -116,7 +118,7 @@ export class SnakeMinigame implements OnDestroy {
 
     effect(() => {
       const frozen = this.frozen();
-      if (!this.ready || this.celebrating) {
+      if (!this.ready || this.celebrating || this.lossHold.active) {
         return;
       }
       if (frozen) {
@@ -128,7 +130,7 @@ export class SnakeMinigame implements OnDestroy {
   }
 
   start(): void {
-    if (this.celebrating) {
+    if (this.celebrating || this.lossHold.active) {
       return;
     }
     this.ensureState();
@@ -153,6 +155,7 @@ export class SnakeMinigame implements OnDestroy {
   restart(): void {
     this.pause();
     this.clearCelebration();
+    this.lossHold.stop();
     this.boardLocked = false;
     this.state = null;
     this.setProgress(0);
@@ -172,6 +175,7 @@ export class SnakeMinigame implements OnDestroy {
   ngOnDestroy(): void {
     this.pause();
     this.clearCelebration();
+    this.lossHold.stop();
     this.observer?.disconnect();
     this.observer = null;
     this.document.defaultView?.visualViewport?.removeEventListener('resize', this.onViewportResize);
@@ -312,9 +316,8 @@ export class SnakeMinigame implements OnDestroy {
       const blocked = this.blockedAppleCells(this.state.cols, this.state.rows);
       const result = stepSnake(this.state, Math.random, blocked);
       if (result === 'loss') {
-        this.draw();
         this.pause();
-        this.lost.emit(SNAKE_LOSS);
+        this.holdLoss();
         return;
       }
       if (result === 'ate') {
@@ -329,6 +332,22 @@ export class SnakeMinigame implements OnDestroy {
     this.draw();
     this.scheduleFrame();
   };
+
+  private holdLoss(): void {
+    const reduced =
+      this.document.defaultView?.matchMedia('(prefers-reduced-motion: reduce)').matches ?? false;
+    this.lossHold.start({
+      frozen: () => this.frozen(),
+      blink: !reduced,
+      redraw: () => {
+        this.draw();
+      },
+      done: () => {
+        this.lost.emit(SNAKE_LOSS);
+      },
+    });
+    this.draw();
+  }
 
   private celebrateWin(): void {
     this.pause();
@@ -445,19 +464,19 @@ export class SnakeMinigame implements OnDestroy {
       ctx.fill();
     }
 
-    ctx.fillStyle = fg;
-    const inset = cell * 0.12;
-    const partSize = cell - inset * 2;
-    this.state.cells.forEach((part, i) => {
-      const x = originX + part.x * cell + inset;
-      const y = originY + part.y * cell + inset;
-      ctx.globalAlpha = i === 0 ? 1 : 0.88;
-      this.drawRoundCell(ctx, x, y, partSize, partSize, partSize * 0.28);
-    });
-    ctx.globalAlpha = 1;
-
     const head = this.state.cells[0];
-    if (head) {
+    if (head && this.lossHold.shown) {
+      ctx.fillStyle = fg;
+      const inset = cell * 0.12;
+      const partSize = cell - inset * 2;
+      this.state.cells.forEach((part, i) => {
+        const x = originX + part.x * cell + inset;
+        const y = originY + part.y * cell + inset;
+        ctx.globalAlpha = i === 0 ? 1 : 0.88;
+        this.drawRoundCell(ctx, x, y, partSize, partSize, partSize * 0.28);
+      });
+      ctx.globalAlpha = 1;
+
       const [ex, ey] = SNAKE_DELTA[this.state.dir];
       ctx.fillStyle = hole;
       const hx = originX + head.x * cell + cell / 2 + ex * cell * 0.16;

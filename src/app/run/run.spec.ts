@@ -16,7 +16,7 @@ describe('run phase machine', () => {
     expect(next.remainingMs).toBe(INTRO_MS);
   });
 
-  it('starts play after the 5-second level intro', () => {
+  it('starts play after the 3-second level intro', () => {
     const intro = reduceRun(createRun(), { type: 'start' });
     const stillIntro = reduceRun(intro, { type: 'tick', ms: INTRO_MS - 1 });
     expect(stillIntro.phase).toBe('intro');

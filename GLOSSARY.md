@@ -100,7 +100,7 @@ The small-screen control in the screen chrome during play. It opens the pause me
 _Avoid_: Pause button, TDL mark, play/pause switch
 
 **Standby**:
-The cabinet screen held because keyboard focus is outside it. The level intro countdown and play freeze, and a line asks the player to click the screen or Tab back in. It applies on any screen but the pause menu and the cutoff screen, has no pause menu of its own, and lifts when focus returns.
+The cabinet screen held during play because keyboard focus is outside it. Play freezes and a line asks the player to click the screen or Tab back in. It applies only during play, has no pause menu of its own, and lifts when focus returns.
 _Avoid_: Pause, suspend, blur pause
 
 **Pause menu**:

@@ -105,15 +105,9 @@ export class App {
   readonly copyFail = COPY_FAIL;
   readonly standbyLine = STANDBY_LINE;
   private readonly screenFocused = signal(false);
-  readonly standby = computed(() => {
-    const phase = this.run.phase();
-    return (
-      this.layout() === 'cabinet' &&
-      phase !== 'pause' &&
-      phase !== 'cutoff' &&
-      !this.screenFocused()
-    );
-  });
+  readonly standby = computed(
+    () => this.layout() === 'cabinet' && this.run.phase() === 'play' && !this.screenFocused(),
+  );
   readonly frozen = computed(() => !this.run.playing() || this.standby());
 
   private readonly pauseDialog = viewChild<ElementRef<HTMLDialogElement>>('pauseDialog');
