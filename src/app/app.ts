@@ -29,6 +29,12 @@ import { RunStore } from './run/run-store';
 
 type Theme = 'cherry' | 'bubble' | 'lagoon';
 
+const FAVICON_BY_THEME: Record<Theme, string> = {
+  cherry: 'favicon-cherry.ico',
+  bubble: 'favicon-bubble.ico',
+  lagoon: 'favicon-lagoon.ico',
+};
+
 @Component({
   imports: [NgOptimizedImage, PlaceholderMinigame],
   selector: 'app-root',
@@ -105,6 +111,7 @@ export class App {
     effect(() => {
       const phase = this.run.phase();
       this.writeDataset('theme', this.theme());
+      this.syncFavicon(this.theme());
       this.writeDataset('phase', this.run.playing() ? 'play' : 'idle');
       this.writeDataset('minigame', this.run.minigame());
       this.writeDataset('screen', this.run.phase());
@@ -184,6 +191,7 @@ export class App {
   setTheme(theme: Theme): void {
     this.theme.set(theme);
     this.writeDataset('theme', theme);
+    this.syncFavicon(theme);
   }
 
   toggleDrift(): void {
@@ -283,6 +291,12 @@ export class App {
 
   private writeDataset(key: string, value: string): void {
     this.document.documentElement.setAttribute(`data-${key}`, value);
+  }
+
+  private syncFavicon(theme: Theme): void {
+    const icon = this.document.querySelector('link[rel="icon"]');
+    icon?.setAttribute('href', FAVICON_BY_THEME[theme]);
+    icon?.setAttribute('type', 'image/x-icon');
   }
 
   private syncLayout(): void {

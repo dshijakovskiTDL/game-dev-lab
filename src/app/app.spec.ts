@@ -139,6 +139,28 @@ describe('screen wiring', () => {
     expect(text(root)).toContain(COPY_SUCCESS);
   });
 
+  it('uses the Cherry favicon by default and swaps it with the theme', async () => {
+    const link = document.createElement('link');
+    link.setAttribute('rel', 'icon');
+    link.setAttribute('href', 'favicon-cherry.ico');
+    document.head.append(link);
+    const { fixture } = await setup();
+    expect(document.querySelector('link[rel="icon"]')?.getAttribute('href')).toBe(
+      'favicon-cherry.ico',
+    );
+    fixture.componentInstance.setTheme('bubble');
+    fixture.detectChanges();
+    expect(document.querySelector('link[rel="icon"]')?.getAttribute('href')).toBe(
+      'favicon-bubble.ico',
+    );
+    fixture.componentInstance.setTheme('lagoon');
+    fixture.detectChanges();
+    expect(document.querySelector('link[rel="icon"]')?.getAttribute('href')).toBe(
+      'favicon-lagoon.ico',
+    );
+    link.remove();
+  });
+
   it('opens a fresh start screen after remount', async () => {
     const first = await setup();
     first.run.dispatch({ type: 'start' });

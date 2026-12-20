@@ -639,3 +639,21 @@ Append one entry per consultation. Be honest about misses: "returned nothing rel
 - **What it changed**: The pause menu is a native modal `<dialog>` opened with `showModal()`, named by its heading, dismissed with Esc, and not light-dismissed ("DON'T add `role="dialog"`, `aria-modal`, a focus trap, `inert` toggling or an `Esc` handler."). Scroll chaining is contained with `overscroll-behavior` on the dialog and backdrop. Screen chrome uses a native `<progress>` bar. Images keep `alt`, width, and height. Decorative play/pause SVGs are `aria-hidden`. Cabinet sizes stay in container query units ("Use container query units (`cqi`, `cqb`, etc.) to set sizes relative to the container's dimensions."). Touch targets stay at least 24×24, and 44×44 on a coarse pointer. Reduced motion leaves stick tilt, blink, and drift still unless opted in. A Pause background control was added because auto-running drift lasts more than five seconds ("Any moving, blinking, or scrolling content that starts automatically, lasts more than five seconds, and is shown alongside other content needs a visible control to pause, stop, or hide it"). Focus moves to the new screen heading, Restart on a loss, and Continue on the pause menu. Modern Web Guidance gated `expose-canvas-content-to-browser-features` as a volatile canvas-html guide, so the play canvas stays a 2D bitmap with HTML chrome. `copy-button` invoker commands were not used: Give Daniel an A writes a settled clipboard string, then a confirmation card.
 - **Would I have done this anyway?**: partially. Native dialog, progress, and cabinet look were already settled. The drift pause control, dialog scroll containment, and canvas-html gate came from the guides.
 - **Verdict**: helped
+
+### 2026-12-20: Theme favicons
+
+- **Context**: milestone 1 follow-up, branch `feat/shell-tooling`
+- **Queries**: `page favicon icon` → icons, install-web-app, swipe-to-remove, accordion, resolution-optimized-pseudo-elements, rating, precise-text-alignment, checkbox, navigation-drawer, dark-mode-toggle; `theme color favicon` → dark-mode, dark-mode-toggle, component-specific-light-dark-theme, brand-consistent-forms, color, skeleton, browser-ui-theming, icons, contrast-color, visual-effects; `optimize content images` → optimize-image-priority, optimize-preload-priority, performance, optimize-script-priority, resolution-optimized-pseudo-elements, deliver-optimized-decorative-images, html, defer-rendering-heavy-content, consistent-cross-document-transitions, accessibility; `link rel icon` → install-web-app, consistent-cross-document-transitions, icons, secure-external-subresources, optimize-preload-priority, breadcrumbs, accordion, forms, card, navbar
+- **Retrieved**: `html`, `icons`, `optimize-image-priority`
+- **What it changed**: The page favicon is a WebP `<link rel="icon">` that starts as Cherry and swaps with the cabinet theme. Favicon is not an LCP image, so `fetchpriority` stays omitted ("If an image should have normal loading priority, omit the `fetchpriority` attribute entirely."). The CSS icon engine did not apply: a favicon is a document icon, not an in-page glyph. No retrieved guide prescribed theme-swapped favicons.
+- **Would I have done this anyway?**: yes. Theme-colored TDL favicons were the request. Omitting fetchpriority came from the image-priority guide.
+- **Verdict**: neutral
+
+### 2026-12-20: Switch theme favicons to ICO
+
+- **Context**: milestone 1 follow-up, branch `feat/shell-tooling`
+- **Queries**: `link rel icon` → install-web-app, consistent-cross-document-transitions, icons, secure-external-subresources, optimize-preload-priority, breadcrumbs, accordion, forms, card, navbar
+- **Retrieved**: none. The results did not cover document favicons, so I did not retrieve unrelated guides.
+- **What it changed**: nothing. The theme favicons moved from WebP to the supplied ICO files; the `<link rel="icon">` swap stayed the same.
+- **Would I have done this anyway?**: yes. Using the new ICO files was the request.
+- **Verdict**: neutral

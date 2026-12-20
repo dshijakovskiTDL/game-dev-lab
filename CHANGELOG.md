@@ -12,4 +12,5 @@ and this project uses [Semantic Versioning](https://semver.org/).
 - The cabinet, screen, and control panel open a run on the start screen.
 - A run moves through the level intro, play, pause menu, level-complete screen, loss, passed screen, and cutoff screen.
 - Cherry, Bubble, and Lagoon themes restyle the cabinet.
+- The page favicon follows the cabinet theme, starting with Cherry.
 - Small screens fill the viewport with the screen, and Snake shows a d-pad during play.
