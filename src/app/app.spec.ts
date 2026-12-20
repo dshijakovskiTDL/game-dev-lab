@@ -394,6 +394,72 @@ describe('screen focus on the cabinet', () => {
     expect(document.activeElement).toBe(screen(root));
   });
 
+  describe('play/pause switch', () => {
+    async function playing() {
+      const ctx = await setup();
+      ctx.run.dispatch({ type: 'start' });
+      ctx.run.dispatch({ type: 'tick', ms: INTRO_MS });
+      ctx.fixture.detectChanges();
+      await ctx.fixture.whenStable();
+      screen(ctx.root).focus();
+      ctx.fixture.detectChanges();
+      const play = ctx.root.querySelector<HTMLButtonElement>('button[aria-label="Play"]');
+      const pause = ctx.root.querySelector<HTMLButtonElement>('button[aria-label="Pause"]');
+      if (!play || !pause) {
+        throw new Error('switch missing');
+      }
+      return { ...ctx, play, pause };
+    }
+
+    async function settle(fixture: Awaited<ReturnType<typeof setup>>['fixture']) {
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+    }
+
+    it('Pause while playing opens the pause menu and focuses Continue', async () => {
+      const { fixture, run, root, pause } = await playing();
+      pause.click();
+      await settle(fixture);
+      expect(run.phase()).toBe('pause');
+      expect(root.querySelector('dialog')?.open).toBe(true);
+      expect(document.activeElement?.textContent).toContain('Continue');
+    });
+
+    it('Play while paused continues and focuses the screen', async () => {
+      const { fixture, run, root, play, pause } = await playing();
+      pause.click();
+      await settle(fixture);
+      play.click();
+      await settle(fixture);
+      expect(run.phase()).toBe('play');
+      expect(root.querySelector('dialog')?.open).toBe(false);
+      expect(document.activeElement).toBe(screen(root));
+      expect(fixture.componentInstance.standby()).toBe(false);
+    });
+
+    it('Pause while paused closes the pause menu onto standby', async () => {
+      const { fixture, run, root, pause } = await playing();
+      pause.click();
+      await settle(fixture);
+      pause.click();
+      await settle(fixture);
+      expect(run.phase()).toBe('play');
+      expect(root.querySelector('dialog')?.open).toBe(false);
+      expect(document.activeElement).toBe(pause);
+      expect(fixture.componentInstance.standby()).toBe(true);
+    });
+
+    it('Play while playing goes on standby', async () => {
+      const { fixture, run, play } = await playing();
+      play.click();
+      await settle(fixture);
+      expect(run.phase()).toBe('play');
+      expect(document.activeElement).toBe(play);
+      expect(fixture.componentInstance.standby()).toBe(true);
+    });
+  });
+
   it('keeps the control panel out of the tab order and the accessibility tree', async () => {
     const { root } = await setup();
     const panel = root.querySelector('.d-panel');

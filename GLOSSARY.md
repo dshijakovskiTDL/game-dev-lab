@@ -88,7 +88,7 @@ The joystick and A/B buttons on the cabinet. They show keyboard play. They are n
 _Avoid_: Controls, gamepad
 
 **Play/pause switch**:
-The cabinet control on the top left, opposite the theme switcher, that starts play and opens the pause menu.
+The cabinet control on the top left, opposite the theme switcher. Play starts the run or continues from the pause menu; Pause opens the pause menu. Pressing the side that is already lit puts the screen on standby.
 _Avoid_: Pause button, control panel
 
 **D-pad**:

@@ -108,6 +108,7 @@ export class App {
   private readonly confirmButton = viewChild<ElementRef<HTMLButtonElement>>('confirmButton');
   private lastPhase = this.run.phase();
   private lastConfirmOpen = false;
+  private resumeOnStandby = false;
   private startTapWentFullscreen = false;
   private readonly dpad = new DpadGesture();
   private idleTimer = 0;
@@ -181,8 +182,8 @@ export class App {
       const dialog = this.pauseDialog()?.nativeElement;
       if (dialog && this.document.defaultView) {
         if (phase === 'pause' && !dialog.open) {
-          if (typeof dialog.showModal === 'function') {
-            dialog.showModal();
+          if (typeof dialog.show === 'function') {
+            dialog.show();
           } else {
             dialog.setAttribute('open', '');
           }
@@ -206,7 +207,9 @@ export class App {
       this.lastConfirmOpen = this.confirmOpen();
       if (phase !== this.lastPhase) {
         const refocusScreen =
-          phase === 'play' && (this.lastPhase === 'pause' || this.screenHasFocus());
+          phase === 'play' &&
+          ((this.lastPhase === 'pause' && !this.resumeOnStandby) || this.screenHasFocus());
+        this.resumeOnStandby = false;
         this.lastPhase = phase;
         queueMicrotask(() => {
           if (phase !== 'pause' && phase !== 'play') {
@@ -281,13 +284,31 @@ export class App {
     this.run.dispatch({ type: 'continue' });
   }
 
-  onPlaySwitch(): void {
+  onPlaySwitch(event: MouseEvent): void {
     if (this.run.paused()) {
       this.resume();
       return;
     }
     if (this.run.phase() === 'start') {
       this.confirm();
+      return;
+    }
+    this.holdSwitchFocus(event);
+  }
+
+  onPauseSwitch(event: MouseEvent): void {
+    this.holdSwitchFocus(event);
+    if (this.run.paused()) {
+      this.resumeOnStandby = true;
+      this.resume();
+      return;
+    }
+    this.pause();
+  }
+
+  private holdSwitchFocus(event: MouseEvent): void {
+    if (event.currentTarget instanceof HTMLElement) {
+      event.currentTarget.focus();
     }
   }
 

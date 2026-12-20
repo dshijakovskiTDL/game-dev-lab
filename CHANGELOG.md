@@ -41,6 +41,7 @@ and this project uses [Semantic Versioning](https://semver.org/).
 - The pause menu covers the screen only, so the cabinet stays visible around it.
 - Give Daniel an A shows the smaller confirmation card from the pause menu.
 - Focused screen headings no longer draw an outline.
+- The play/pause switch works while the pause menu is open: Play continues and returns focus to the screen, Pause opens the pause menu and focuses Continue, and pressing the side that is already lit puts the screen on standby.
 - Game keys only act while the screen has focus, so arrow keys on the theme switcher no longer steer Snake, and Space or Enter on a focused button no longer starts the run.
 - A pulsating scanline loading screen covers initial load until the layout is known, preventing a flash of the cabinet on phones.
 - The Snake d-pad shows its four arrows around the pad instead of stacked in a corner.

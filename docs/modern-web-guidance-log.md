@@ -882,3 +882,12 @@ Append one entry per consultation. Be honest about misses: "returned nothing rel
 - **What it changed**: `letter-spacing` went from `-0.03em` to `0.07em` and the recessed fill from `black 54%` to `black 34%`, so the letters read as lighter holes with air between them. Nothing in the search results covered tracking for a decorative display wordmark, so no guide was retrieved; the `typography` guide was the nearest match and was not checked against this choice.
 - **Would I have done this anyway?**: yes. The player asked for both changes directly.
 - **Verdict**: neutral
+
+### 2026-12-20: Pause menu stays non-modal so the play/pause switch works
+
+- **Context**: 1.0.0 polish, play/pause switch behaviour, branch `feat/improvements`
+- **Queries**: none new. `dialog` (already in session) covers modal vs non-modal.
+- **Retrieved**: `dialog` (already in session)
+- **What it changed**: the pause menu now opens with `dialog.show()` rather than `showModal()`. A modal makes the whole page inert, so the play/pause switch couldn't be clicked while paused. The guide's Rule 2 covers this case ("The user keeps working in the page while the panel is open … Use `dialog.show()` only when the panel must not be in the top layer"). Escape still continues through the app's key handler, Continue is the visible close button, and the menu gets an explicit `z-index` because it is no longer in the top layer. I dropped the `:modal` and `::backdrop` rules, which no longer apply.
+- **Would I have done this anyway?**: partially. The inert switch came from reading the code; the guide confirmed `show()` over `popover` for a panel pinned over the screen.
+- **Verdict**: helped

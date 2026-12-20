@@ -1726,6 +1726,7 @@ dialog.pause-dialog {
   max-inline-size: none;
 }
 dialog.pause-dialog[open] {
+  z-index: 5;
   display: grid;
   place-items: center;
   margin: 0;
@@ -1750,14 +1751,6 @@ dialog.pause-dialog[open] {
       opacity: 0;
     }
   }
-}
-dialog.pause-dialog:modal {
-  overscroll-behavior: contain;
-}
-dialog.pause-dialog::backdrop {
-  background: transparent;
-  overflow: hidden;
-  overscroll-behavior: contain;
 }
 .pause-menu-body {
   opacity: 1;

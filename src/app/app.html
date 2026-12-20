@@ -44,7 +44,7 @@
           class="d-switch-btn"
           aria-label="Play"
           [attr.aria-pressed]="!run.paused()"
-          (click)="onPlaySwitch()"
+          (click)="onPlaySwitch($event)"
         >
           <svg viewBox="0 0 12 12" aria-hidden="true">
             <path d="M3.2 1.6v8.8L10.2 6z" fill="currentColor" />
@@ -55,7 +55,7 @@
           class="d-switch-btn"
           aria-label="Pause"
           [attr.aria-pressed]="run.paused()"
-          (click)="pause()"
+          (click)="onPauseSwitch($event)"
         >
           <svg viewBox="0 0 12 12" aria-hidden="true">
             <path d="M2.2 1.6h2.6v8.8H2.2zm5 0h2.6v8.8H7.2z" fill="currentColor" />
