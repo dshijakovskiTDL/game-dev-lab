@@ -935,3 +935,12 @@ Append one entry per consultation. Be honest about misses: "returned nothing rel
 - **What it changed**: the fullscreen request now also requires `matchMedia('(pointer: coarse)')`, so a narrow desktop window that resolves to the small layout no longer goes fullscreen on click. The guide says to "Keep media queries for what a container can't know: the input device (such as `pointer: coarse` for touch screens)", which pointed me at the input device rather than a user-agent sniff. The `fullscreen api request` search was a miss.
 - **Would I have done this anyway?**: partially. Gating on the input device instead of size came from the guide's framing.
 - **Verdict**: helped
+
+### 2026-12-20: Theme swatches in the small-screen pause menu
+
+- **Context**: 1.0.0 polish, the winning swatch-row variant from the throwaway branch `prototype/pause-theme-picker`, folded into `feat/improvements`
+- **Queries**: `theme switcher toggle button` → dark-mode-toggle, custom-button-actions, child-state-based-styling, …
+- **Retrieved**: `dark-mode-toggle`, `form-factor-adaptation`
+- **What it changed**: the picker lives in the pause menu rather than on the screen, per "put the control in a separate settings surface: a settings page, panel, or overlay". It is a `<fieldset>` of native radios wrapped in their labels, with each label sized to 44×44 ("For checkboxes and radios, wrap the input in its `<label>` and size the label"; "at least 44×44 on touch screens"). `dark-mode-toggle` itself is about light/dark, so its storage and `color-scheme` advice did not apply. Every swatch also gets a faint ring so Lagoon stays visible on the Lagoon menu, plus a `forced-colors` border and outline. Those two came from checking the result in the browser, not from a guide.
+- **Would I have done this anyway?**: partially. The placement was the player's choice; the label sizing came from the guide.
+- **Verdict**: helped

@@ -393,6 +393,74 @@ html[data-overlay-open] .touch {
   background: var(--menu-hi-bg);
   color: var(--menu-hi-fg);
 }
+.pause-themes {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  margin: 1.2cqi 0 0;
+  padding: 1.2cqi 0 0;
+  border: 0;
+  border-top: 2px solid color-mix(in oklab, var(--menu-fg), transparent 75%);
+}
+.pause-themes legend {
+  float: inline-start;
+  margin-inline-end: 0.2rem;
+  padding: 0;
+  font-size: clamp(1.05rem, calc(3.2 * var(--su)), 1.45rem);
+  opacity: 0.8;
+}
+.pause-swatch {
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  cursor: pointer;
+}
+.pause-swatch::before {
+  content: '';
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  border-radius: 50%;
+  background: var(--swatch);
+  box-shadow:
+    inset 0 2px 3px rgb(255 255 255 / 0.35),
+    0 0 0 2px color-mix(in oklab, var(--menu-fg), transparent 55%);
+}
+.pause-swatch:has(:checked)::before {
+  box-shadow:
+    inset 0 2px 3px rgb(255 255 255 / 0.35),
+    0 0 0 3px var(--menu-bg),
+    0 0 0 5px var(--menu-hi-bg);
+}
+.pause-swatch:has(:focus-visible)::before {
+  outline: 3px solid #ffe14a;
+  outline-offset: 5px;
+}
+.pause-swatch input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.pause-swatch[data-swatch='cherry'] {
+  --swatch: #ff3440;
+}
+.pause-swatch[data-swatch='bubble'] {
+  --swatch: #3a5ad8;
+}
+.pause-swatch[data-swatch='lagoon'] {
+  --swatch: #12685c;
+}
+@media (forced-colors: active) {
+  .pause-swatch::before {
+    forced-color-adjust: none;
+    border: 2px solid CanvasText;
+  }
+  .pause-swatch:has(:checked)::before {
+    outline: 3px solid Highlight;
+    outline-offset: 3px;
+  }
+}
 
 /* =====================================================================
    D  Game Boy: molded plastic shell, recessed screen, controls in wells

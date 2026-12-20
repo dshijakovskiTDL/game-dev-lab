@@ -158,6 +158,32 @@ describe('screen wiring', () => {
     expect(document.documentElement.hasAttribute('data-confirm-open')).toBe(true);
   });
 
+  it('the pause menu on a small screen switches the theme', async () => {
+    const { fixture, run, root } = await setup();
+    fixture.componentInstance.layout.set('small');
+    run.dispatch({ type: 'start' });
+    run.dispatch({ type: 'tick', ms: INTRO_MS });
+    run.dispatch({ type: 'pause' });
+    fixture.detectChanges();
+    const picker = root.querySelector('dialog fieldset');
+    expect(picker?.textContent).toContain('Theme');
+    const lagoon = picker?.querySelector<HTMLInputElement>('input[value="lagoon"]');
+    lagoon?.click();
+    fixture.detectChanges();
+    expect(document.documentElement.dataset['theme']).toBe('lagoon');
+    expect(lagoon?.checked).toBe(true);
+  });
+
+  it('the pause menu in the cabinet leaves theme to the cabinet switcher', async () => {
+    const { fixture, run, root } = await setup();
+    fixture.componentInstance.layout.set('cabinet');
+    run.dispatch({ type: 'start' });
+    run.dispatch({ type: 'tick', ms: INTRO_MS });
+    run.dispatch({ type: 'pause' });
+    fixture.detectChanges();
+    expect(root.querySelector('dialog fieldset')).toBeNull();
+  });
+
   it('uses the Cherry favicon by default and swaps it with the theme', async () => {
     const link = document.createElement('link');
     link.setAttribute('rel', 'icon');

@@ -36,6 +36,12 @@ import { RunStore } from './run/run-store';
 
 type Theme = 'cherry' | 'bubble' | 'lagoon';
 
+const THEMES: readonly { id: Theme; name: string }[] = [
+  { id: 'cherry', name: 'Cherry' },
+  { id: 'bubble', name: 'Bubble' },
+  { id: 'lagoon', name: 'Lagoon' },
+];
+
 const FAVICON_BY_THEME: Record<Theme, string> = {
   cherry: 'favicon-cherry.ico',
   bubble: 'favicon-bubble.ico',
@@ -58,6 +64,7 @@ export class App {
   readonly run = inject(RunStore);
   readonly layout = signal<LayoutKind>('cabinet');
   readonly theme = signal<Theme>('cherry');
+  readonly themes = THEMES;
   readonly devMode = isDevMode();
   readonly devStartLevel = signal<LevelNumber>(1);
   readonly devToolbarHidden = signal(false);

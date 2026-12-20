@@ -16,6 +16,7 @@ and this project uses [Semantic Versioning](https://semver.org/).
 - A run moves through the level intro, play, pause menu, level-complete screen, loss, passed screen, and cutoff screen.
 - Cherry, Bubble, and Lagoon themes restyle the cabinet.
 - The page favicon follows the cabinet theme, starting with Cherry.
+- On small screens, the pause menu has a row of Cherry, Bubble, and Lagoon swatches for switching the theme.
 - Small screens fill the viewport with the screen, and Snake shows a d-pad during play.
 - On phones, the first tap goes fullscreen and hides the browser toolbar before the run starts, and GameDevLab can be added to the home screen to open fullscreen in landscape.
 - In the cabinet, the screen takes keyboard focus on load and goes on standby whenever focus leaves it: play and the level intro countdown freeze under a darkened "Click the screen or Tab back in" line on every screen but the cutoff screen, so players can Tab out to the theme switcher or play/pause switch mid-run.

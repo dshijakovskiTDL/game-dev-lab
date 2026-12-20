@@ -385,6 +385,23 @@
           <li><button type="button" (click)="startOver()">Start Over</button></li>
           <li><button type="button" (click)="giveA()">Give Daniel an A</button></li>
         </ul>
+        @if (layout() === 'small') {
+          <fieldset class="pause-themes">
+            <legend>Theme</legend>
+            @for (option of themes; track option.id) {
+              <label class="pause-swatch" [attr.data-swatch]="option.id">
+                <input
+                  type="radio"
+                  name="pause-theme"
+                  [value]="option.id"
+                  [checked]="theme() === option.id"
+                  (change)="setTheme(option.id)"
+                />
+                <span class="visually-hidden">{{ option.name }}</span>
+              </label>
+            }
+          </fieldset>
+        }
       </div>
     } @else {
       <div class="pause-confirm is-open">
