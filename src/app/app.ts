@@ -43,6 +43,7 @@ const FAVICON_BY_THEME: Record<Theme, string> = {
   host: {
     '(document:keydown)': 'onKey($event)',
     '(document:keyup)': 'onKeyUp($event)',
+    '(document:pointerup)': 'onTap()',
   },
 })
 export class App {
@@ -71,6 +72,7 @@ export class App {
   private readonly restartButton = viewChild<ElementRef<HTMLButtonElement>>('restartButton');
   private lastPhase = this.run.phase();
   private lastConfirmOpen = false;
+  private startTapWentFullscreen = false;
   private idleTimer = 0;
   private tickTimer = 0;
 
@@ -164,8 +166,11 @@ export class App {
   }
 
   confirm(): void {
-    this.enterFullscreen();
     const phase = this.run.phase();
+    if (phase === 'start' && !this.startTapWentFullscreen && this.enterFullscreen()) {
+      this.startTapWentFullscreen = true;
+      return;
+    }
     if (phase === 'loss') {
       this.run.dispatch({ type: 'restart' });
       return;
@@ -317,16 +322,32 @@ export class App {
     icon?.setAttribute('type', 'image/x-icon');
   }
 
-  private enterFullscreen(): void {
+  onTap(): void {
+    this.enterFullscreen();
+  }
+
+  private enterFullscreen(): boolean {
     const root = this.document.documentElement;
     if (
       this.layout() !== 'small' ||
       this.document.fullscreenElement ||
       typeof root.requestFullscreen !== 'function'
     ) {
-      return;
+      return false;
     }
-    root.requestFullscreen({ navigationUI: 'hide' }).catch(() => undefined);
+    root
+      .requestFullscreen({ navigationUI: 'hide' })
+      .then(() => this.lockLandscape())
+      .catch(() => undefined);
+    return true;
+  }
+
+  private lockLandscape(): Promise<void> {
+    const orientation = this.document.defaultView?.screen.orientation;
+    if (typeof orientation?.lock !== 'function') {
+      return Promise.resolve();
+    }
+    return orientation.lock('landscape');
   }
 
   private placePauseDialog(): void {

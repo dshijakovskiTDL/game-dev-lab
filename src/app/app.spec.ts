@@ -162,7 +162,23 @@ describe('screen wiring', () => {
     link.remove();
   });
 
-  it('Start goes fullscreen on small screens only', async () => {
+  it('the first tap on a small screen goes fullscreen before Start', async () => {
+    const requestFullscreen = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(document.documentElement, 'requestFullscreen', {
+      configurable: true,
+      value: requestFullscreen,
+    });
+    const { fixture, run } = await setup();
+    fixture.componentInstance.layout.set('small');
+    fixture.componentInstance.confirm();
+    expect(requestFullscreen).toHaveBeenCalledWith({ navigationUI: 'hide' });
+    expect(run.phase()).toBe('start');
+    fixture.componentInstance.confirm();
+    expect(run.phase()).toBe('intro');
+    Reflect.deleteProperty(document.documentElement, 'requestFullscreen');
+  });
+
+  it('never asks for fullscreen in the cabinet', async () => {
     const requestFullscreen = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(document.documentElement, 'requestFullscreen', {
       configurable: true,
@@ -170,12 +186,10 @@ describe('screen wiring', () => {
     });
     const { fixture, run } = await setup();
     fixture.componentInstance.layout.set('cabinet');
+    fixture.componentInstance.onTap();
     fixture.componentInstance.confirm();
     expect(requestFullscreen).not.toHaveBeenCalled();
     expect(run.phase()).toBe('intro');
-    fixture.componentInstance.layout.set('small');
-    fixture.componentInstance.confirm();
-    expect(requestFullscreen).toHaveBeenCalledWith({ navigationUI: 'hide' });
     Reflect.deleteProperty(document.documentElement, 'requestFullscreen');
   });
 
