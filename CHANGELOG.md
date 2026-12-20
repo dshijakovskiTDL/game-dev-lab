@@ -20,6 +20,10 @@ and this project uses [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- The level intro countdown can no longer be skipped; play starts when it reaches zero.
+- The loss screen restarts on ENTER only, so Space presses in Flappy Potato no longer skip past it.
+- Flappy Potato pipes have arcade-style shading and outlines instead of a flat fill.
+
 - The loss screen restarts via the "Press ENTER / ANYWHERE to Restart" prompt without a separate Restart button.
 - The portrait prompt reads "Tap to rotate the screen and play".
 

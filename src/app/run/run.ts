@@ -79,9 +79,6 @@ export function reduceRun(state: RunState, event: RunEvent): RunState {
       if (state.phase === 'start') {
         return intro(event.level ?? 1);
       }
-      if (state.phase === 'intro') {
-        return play(state);
-      }
       if (state.phase === 'complete') {
         return afterComplete(state);
       }

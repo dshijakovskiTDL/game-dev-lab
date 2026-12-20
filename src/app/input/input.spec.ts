@@ -36,6 +36,12 @@ describe('input mapping', () => {
     expect(mapKey(' ', false, loss)).toBeNull();
   });
 
+  it('ignores Enter and Space during the level intro countdown', () => {
+    const intro: InputContext = { ...playSnake, phase: 'intro' };
+    expect(mapKey('Enter', false, intro)).toBeNull();
+    expect(mapKey(' ', false, intro)).toBeNull();
+  });
+
   it('maps Esc to pause only during play', () => {
     expect(mapKey('Escape', false, playSnake)).toEqual({ kind: 'pause' });
     expect(mapKey('Escape', false, { ...playSnake, phase: 'intro' })).toBeNull();

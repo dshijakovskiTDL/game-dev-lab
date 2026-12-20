@@ -34,10 +34,13 @@ describe('screen wiring', () => {
     expect(text(root)).toContain('Eat 5 apples to survive');
   });
 
-  it('Start skips the rest of the level intro', async () => {
+  it('waits out the level intro countdown even when Start is pressed', async () => {
     const { fixture, run } = await setup();
     run.dispatch({ type: 'start' });
     run.dispatch({ type: 'start' });
+    fixture.detectChanges();
+    expect(run.phase()).toBe('intro');
+    run.dispatch({ type: 'tick', ms: INTRO_MS });
     fixture.detectChanges();
     expect(run.phase()).toBe('play');
   });
@@ -45,7 +48,7 @@ describe('screen wiring', () => {
   it('opens the pause menu from play and focuses Continue', async () => {
     const { fixture, run, root } = await setup();
     run.dispatch({ type: 'start' });
-    run.dispatch({ type: 'start' });
+    run.dispatch({ type: 'tick', ms: INTRO_MS });
     run.dispatch({ type: 'pause' });
     fixture.detectChanges();
     await fixture.whenStable();
@@ -59,7 +62,7 @@ describe('screen wiring', () => {
   it('shows the loss screen with the heading focused and Restart prompt', async () => {
     const { fixture, run, root } = await setup();
     run.dispatch({ type: 'start' });
-    run.dispatch({ type: 'start' });
+    run.dispatch({ type: 'tick', ms: INTRO_MS });
     run.dispatch({ type: 'lost' }, { lossLine: SNAKE_LOSS });
     fixture.detectChanges();
     expect(text(root)).toContain(SNAKE_LOSS);
@@ -70,7 +73,7 @@ describe('screen wiring', () => {
   it('holds the level-complete screen, then opens the next intro', async () => {
     const { fixture, run, root } = await setup();
     run.dispatch({ type: 'start' });
-    run.dispatch({ type: 'start' });
+    run.dispatch({ type: 'tick', ms: INTRO_MS });
     run.dispatch({ type: 'goal' });
     fixture.detectChanges();
     expect(text(root)).toContain('Snake complete!');
@@ -102,13 +105,13 @@ describe('screen wiring', () => {
   it('leaves the cutoff screen with no way out', async () => {
     const { fixture, run, root } = await setup();
     run.dispatch({ type: 'start' });
-    run.dispatch({ type: 'start' });
+    run.dispatch({ type: 'tick', ms: INTRO_MS });
     run.dispatch({ type: 'goal' });
     run.dispatch({ type: 'start' });
-    run.dispatch({ type: 'start' });
+    run.dispatch({ type: 'tick', ms: INTRO_MS });
     run.dispatch({ type: 'goal' });
     run.dispatch({ type: 'start' });
-    run.dispatch({ type: 'start' });
+    run.dispatch({ type: 'tick', ms: INTRO_MS });
     for (let i = 0; i < 5; i += 1) {
       run.dispatch({ type: 'attempt', accuracy: 40 });
     }
@@ -129,7 +132,7 @@ describe('screen wiring', () => {
     });
     const { fixture, run, root } = await setup();
     run.dispatch({ type: 'start' });
-    run.dispatch({ type: 'start' });
+    run.dispatch({ type: 'tick', ms: INTRO_MS });
     run.dispatch({ type: 'pause' });
     fixture.detectChanges();
     await fixture.componentInstance.giveA();
@@ -212,10 +215,10 @@ describe('screen wiring', () => {
   it('mounts Flappy Potato on Intermediate play and hides the jump prompt after Space', async () => {
     const { fixture, root, run } = await setup();
     run.dispatch({ type: 'start' });
-    run.dispatch({ type: 'start' });
+    run.dispatch({ type: 'tick', ms: INTRO_MS });
     run.dispatch({ type: 'goal' });
     run.dispatch({ type: 'start' });
-    run.dispatch({ type: 'start' });
+    run.dispatch({ type: 'tick', ms: INTRO_MS });
     await fixture.whenStable();
     fixture.detectChanges();
 

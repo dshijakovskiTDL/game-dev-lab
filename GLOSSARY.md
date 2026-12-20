@@ -40,7 +40,7 @@ The screen a run opens on. It holds the story hook and Start. A refresh returns 
 _Avoid_: Title screen, splash, menu
 
 **Level intro**:
-The screen before each level, Junior included. It shows the rank, the minigame name, the level goal, and the control hints, counts down from 5, and then play starts. Start skips the rest.
+The screen before each level, Junior included. It shows the rank, the minigame name, the level goal, and the control hints, counts down from 5, and then play starts. It cannot be skipped.
 _Avoid_: Loading screen, get ready, level select
 
 **Level-complete screen**:

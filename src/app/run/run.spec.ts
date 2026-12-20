@@ -30,9 +30,11 @@ describe('run phase machine', () => {
     expect(reduceRun(stillIntro, { type: 'tick', ms: 1 }).phase).toBe('play');
   });
 
-  it('lets Start skip the rest of the level intro', () => {
+  it('ignores Start during the level intro countdown', () => {
     const intro = reduceRun(createRun(), { type: 'start' });
-    expect(reduceRun(intro, { type: 'start' }).phase).toBe('play');
+    const next = reduceRun(intro, { type: 'start' });
+    expect(next.phase).toBe('intro');
+    expect(next.remainingMs).toBe(INTRO_MS);
   });
 
   it('ignores pause outside play', () => {

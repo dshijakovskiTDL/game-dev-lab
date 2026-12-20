@@ -292,14 +292,6 @@
                 </div>
               }
             }
-            @if (run.phase() === 'intro' && layout() === 'small') {
-              <button
-                type="button"
-                class="story-hit"
-                aria-label="Skip"
-                (click)="confirm()"
-              ></button>
-            }
             @if (prompt()) {
               @if (layout() === 'small') {
                 <button
