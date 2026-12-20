@@ -15,6 +15,7 @@ import { SNAKE_LOSS } from '../../copy/copy';
 import type { Direction } from '../../input/input';
 import type { LayoutKind } from '../../layout/layout';
 import {
+  cellsInRects,
   computeSnakeBoard,
   createSnakeState,
   queueDirection,
@@ -25,6 +26,7 @@ import {
   snakeBoardMetrics,
   snakeProgress,
   stepSnake,
+  type RectBox,
   type SnakeBoardMetrics,
   type SnakeState,
 } from './snake';
@@ -182,7 +184,8 @@ export class SnakeMinigame implements OnDestroy {
     const w = this.area.w > 1 ? this.area.w : 300;
     const h = this.area.h > 1 ? this.area.h : 200;
     const board = computeSnakeBoard(w, h, this.layout());
-    this.state = createSnakeState(board.cols, board.rows);
+    const blocked = this.blockedAppleCells(board.cols, board.rows);
+    this.state = createSnakeState(board.cols, board.rows, Math.random, blocked);
     this.setProgress(0);
   }
 
@@ -207,12 +210,44 @@ export class SnakeMinigame implements OnDestroy {
     if (!this.boardLocked && this.area.w > 1 && this.area.h > 1) {
       const board = computeSnakeBoard(this.area.w, this.area.h, this.layout());
       if (this.state?.cols !== board.cols || this.state.rows !== board.rows) {
-        this.state = createSnakeState(board.cols, board.rows);
+        const blocked = this.blockedAppleCells(board.cols, board.rows);
+        this.state = createSnakeState(board.cols, board.rows, Math.random, blocked);
         this.setProgress(0);
       }
     }
     this.syncGrid(view, rect.top);
     this.draw();
+  }
+
+  private blockedAppleCells(cols: number, rows: number): ReadonlySet<string> | undefined {
+    const canvas = this.canvas().nativeElement;
+    const screen = canvas.closest('.screen');
+    if (!screen || this.area.w <= 1 || this.area.h <= 1) {
+      return undefined;
+    }
+    const base = snakeBoardMetrics(this.area.w, this.area.h, cols, rows);
+    const metrics: SnakeBoardMetrics = {
+      ...base,
+      originX: this.area.x + base.originX,
+      originY: this.area.y + base.originY,
+    };
+    const canvasRect = canvas.getBoundingClientRect();
+    const obstacles: RectBox[] = [];
+    for (const selector of ['.d-hud', '.d-pad']) {
+      const el = screen.querySelector(selector);
+      if (el) {
+        const rect = el.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+          obstacles.push({
+            left: rect.left,
+            top: rect.top,
+            right: rect.right,
+            bottom: rect.bottom,
+          });
+        }
+      }
+    }
+    return cellsInRects(metrics, { left: canvasRect.left, top: canvasRect.top }, obstacles);
   }
 
   private boardMetrics(): SnakeBoardMetrics | null {
@@ -273,7 +308,8 @@ export class SnakeMinigame implements OnDestroy {
     while (this.state.acc >= SNAKE_STEP_MS) {
       this.state.acc -= SNAKE_STEP_MS;
       this.boardLocked = true;
-      const result = stepSnake(this.state);
+      const blocked = this.blockedAppleCells(this.state.cols, this.state.rows);
+      const result = stepSnake(this.state, Math.random, blocked);
       if (result === 'loss') {
         this.draw();
         this.pause();

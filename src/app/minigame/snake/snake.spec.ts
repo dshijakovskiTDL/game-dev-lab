@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   boardRows,
+  cellsInRects,
   computeSnakeBoard,
   createSnakeState,
   queueDirection,
@@ -191,5 +192,24 @@ describe('Snake rules', () => {
     ];
     state.dir = 'up';
     expect(stepSnake(state)).toBe('loss');
+  });
+
+  it('avoids spawning apples in blocked HUD or d-pad cells', () => {
+    const metrics = snakeBoardMetrics(200, 100, 10, 5);
+    const blocked = cellsInRects(metrics, { left: 0, top: 0 }, [
+      { left: 0, top: 0, right: 200, bottom: 20 },
+      { left: 0, top: 60, right: 40, bottom: 100 },
+    ]);
+    expect(blocked.has('0,0')).toBe(true);
+    expect(blocked.has('9,0')).toBe(true);
+    expect(blocked.has('0,3')).toBe(true);
+    expect(blocked.has('1,4')).toBe(true);
+    expect(blocked.has('5,2')).toBe(false);
+
+    const state = createSnakeState(10, 5, () => 0, blocked);
+    expect(state.apple).not.toBeNull();
+    if (state.apple) {
+      expect(blocked.has(`${String(state.apple.x)},${String(state.apple.y)}`)).toBe(false);
+    }
   });
 });
