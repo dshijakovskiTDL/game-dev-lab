@@ -218,6 +218,13 @@ export class App {
       return;
     }
     this.devStartLevel.set(level);
+    const view = this.document.defaultView;
+    if (!view) {
+      return;
+    }
+    const url = new URL(view.location.href);
+    url.searchParams.set('level', String(level));
+    view.history.replaceState(null, '', url);
   }
 
   private readDevLevelParam(): void {
