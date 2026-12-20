@@ -64,10 +64,13 @@ export class App {
   readonly copyFail = COPY_FAIL;
 
   private readonly pauseDialog = viewChild<ElementRef<HTMLDialogElement>>('pauseDialog');
+  private readonly screenWell = viewChild<ElementRef<HTMLElement>>('screenWell');
   private readonly heading = viewChild<ElementRef<HTMLElement>>('screenHeading');
   private readonly continueButton = viewChild<ElementRef<HTMLButtonElement>>('continueButton');
+  private readonly confirmButton = viewChild<ElementRef<HTMLButtonElement>>('confirmButton');
   private readonly restartButton = viewChild<ElementRef<HTMLButtonElement>>('restartButton');
   private lastPhase = this.run.phase();
+  private lastConfirmOpen = false;
   private idleTimer = 0;
   private tickTimer = 0;
 
@@ -93,6 +96,7 @@ export class App {
       this.syncLayout();
       this.document.defaultView?.addEventListener('resize', () => {
         this.syncLayout();
+        this.placePauseDialog();
       });
       const reduce = this.document.defaultView?.matchMedia(
         '(prefers-reduced-motion: reduce)',
@@ -116,6 +120,10 @@ export class App {
       this.writeDataset('minigame', this.run.minigame());
       this.writeDataset('screen', this.run.phase());
       this.document.documentElement.toggleAttribute('data-overlay-open', this.run.paused());
+      this.document.documentElement.toggleAttribute(
+        'data-confirm-open',
+        this.run.paused() && this.confirmOpen(),
+      );
       const dialog = this.pauseDialog()?.nativeElement;
       if (dialog && this.document.defaultView) {
         if (phase === 'pause' && !dialog.open) {
@@ -124,6 +132,7 @@ export class App {
           } else {
             dialog.setAttribute('open', '');
           }
+          this.placePauseDialog();
           queueMicrotask(() => this.continueButton()?.nativeElement.focus());
         } else if (phase !== 'pause' && dialog.open) {
           if (typeof dialog.close === 'function') {
@@ -131,8 +140,16 @@ export class App {
           } else {
             dialog.removeAttribute('open');
           }
+        } else if (phase === 'pause' && dialog.open) {
+          this.placePauseDialog();
+          if (this.confirmOpen()) {
+            queueMicrotask(() => this.confirmButton()?.nativeElement.focus());
+          } else if (this.lastConfirmOpen) {
+            queueMicrotask(() => this.continueButton()?.nativeElement.focus());
+          }
         }
       }
+      this.lastConfirmOpen = this.confirmOpen();
       if (phase !== this.lastPhase) {
         this.lastPhase = phase;
         queueMicrotask(() => {
@@ -297,6 +314,25 @@ export class App {
     const icon = this.document.querySelector('link[rel="icon"]');
     icon?.setAttribute('href', FAVICON_BY_THEME[theme]);
     icon?.setAttribute('type', 'image/x-icon');
+  }
+
+  private placePauseDialog(): void {
+    const dialog = this.pauseDialog()?.nativeElement;
+    const screen = this.screenWell()?.nativeElement;
+    const view = this.document.defaultView;
+    if (!dialog?.open || !screen || !view) {
+      return;
+    }
+    const rect = screen.getBoundingClientRect();
+    const style = view.getComputedStyle(screen);
+    dialog.style.position = 'fixed';
+    dialog.style.inset = 'auto';
+    dialog.style.left = `${String(rect.left)}px`;
+    dialog.style.top = `${String(rect.top)}px`;
+    dialog.style.width = `${String(rect.width)}px`;
+    dialog.style.height = `${String(rect.height)}px`;
+    dialog.style.borderRadius = style.borderRadius;
+    dialog.style.setProperty('corner-shape', style.getPropertyValue('corner-shape'));
   }
 
   private syncLayout(): void {

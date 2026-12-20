@@ -14,3 +14,9 @@ and this project uses [Semantic Versioning](https://semver.org/).
 - Cherry, Bubble, and Lagoon themes restyle the cabinet.
 - The page favicon follows the cabinet theme, starting with Cherry.
 - Small screens fill the viewport with the screen, and Snake shows a d-pad during play.
+
+### Fixed
+
+- The pause menu covers the screen only, so the cabinet stays visible around it.
+- Give Daniel an A shows the smaller confirmation card from the pause menu.
+- Focused screen headings no longer draw an outline.

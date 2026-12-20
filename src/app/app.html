@@ -70,7 +70,7 @@
 
   <div class="b-body wrap">
     <div class="bezel wrap">
-      <section class="screen b-screen d-screen" aria-label="Screen">
+      <section class="screen b-screen d-screen" aria-label="Screen" #screenWell>
         <div class="playfield" [class.is-hidden]="!showPlay()">
           @if (showPlay()) {
             <app-placeholder-minigame [minigame]="run.minigame()" [frozen]="!run.playing()" />
@@ -340,7 +340,7 @@
       <div class="pause-confirm is-open">
         <h1 id="pause-title">{{ confirmFailed() ? 'Oops' : 'Copied' }}</h1>
         <p>{{ confirmFailed() ? copyFail : copySuccess }}</p>
-        <button type="button" (click)="confirmFailed() ? closeConfirm() : closeConfirm()">
+        <button type="button" #confirmButton (click)="closeConfirm()">
           {{ confirmFailed() ? 'Go back' : 'Okay, I will' }}
         </button>
       </div>

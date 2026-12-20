@@ -137,6 +137,7 @@ describe('screen wiring', () => {
     expect(writeText).toHaveBeenCalledWith(CLIPBOARD_MESSAGE);
     expect(text(root)).toContain('Copied');
     expect(text(root)).toContain(COPY_SUCCESS);
+    expect(document.documentElement.hasAttribute('data-confirm-open')).toBe(true);
   });
 
   it('uses the Cherry favicon by default and swaps it with the theme', async () => {
