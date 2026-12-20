@@ -235,4 +235,33 @@ describe('screen wiring', () => {
     fixture.detectChanges();
     expect(wait?.hasAttribute('hidden')).toBe(true);
   });
+
+  it('mounts Circle Drawer on Senior play, reports invalid strokes, and tracks best accuracy', async () => {
+    const { fixture, root, run } = await setup();
+    run.dispatch({ type: 'start', level: 3 });
+    run.dispatch({ type: 'tick', ms: INTRO_MS });
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(run.minigame()).toBe('circle');
+    expect(run.phase()).toBe('play');
+    expect(root.querySelector('app-circle-minigame')).not.toBeNull();
+    expect(root.querySelector('.circle-hud')?.textContent.trim()).toBe('Draw on the screen');
+
+    fixture.componentInstance.onCircleInvalid('That stroke is too short.');
+    fixture.detectChanges();
+    expect(run.state().attempts).toBe(0);
+    expect(root.querySelector('.miss-line')?.textContent.trim()).toBe('That stroke is too short.');
+
+    fixture.componentInstance.onCircleAttempt({
+      accuracy: 74,
+      missLine: 'Getting warmer. Still lumpy.',
+    });
+    fixture.detectChanges();
+    expect(run.state().attempts).toBe(1);
+    expect(run.progress()).toBeCloseTo(0.74, 5);
+    expect(root.querySelector('.miss-line')?.textContent.trim()).toBe(
+      'Getting warmer. Still lumpy.',
+    );
+  });
 });

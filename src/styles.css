@@ -709,7 +709,7 @@ html[data-phase='idle'] .d-panel {
   background: var(--btn);
   color: var(--btn-ink);
   font-family: 'Rubik', system-ui, sans-serif;
-  font-weight: 800;
+  font-weight: 550;
   font-size: clamp(1.1rem, calc(6.2 * var(--ctrl)), 1.55rem);
   box-shadow:
     inset 0 0.5cqi 0.75cqi rgb(255 255 255 / 0.32),
@@ -1112,19 +1112,47 @@ html[data-overlay-open] .d-mark-btn,
 html[data-layout='small'][data-overlay-open] .d-mark-btn {
   display: none;
 }
-html[data-minigame='flappy'] .d-screen {
+html[data-minigame='flappy'] .d-screen,
+html[data-minigame='circle'] .d-screen {
   grid-template-rows: auto minmax(0, 1fr);
 }
-html[data-minigame='flappy'] .d-hud {
+html[data-minigame='flappy'] .d-hud,
+html[data-minigame='circle'] .d-hud {
   grid-area: 1 / 1;
 }
-html[data-minigame='flappy'] .playfield {
+html[data-minigame='flappy'] .playfield,
+html[data-minigame='circle'] .playfield {
   grid-area: 2 / 1;
   overflow: clip;
   position: relative;
 }
 html[data-minigame='flappy'][data-phase='play'] .screen {
   touch-action: manipulation;
+}
+html[data-minigame='circle'][data-phase='play'] .screen {
+  touch-action: none;
+}
+.circle-hud {
+  position: absolute;
+  inset-inline: 8%;
+  top: 6%;
+  z-index: 1;
+  display: grid;
+  gap: 0.35em;
+  margin: 0;
+  color: var(--scene-text);
+  font:
+    550 clamp(1.05rem, 3.8cqi, 1.5rem) / 1.15 'VT323',
+    monospace;
+  text-align: center;
+  letter-spacing: 0.06em;
+  pointer-events: none;
+}
+.circle-hud .circle-hud-draw {
+  text-transform: uppercase;
+}
+.circle-hud[hidden] {
+  display: none;
 }
 .flappy-wait {
   position: absolute;
@@ -1152,12 +1180,14 @@ html[data-minigame='flappy'][data-phase='play'] .screen {
   display: none;
 }
 html[data-minigame='flappy'] .screen.is-celebrating .playfield,
-html[data-minigame='snake'] .screen.is-celebrating .playfield {
+html[data-minigame='snake'] .screen.is-celebrating .playfield,
+html[data-minigame='circle'] .screen.is-celebrating .playfield {
   filter: brightness(1.18);
 }
 @media (prefers-reduced-motion: reduce) {
   html[data-minigame='flappy'] .screen.is-celebrating .playfield,
-  html[data-minigame='snake'] .screen.is-celebrating .playfield {
+  html[data-minigame='snake'] .screen.is-celebrating .playfield,
+  html[data-minigame='circle'] .screen.is-celebrating .playfield {
     filter: none;
   }
 }
@@ -1660,26 +1690,21 @@ html[data-screen='cutoff'] .playfield {
   grid-column: 1 / -1;
   justify-content: start;
 }
-html[data-screen='play'] .story {
+html[data-screen='play'] .story:not(.miss-story) {
   display: none;
 }
-.miss-copy {
+.miss-story .miss-line {
   inline-size: min(90cqi, 28rem);
-}
-.miss-copy .miss-line {
   margin: 0;
-  font-size: clamp(1.05rem, calc(3.8 * var(--su)), 1.5rem);
+  color: var(--scene-text);
+  font:
+    400 clamp(1.05rem, calc(3.8 * var(--su)), 1.5rem) / 1.15 'VT323',
+    monospace;
+  text-align: center;
   text-wrap: pretty;
 }
-html[data-screen='miss'] .story {
-  place-items: end center;
-  padding: 0 5.2cqi 2.2cqi;
-}
-html[data-screen='miss'] .miss-copy {
-  gap: 1.4cqi;
-}
 @media (forced-colors: active) {
-  .miss-copy {
+  .miss-story .miss-line {
     color: CanvasText;
   }
 }
@@ -1874,6 +1899,13 @@ html[data-layout='small'] .drift-toggle {
 .dev-level-override button[aria-pressed='true'] {
   background: var(--menu-hi-bg);
   color: var(--menu-hi-fg);
+}
+@media (pointer: coarse) {
+  .dev-level-override button {
+    min-block-size: 44px;
+    min-inline-size: 44px;
+    touch-action: manipulation;
+  }
 }
 
 .d-hud .d-mark,

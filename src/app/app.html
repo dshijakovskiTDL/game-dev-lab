@@ -4,16 +4,33 @@
 </button>
 @if (devMode) {
   <div class="dev-level-override" role="group" aria-label="Dev start level">
-    <span class="dev-level-label">Dev start:</span>
-    <button type="button" [attr.aria-pressed]="devStartLevel() === 1" (click)="setDevStartLevel(1)">
-      L1 Snake
-    </button>
-    <button type="button" [attr.aria-pressed]="devStartLevel() === 2" (click)="setDevStartLevel(2)">
-      L2 Flappy
-    </button>
-    <button type="button" [attr.aria-pressed]="devStartLevel() === 3" (click)="setDevStartLevel(3)">
-      L3 Circle
-    </button>
+    @if (!devToolbarHidden()) {
+      <span class="dev-level-label">Dev start:</span>
+      <button
+        type="button"
+        [attr.aria-pressed]="devStartLevel() === 1"
+        (click)="setDevStartLevel(1)"
+      >
+        L1 Snake
+      </button>
+      <button
+        type="button"
+        [attr.aria-pressed]="devStartLevel() === 2"
+        (click)="setDevStartLevel(2)"
+      >
+        L2 Flappy
+      </button>
+      <button
+        type="button"
+        [attr.aria-pressed]="devStartLevel() === 3"
+        (click)="setDevStartLevel(3)"
+      >
+        L3 Circle
+      </button>
+      <button type="button" (click)="toggleDevToolbar()">Hide</button>
+    } @else {
+      <button type="button" (click)="toggleDevToolbar()">Show dev</button>
+    }
   </div>
 }
 
@@ -117,7 +134,14 @@
                 (celebratingChange)="celebrating.set($event)"
               />
             } @else {
-              <app-placeholder-minigame [minigame]="run.minigame()" [frozen]="!run.playing()" />
+              <app-circle-minigame
+                [frozen]="!run.playing()"
+                [theme]="theme()"
+                (attempt)="onCircleAttempt($event)"
+                (invalidStroke)="onCircleInvalid($event)"
+                (strokeStart)="onCircleStrokeStart()"
+                (celebratingChange)="celebrating.set($event)"
+              />
             }
           }
         </div>

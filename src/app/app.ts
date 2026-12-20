@@ -26,8 +26,8 @@ import {
 import { DpadGesture } from './input/dpad-gesture';
 import { mapKey, type Direction } from './input/input';
 import { resolveLayout, type LayoutKind } from './layout/layout';
+import { CircleMinigame } from './minigame/circle/circle-minigame';
 import { FlappyMinigame } from './minigame/flappy/flappy-minigame';
-import { PlaceholderMinigame } from './minigame/placeholder-minigame';
 import { scanlineOffset } from './minigame/snake/snake';
 import { SnakeMinigame, type SnakeGrid } from './minigame/snake/snake-minigame';
 import type { LevelNumber } from './run/run';
@@ -42,14 +42,14 @@ const FAVICON_BY_THEME: Record<Theme, string> = {
 };
 
 @Component({
-  imports: [FlappyMinigame, NgOptimizedImage, PlaceholderMinigame, SnakeMinigame],
+  imports: [CircleMinigame, FlappyMinigame, NgOptimizedImage, SnakeMinigame],
   selector: 'app-root',
   templateUrl: './app.html',
   styleUrl: './app.css',
   host: {
     '(document:keydown)': 'onKey($event)',
     '(document:keyup)': 'onKeyUp($event)',
-    '(document:pointerup)': 'onTap()',
+    '(document:pointerup)': 'onTap($event)',
   },
 })
 export class App {
@@ -59,6 +59,7 @@ export class App {
   readonly theme = signal<Theme>('cherry');
   readonly devMode = isDevMode();
   readonly devStartLevel = signal<LevelNumber>(1);
+  readonly devToolbarHidden = signal(false);
   readonly stickDir = signal<string | null>(null);
   readonly confirmOpen = signal(false);
   readonly confirmFailed = signal(false);
@@ -218,6 +219,17 @@ export class App {
       return;
     }
     this.devStartLevel.set(level);
+    const view = this.document.defaultView;
+    if (!view) {
+      return;
+    }
+    const url = new URL(view.location.href);
+    url.searchParams.set('level', String(level));
+    view.history.replaceState(null, '', url);
+  }
+
+  toggleDevToolbar(): void {
+    this.devToolbarHidden.update((hidden) => !hidden);
   }
 
   private readDevLevelParam(): void {
@@ -351,6 +363,19 @@ export class App {
     this.run.dispatch({ type: 'lost' }, { lossLine });
   }
 
+  onCircleAttempt(event: { accuracy: number; missLine: string }): void {
+    this.celebrating.set(false);
+    this.run.dispatch({ type: 'attempt', accuracy: event.accuracy }, { missLine: event.missLine });
+  }
+
+  onCircleInvalid(invalidLine: string): void {
+    this.run.dispatch({ type: 'invalidStroke' }, { invalidLine });
+  }
+
+  onCircleStrokeStart(): void {
+    this.run.clearCircleLines();
+  }
+
   onScreenPointerDown(event: PointerEvent): void {
     if (this.layout() !== 'small' || this.run.minigame() !== 'flappy' || !this.run.playing()) {
       return;
@@ -460,7 +485,10 @@ export class App {
     icon?.setAttribute('type', 'image/x-icon');
   }
 
-  onTap(): void {
+  onTap(event?: PointerEvent): void {
+    if (event?.target instanceof Element && event.target.closest('.dev-level-override')) {
+      return;
+    }
     this.enterFullscreen();
   }
 

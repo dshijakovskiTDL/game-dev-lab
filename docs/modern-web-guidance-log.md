@@ -828,3 +828,21 @@ Append one entry per consultation. Be honest about misses: "returned nothing rel
 - **What it changed**: nothing beyond what was already settled in [Flappy Potato rules](https://github.com/dshijakovskiTDL/game-dev-lab/issues/10#issuecomment-7874611699).
 - **Would I have done this anyway?**: yes.
 - **Verdict**: neutral
+
+### 2026-12-20: Circle Drawer canvas pointer drawing and live announcements
+
+- **Context**: milestone 4 (Senior level: Circle Drawer), branch `feat/circle-drawer`
+- **Queries**: `canvas pointer drawing touch`, `live region screen reader`
+- **Retrieved**: none (matches were `drag`, `accessibility`, `expose-canvas-content-to-browser-features`, `accessible-error-announcement`, etc., which cover floating-element dragging, form validation, and DOM-in-canvas export rather than freehand 2D canvas pointer capture with `touch-action: none` or dynamic game-score live-region announcements)
+- **What it changed**: nothing beyond what was already settled in [Circle Drawer scoring](https://github.com/dshijakovskiTDL/game-dev-lab/issues/11#issuecomment-7876912563).
+- **Would I have done this anyway?**: yes.
+- **Verdict**: neutral
+
+### 2026-12-20: Dev start toolbar touch targets on phones
+
+- **Context**: milestone 4 follow-up (Senior level: Circle Drawer), branch `feat/circle-drawer`
+- **Queries**: `touch target size` → accessibility, form-factor-adaptation, drag, swipe-to-remove, …
+- **Retrieved**: `form-factor-adaptation`
+- **What it changed**: the dev start toolbar buttons get a 44×44 minimum under `@media (pointer: coarse)` ("at least 44×44 on touch screens, where a fingertip is less precise than a mouse pointer"). Separately, taps on the toolbar no longer trigger the small-screen fullscreen request, which could swallow the tap before its click fired.
+- **Would I have done this anyway?**: partially. The fullscreen conflict came from reading the tap handler; the coarse-pointer target size came from the guide.
+- **Verdict**: helped
