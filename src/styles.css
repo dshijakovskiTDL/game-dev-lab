@@ -1900,6 +1900,13 @@ html[data-layout='small'] .drift-toggle {
   background: var(--menu-hi-bg);
   color: var(--menu-hi-fg);
 }
+@media (pointer: coarse) {
+  .dev-level-override button {
+    min-block-size: 44px;
+    min-inline-size: 44px;
+    touch-action: manipulation;
+  }
+}
 
 .d-hud .d-mark,
 .d-mark-btn .d-mark {

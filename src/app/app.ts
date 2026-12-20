@@ -49,7 +49,7 @@ const FAVICON_BY_THEME: Record<Theme, string> = {
   host: {
     '(document:keydown)': 'onKey($event)',
     '(document:keyup)': 'onKeyUp($event)',
-    '(document:pointerup)': 'onTap()',
+    '(document:pointerup)': 'onTap($event)',
   },
 })
 export class App {
@@ -485,7 +485,10 @@ export class App {
     icon?.setAttribute('type', 'image/x-icon');
   }
 
-  onTap(): void {
+  onTap(event?: PointerEvent): void {
+    if (event?.target instanceof Element && event.target.closest('.dev-level-override')) {
+      return;
+    }
     this.enterFullscreen();
   }
 
