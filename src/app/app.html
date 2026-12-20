@@ -1,7 +1,8 @@
-<div class="drift" [class.is-on]="driftOn()" aria-hidden="true"></div>
-<button type="button" class="drift-toggle" (click)="toggleDrift()">
-  {{ driftOn() ? 'Pause background' : 'Play background' }}
-</button>
+<div class="arcade-bg" aria-hidden="true">
+  <div class="arcade-bg-stars"></div>
+  <div class="arcade-bg-floor"><div class="arcade-bg-grid"></div></div>
+  <div class="arcade-bg-horizon"></div>
+</div>
 @if (devMode) {
   <div class="dev-level-override" role="group" aria-label="Dev start level">
     @if (!devToolbarHidden()) {
@@ -44,7 +45,8 @@
           class="d-switch-btn"
           aria-label="Play"
           [attr.aria-pressed]="!run.paused()"
-          (click)="onPlaySwitch()"
+          (mousedown)="$event.preventDefault()"
+          (click)="onPlaySwitch($event)"
         >
           <svg viewBox="0 0 12 12" aria-hidden="true">
             <path d="M3.2 1.6v8.8L10.2 6z" fill="currentColor" />
@@ -55,46 +57,15 @@
           class="d-switch-btn"
           aria-label="Pause"
           [attr.aria-pressed]="run.paused()"
-          (click)="pause()"
+          (mousedown)="$event.preventDefault()"
+          (click)="onPauseSwitch($event)"
         >
           <svg viewBox="0 0 12 12" aria-hidden="true">
             <path d="M2.2 1.6h2.6v8.8H2.2zm5 0h2.6v8.8H7.2z" fill="currentColor" />
           </svg>
         </button>
       </div>
-      <fieldset class="d-themes">
-        <legend>Theme</legend>
-        <label class="d-chip d-chip-a">
-          <input
-            type="radio"
-            name="cabinet-theme"
-            value="cherry"
-            [checked]="theme() === 'cherry'"
-            (change)="setTheme('cherry')"
-          />
-          <span class="visually-hidden">Cherry</span>
-        </label>
-        <label class="d-chip d-chip-b">
-          <input
-            type="radio"
-            name="cabinet-theme"
-            value="bubble"
-            [checked]="theme() === 'bubble'"
-            (change)="setTheme('bubble')"
-          />
-          <span class="visually-hidden">Bubble</span>
-        </label>
-        <label class="d-chip d-chip-c">
-          <input
-            type="radio"
-            name="cabinet-theme"
-            value="lagoon"
-            [checked]="theme() === 'lagoon'"
-            (change)="setTheme('lagoon')"
-          />
-          <span class="visually-hidden">Lagoon</span>
-        </label>
-      </fieldset>
+      <app-theme-picker variant="cabinet" />
     </div>
     <span class="sub">insert coin</span>
   </header>
@@ -107,6 +78,9 @@
         [style.--scan-period]="scanPeriod()"
         [style.--scan-offset]="scanOffset()"
         aria-label="Screen"
+        [attr.tabindex]="layout() === 'cabinet' ? 0 : null"
+        (focusin)="onScreenFocusIn()"
+        (focusout)="onScreenFocusOut($event)"
         (pointerdown)="onScreenPointerDown($event)"
         #screenWell
       >
@@ -116,18 +90,20 @@
               <app-snake-minigame
                 #snakeGame
                 [layout]="layout()"
-                [frozen]="!run.playing()"
+                [frozen]="frozen()"
                 (progressChange)="onMinigameProgress($event)"
                 (won)="onMinigameWon()"
                 (lost)="onMinigameLost($event)"
                 (celebratingChange)="celebrating.set($event)"
-                (gridChange)="onSnakeGrid($event)"
+                [appleBlockers]="appleBlockers()"
+                [scanlineHost]="screenWell"
+                (scanlineChange)="snakeScan.set($event)"
               />
             } @else if (run.minigame() === 'flappy') {
               <app-flappy-minigame
                 #flappyGame
                 [layout]="layout()"
-                [frozen]="!run.playing()"
+                [frozen]="frozen()"
                 (progressChange)="onMinigameProgress($event)"
                 (won)="onMinigameWon()"
                 (lost)="onMinigameLost($event)"
@@ -135,8 +111,7 @@
               />
             } @else {
               <app-circle-minigame
-                [frozen]="!run.playing()"
-                [theme]="theme()"
+                [frozen]="frozen()"
                 (attempt)="onCircleAttempt($event)"
                 (invalidStroke)="onCircleInvalid($event)"
                 (strokeStart)="onCircleStrokeStart()"
@@ -147,7 +122,7 @@
         </div>
 
         @if (showChrome()) {
-          <div class="d-hud">
+          <div class="d-hud" #screenChrome>
             <div class="d-col">
               <p class="d-kicker">level {{ run.level() }}:</p>
               <p class="d-game">{{ run.minigameName() }}</p>
@@ -190,9 +165,10 @@
           <div class="touch" [attr.inert]="run.paused() ? '' : null">
             <div
               class="d-pad"
+              #dpad
               role="group"
               aria-label="Snake directions"
-              [attr.data-dir]="stickDir()"
+              [attr.data-dir]="echo.dir()"
               (pointerdown)="onPadPointerDown($event)"
               (pointermove)="onPadPointerMove($event)"
               (pointerup)="onPadPointerEnd($event)"
@@ -203,7 +179,7 @@
                 type="button"
                 data-dir="up"
                 aria-label="Up"
-                [class.is-down]="stickDir() === 'up'"
+                [class.is-down]="echo.dir() === 'up'"
                 (click)="onPadKeyClick('up', $event)"
               >
                 ↑
@@ -212,7 +188,7 @@
                 type="button"
                 data-dir="left"
                 aria-label="Left"
-                [class.is-down]="stickDir() === 'left'"
+                [class.is-down]="echo.dir() === 'left'"
                 (click)="onPadKeyClick('left', $event)"
               >
                 ←
@@ -221,7 +197,7 @@
                 type="button"
                 data-dir="right"
                 aria-label="Right"
-                [class.is-down]="stickDir() === 'right'"
+                [class.is-down]="echo.dir() === 'right'"
                 (click)="onPadKeyClick('right', $event)"
               >
                 →
@@ -230,7 +206,7 @@
                 type="button"
                 data-dir="down"
                 aria-label="Down"
-                [class.is-down]="stickDir() === 'down'"
+                [class.is-down]="echo.dir() === 'down'"
                 (click)="onPadKeyClick('down', $event)"
               >
                 ↓
@@ -255,6 +231,7 @@
                   <p class="count">{{ run.introCount() }}</p>
                   @if (run.minigame() === 'snake' && layout() === 'cabinet') {
                     <p class="hint">
+                      <span class="hint-text">Use</span>
                       <img
                         ngSrc="arrow-keys-pixelated.svg"
                         alt="Arrow keys"
@@ -272,6 +249,7 @@
                     </p>
                   } @else if (run.minigame() === 'snake') {
                     <p class="hint">
+                      <span class="hint-text">Use</span>
                       <img
                         ngSrc="circular-dpad-pixelated.svg"
                         alt="D-pad"
@@ -337,46 +315,26 @@
             <p class="miss-line">{{ run.invalidLine() || run.missLine() }}</p>
           </div>
         }
+
+        @if (standby()) {
+          <div class="story standby-story">
+            <p class="standby-line">{{ standbyLine }}</p>
+          </div>
+        }
       </section>
     </div>
   </div>
 
-  <div
-    class="panel d-panel deco"
-    [attr.aria-hidden]="run.playing() || run.paused() ? 'true' : null"
-  >
-    <button
-      type="button"
-      class="d-stick"
-      aria-label="Joystick"
-      [attr.data-dir]="stickDir()"
-      [disabled]="run.playing() || run.paused()"
-      (click)="idleStick()"
-    >
+  <div class="panel d-panel deco" aria-hidden="true">
+    <div class="d-stick" [attr.data-dir]="echo.dir()" (click)="echo.wiggle()">
       <span class="base"></span>
       <span class="lever"><span class="shaft"></span><span class="knob"></span></span>
-    </button>
-    <div class="d-speaker" aria-hidden="true"><span></span><span></span><span></span></div>
+    </div>
+    <div class="d-speaker"><span></span><span></span><span></span></div>
     <div class="d-actions">
       <div class="buttons">
-        <button
-          type="button"
-          class="btn d-btn btn-2"
-          aria-label="B"
-          [class.is-down]="faceDown() === 'B'"
-          [disabled]="run.playing() || run.paused()"
-        >
-          B
-        </button>
-        <button
-          type="button"
-          class="btn d-btn btn-1"
-          aria-label="A"
-          [class.is-down]="faceDown() === 'A'"
-          [disabled]="run.playing() || run.paused()"
-        >
-          A
-        </button>
+        <span class="btn d-btn btn-2" [class.is-down]="echo.face() === 'B'">B</span>
+        <span class="btn d-btn btn-1" [class.is-down]="echo.face() === 'A'">A</span>
       </div>
     </div>
   </div>
@@ -387,28 +345,10 @@
   <p>Tap to rotate the screen and play</p>
 </div>
 
-<dialog #pauseDialog class="pause-dialog" aria-labelledby="pause-title" (close)="onDialogClose()">
-  <div class="pause-menu">
-    @if (!confirmOpen()) {
-      <div class="pause-menu-body">
-        <h1 id="pause-title">Paused</h1>
-        <ul>
-          <li><button type="button" #continueButton (click)="resume()">Continue</button></li>
-          <li><button type="button" (click)="restart()">Restart</button></li>
-          <li><button type="button" (click)="startOver()">Start Over</button></li>
-          <li><button type="button" (click)="giveA()">Give Daniel an A</button></li>
-        </ul>
-      </div>
-    } @else {
-      <div class="pause-confirm is-open">
-        <h1 id="pause-title">{{ confirmFailed() ? 'Oops' : 'Copied' }}</h1>
-        <p>{{ confirmFailed() ? copyFail : copySuccess }}</p>
-        <button type="button" #confirmButton (click)="closeConfirm()">
-          {{ confirmFailed() ? 'Go back' : 'Okay, I will' }}
-        </button>
-      </div>
-    }
-  </div>
-</dialog>
-
-<p class="visually-hidden">{{ clipboardMessage }}</p>
+<app-pause-menu
+  [open]="run.paused()"
+  [layout]="layout()"
+  (continued)="resume()"
+  (restarted)="restart()"
+  (startedOver)="startOver()"
+/>

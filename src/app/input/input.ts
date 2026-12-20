@@ -81,6 +81,14 @@ export function mapKey(key: string, repeat: boolean, context: InputContext): Map
   return null;
 }
 
+/** Which control panel press a released key ends, if any. */
+export function mapKeyUp(key: string): 'direction' | 'action' | null {
+  if (Object.hasOwn(DIRECTION_KEYS, key)) {
+    return 'direction';
+  }
+  return key === ' ' ? 'action' : null;
+}
+
 export function isDirection(value: string | undefined): value is Direction {
   return value === 'up' || value === 'down' || value === 'left' || value === 'right';
 }

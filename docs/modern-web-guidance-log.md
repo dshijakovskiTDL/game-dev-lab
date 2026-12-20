@@ -19,6 +19,23 @@ Append one entry per consultation. Be honest about misses: "returned nothing rel
 
 ## Entries
 
+### 2026-12-20: Arcade grid background (prototyped, then shipped "Grid horizon")
+
+- **Context**: Folded the "Grid horizon" variant into `src/styles.css` as `.arcade-bg`, with 1px grid lines, a subtler glow, and a static starry sky made of layered `radial-gradient` dots with co-prime tile sizes so the pattern does not visibly repeat
+- **Queries**: none new; reused the `visual-effects` and `color` guides retrieved for the prototype below
+- **What it changed**: The stars are gradient-only dots, the stated pattern technique ("Many patterns can be created via CSS gradients + hard stops"). The forced-colors fallback carried over from the prototype.
+- **Would I have done this anyway?**: yes
+- **Verdict**: neutral
+
+### 2026-12-20: Prototype solid arcade backgrounds matching the cabinet theme
+
+- **Context**: Prototyping solid arcade background variants (`?variant=A|B|C|D`) to replace the drifting dot background
+- **Queries**: `css background gradients` → `visual-effects`, `custom-text-decorations`, `reduce-style-repetition`, `progress-ring`, `shaped-cutouts`, `visually-texture-content`, `teaser`, `css`, `scrollability-affordance-hints`, `complex-shapes`; `color theme styling` → `browser-ui-theming`, `dark-mode`, `component-specific-light-dark-theme`, `dark-mode-toggle`, `styling-web-components`, `brand-consistent-forms`, `contrast-color`, `child-state-based-styling`, `adapt-scrollbar-to-contrast-preferences`, `checkbox`
+- **Retrieved**: `visual-effects`, `color`
+- **What it changed**: Third round, after two rejected sets: neon wireframe grids in perspective (corridor, horizon, room, two-tone corridor), based on the [Adobe Stock neon grid reference](https://stock.adobe.com/search?k=arcade+background&asset_id=1070426169). Grid lines are hard-stop `repeating-linear-gradient` patterns, and the dark fills use `color-mix(in oklab, ...)` / `var(--in-oklab)` instead of `oklch` neutral mixes ("Prefer `in oklab` by default for `color-mix()`, especially when mixing neutrals"), isolated the background layer (`isolation: isolate`), and added `@media (forced-colors: active)` fallback to `Canvas` ("Define system color fallbacks for color tokens using `@media (forced-colors: active)`").
+- **Would I have done this anyway?**: partially. CSS gradient patterns and `color-mix()` were planned, while `in oklab` for dark/black mixes and `forced-colors` fallback came directly from the guides.
+- **Verdict**: helped
+
 ### 2026-12-19: Widen cabinet horizontal padding
 
 - **Context**: [Cabinet look](https://github.com/dshijakovskiTDL/game-dev-lab/issues/4), branches `prototype/games-shell` and `prototype/flappy-potato-rules`
@@ -846,3 +863,188 @@ Append one entry per consultation. Be honest about misses: "returned nothing rel
 - **What it changed**: the dev start toolbar buttons get a 44×44 minimum under `@media (pointer: coarse)` ("at least 44×44 on touch screens, where a fingertip is less precise than a mouse pointer"). Separately, taps on the toolbar no longer trigger the small-screen fullscreen request, which could swallow the tap before its click fired.
 - **Would I have done this anyway?**: partially. The fullscreen conflict came from reading the tap handler; the coarse-pointer target size came from the guide.
 - **Verdict**: helped
+
+### 2026-12-20: Screen focus, standby, and a decorative control panel
+
+- **Context**: 1.0.0 polish, cabinet focus management, branch `feat/screen-focus-standby`
+- **Queries**: `focusable game canvas keyboard` → 2d-panning, drag, accessibility, expose-canvas-content-to-browser-features, …; `focus management accessibility` → accessibility, html, spatial-navigation, …; `focus visible outline` → accessibility, natural-interactions, …
+- **Retrieved**: `accessibility`, `expose-canvas-content-to-browser-features`
+- **What it changed**: the joystick and A/B buttons became plain elements under an always-on `aria-hidden` rather than `tabindex="-1"` buttons ("If an element can receive keyboard focus, it must not be hidden via `aria-hidden="true"`"; a `tabindex="-1"` button still takes focus on click). The screen gets `tabindex="0"` only because it really receives game input ("Static, non-interactive, and hidden elements … must not be focusable"). It also raised that a hidden outline needs a replacement ("Don't disable browser native focus indicators without providing a replacement"). The player chose no outline, so the standby line and frozen playfield are the only cue, which is a known gap against WCAG 2.4.7. The canvas guide was a miss: it covers exposing drawn DOM to assistive tech, not keyboard focus on a game surface.
+- **Would I have done this anyway?**: partially. Scoping keys to the focused screen came from reading the code. Dropping the buttons rather than adding `tabindex="-1"` came from the guide.
+- **Verdict**: helped
+
+### 2026-12-20: Darker scrim for the pause menu and standby
+
+- **Context**: 1.0.0 polish, standby on every screen, branch `feat/screen-focus-standby`
+- **Queries**: `modal dialog backdrop scrim` → light-dismiss-a-dialog, dialog, animate-to-from-top-layer, …; `text contrast over overlay` → contrast-color, color, accessibility, …
+- **Retrieved**: `dialog`, `color`
+- **What it changed**: the shared `--menu-scrim` went from 0.55 to 0.8 alpha, and the standby overlay uses it too, so its text sits well above "4.5:1 for normal text" over the intro, loss and level-complete copy beneath. The standby line keeps its `CanvasText` forced-colors fallback, per "Define system color fallbacks for color tokens using `@media (forced-colors: active)`". `dialog` confirmed the existing `::backdrop` and `overscroll-behavior` setup needed no change.
+- **Would I have done this anyway?**: yes. The darker value was the player's ask; the guide confirmed the contrast target.
+- **Verdict**: neutral
+
+### 2026-12-20: Skeuomorphic inset GAMEDEVLAB wordmark on the cabinet
+
+- **Context**: 1.0.0 polish, cabinet marquee wordmark
+- **Queries**: `inset engraved text shadow` → custom-text-decorations, shadow-dom, form-factor-adaptation, scrollability-affordance-hints, visual-effects, …
+- **Retrieved**: `visual-effects`
+- **What it changed**: `.b-marquee .title` uses `color-mix(in oklab, var(--shell-top), black 54%)` for the recessed glyph fill ("Prefer `in oklab` by default for `color-mix()`, especially when mixing neutrals") and layered `text-shadow` values ("Layer multiple shadows for realistic soft depth effects") for the top inner bevel and light-catching lower rim, with a `forced-colors: active` fallback to `CanvasText` and `text-shadow: none`.
+- **Would I have done this anyway?**: mostly yes. `visual-effects` confirmed `in oklab` for `color-mix()` and layering shadows; the other search hits were misses for engraved text.
+- **Verdict**: neutral
+
+### 2026-12-20: Wider tracking and lighter recess on the GAMEDEVLAB wordmark
+
+- **Context**: 1.0.0 polish, follow-up tweak to the inset wordmark, branch `feat/improvements`
+- **Queries**: `letter spacing text tracking` → typography, improve-text-layout-and-legibility, precise-text-alignment, visually-stable-mixed-fonts, …
+- **Retrieved**: none
+- **What it changed**: `letter-spacing` went from `-0.03em` to `0.07em` and the recessed fill from `black 54%` to `black 34%`, so the letters read as lighter holes with air between them. Nothing in the search results covered tracking for a decorative display wordmark, so no guide was retrieved; the `typography` guide was the nearest match and was not checked against this choice.
+- **Would I have done this anyway?**: yes. The player asked for both changes directly.
+- **Verdict**: neutral
+
+### 2026-12-20: Pause menu stays non-modal so the play/pause switch works
+
+- **Context**: 1.0.0 polish, play/pause switch behaviour, branch `feat/improvements`
+- **Queries**: none new. `dialog` (already in session) covers modal vs non-modal.
+- **Retrieved**: `dialog` (already in session)
+- **What it changed**: the pause menu now opens with `dialog.show()` rather than `showModal()`. A modal makes the whole page inert, so the play/pause switch couldn't be clicked while paused. The guide's Rule 2 covers this case ("The user keeps working in the page while the panel is open … Use `dialog.show()` only when the panel must not be in the top layer"). Escape still continues through the app's key handler, Continue is the visible close button, and the menu gets an explicit `z-index` because it is no longer in the top layer. I dropped the `:modal` and `::backdrop` rules, which no longer apply.
+- **Would I have done this anyway?**: partially. The inert switch came from reading the code; the guide confirmed `show()` over `popover` for a panel pinned over the screen.
+- **Verdict**: helped
+
+### 2026-12-20: Missing perspective floor grid line under the B button
+
+- **Context**: 1.0.0 polish, `.arcade-bg-grid` vertical perspective lines
+- **Queries**: `css background gradient grid` → visual-effects, custom-text-decorations, reduce-style-repetition, progress-ring, shaped-cutouts, css-layout, …
+- **Retrieved**: `visual-effects`
+- **What it changed**: replaced `repeating-linear-gradient(to right, var(--grid) 0 2.4px, transparent 0 var(--cell))` on the `1600%`-wide `.arcade-bg-grid` with a tiled `linear-gradient(to right, var(--grid) 0 2.4px, transparent 0) center 0 / var(--cell) 100%`, matching the guide's vertical-stripe pattern (`background: linear-gradient(to right, var(--color-1) 50%, var(--color-2) 0) 0 / 2em;`). Tiling a `120px` tile avoids the single-gradient precision/rasterization dropout that made the line under the B button vanish.
+- **Would I have done this anyway?**: mostly yes. The guide's tiled `linear-gradient` stripe pattern confirmed the clean fix.
+- **Verdict**: helped
+
+### 2026-12-20: Fullscreen only on touch screens
+
+- **Context**: 1.0.0 polish, small-screen fullscreen request, branch `feat/improvements`
+- **Queries**: `detect touch input device` → form-factor-adaptation, drag, forms, …; `fullscreen api request` → persistent-top-layer-ui, full-session-analytics, … (no fullscreen guide)
+- **Retrieved**: `form-factor-adaptation`
+- **What it changed**: the fullscreen request now also requires `matchMedia('(pointer: coarse)')`, so a narrow desktop window that resolves to the small layout no longer goes fullscreen on click. The guide says to "Keep media queries for what a container can't know: the input device (such as `pointer: coarse` for touch screens)", which pointed me at the input device rather than a user-agent sniff. The `fullscreen api request` search was a miss.
+- **Would I have done this anyway?**: partially. Gating on the input device instead of size came from the guide's framing.
+- **Verdict**: helped
+
+### 2026-12-20: Theme swatches in the small-screen pause menu
+
+- **Context**: 1.0.0 polish, the winning swatch-row variant from the throwaway branch `prototype/pause-theme-picker`, folded into `feat/improvements`
+- **Queries**: `theme switcher toggle button` → dark-mode-toggle, custom-button-actions, child-state-based-styling, …
+- **Retrieved**: `dark-mode-toggle`, `form-factor-adaptation`
+- **What it changed**: the picker lives in the pause menu rather than on the screen, per "put the control in a separate settings surface: a settings page, panel, or overlay". It is a `<fieldset>` of native radios wrapped in their labels, with each label sized to 44×44 ("For checkboxes and radios, wrap the input in its `<label>` and size the label"; "at least 44×44 on touch screens"). `dark-mode-toggle` itself is about light/dark, so its storage and `color-scheme` advice did not apply. Every swatch also gets a faint ring so Lagoon stays visible on the Lagoon menu, plus a `forced-colors` border and outline. Those two came from checking the result in the browser, not from a guide.
+- **Would I have done this anyway?**: partially. The placement was the player's choice; the label sizing came from the guide.
+- **Verdict**: helped
+
+### 2026-12-20: Arrow-key navigation in the pause menu
+
+- **Context**: 1.0.0 polish, keyboard navigation for the four pause menu options, branch `feat/improvements`
+- **Queries**: `keyboard arrow navigation menu` → app-menus, menu, spatial-navigation, accessibility, …
+- **Retrieved**: `menu`
+- **What it changed**: the four pause menu options act as a single Tab stop (roving `tabindex`), so `ArrowUp`/`ArrowDown` move through Continue, Restart, Start Over, and Give Daniel an A without wrapping, `Space`/`Enter` activate natively on `<button>`, and `Tab` leaves the list for the theme picker ("Use the menu pattern only for a composite widget with one tab stop and arrow-key navigation"). Native `focusgroup="menu nomemory"` was not used because it is Limited availability (Chrome/Edge only) and the pause menu is a `<dialog>` rather than a `popover` popup menu.
+- **Would I have done this anyway?**: yes. The roving-tabindex single-Tab-stop design matched the player's request ("Tab moves to the theme picker") directly; `menu` confirmed the single-Tab-stop model.
+- **Verdict**: neutral
+
+### 2026-12-20: Theme switchers move focus on arrow keys instead of selecting
+
+- **Context**: 1.0.0 polish, cabinet theme switcher and pause-menu swatches, branch `feat/improvements`
+- **Queries**: `radio group keyboard focus` → tabs, accessibility, forms, app-menus, menu, toolbar, …
+- **Retrieved**: `toolbar` (`menu` already in session)
+- **What it changed**: nothing guide-backed. Neither guide covers native radios that move focus without checking; `toolbar` only points radio groups at `menu`, whose `menuitemradio` model doesn't fit a `<fieldset>` of radios. I kept the native radios and cancelled the arrow-key default on `keydown` (which is what auto-checks a radio), moved focus to the neighbouring radio without wrapping, applied the theme on `Enter`, and left `Space` to check the radio natively.
+- **Would I have done this anyway?**: yes.
+- **Verdict**: miss
+
+### 2026-12-20: Smooth theme crossfade and GPU-safe floor grid
+
+- **Context**: 1.0.0 polish, theme-change flicker and missing vertical grid lines on wide displays, branch `feat/improvements`
+- **Queries**: `crossfade theme change view transition` → same-document-transitions, motion, …; `animate custom property performance` → motion, …
+- **Retrieved**: `motion`
+- **What it changed**: replaced the 0.45s custom-property `transition` on `body` (which repainted the blurred floor grid on every frame) with `document.startViewTransition` gated on `prefers-reduced-motion: no-preference`, per "Use **View Transitions** to animate between complex layout states seamlessly" and "Prefer to animate `opacity` and `transform` … to ensure animations stay on the compositor thread". Separately, removed `scale(0.25)` and shrank `.arcade-bg-grid` from `1600%`×`960px` to `400%`×`240px` so its `drop-shadow` layer stays under Chrome's GPU texture limit on wide screens.
+- **Would I have done this anyway?**: partially. View Transitions for a compositor-only crossfade came from `motion`; the GPU texture-limit fix came from inspecting the element's dimensions.
+- **Verdict**: helped
+
+### 2026-12-20: Uniform text size on the level intro countdown screen
+
+- **Context**: 1.0.0 polish, matching the goal and hint font sizes to the minigame name on the level intro screen, branch `feat/improvements`
+- **Queries**: `responsive typography font size` → typography, responsive-design, respect-os-text-scale, fluid-scaling, …
+- **Retrieved**: none
+- **What it changed**: nothing guide-backed. The screen already uses `clamp(1.25rem, calc(5.2 * var(--su)), 2rem)` on `.story-copy h1`; I applied the same `font-size` to `html[data-screen='intro'] .story-copy p:not(.count)` so the game name, goal, and hint match while `.count` stays larger.
+- **Would I have done this anyway?**: yes.
+- **Verdict**: miss
+
+### 2026-12-20: Three-step type scale inside the screen
+
+- **Context**: 1.0.0 polish, the screen used about 14 different text sizes; collapsing them to three, branch `feat/improvements`
+- **Queries**: `responsive typography font size` → typography, responsive-design, fluid-scaling, …
+- **Retrieved**: `typography`
+- **What it changed**: added `--text-sm`, `--text-md`, and `--text-lg` on `html` and pointed every in-screen text rule at one of them. I kept all three as `clamp()` with `rem` bounds and checked each against "keep the maximum no more than 2.5 times the minimum" (1.5/1.05, 2/1.25, 3.4/2) so browser zoom can still reach 200%. The hint key icons switched from their own `clamp()` to `1.2em` so they track the text. Removed the unused `.story-actions`, `.story-restart`, and `.tap-hint` rules.
+- **Would I have done this anyway?**: partially. The token split was the plan; the 2.5× check on the clamp bounds came from the guide.
+- **Verdict**: helped
+
+### 2026-12-20: Loss blink and bottom-aligned level intro hint
+
+- **Context**: 1.0.0 polish, a 1-second blinking hold before the Snake and Flappy Potato loss screens, and moving the level intro hint to the bottom of the screen, branch `feat/improvements`
+- **Queries**: `flashing animation reduced motion` → motion, spinner, animate-element-entry-exit, …
+- **Retrieved**: `motion`
+- **What it changed**: I first drafted a 125ms toggle (four blinks a second) and slowed it to 250ms so the snake or potato blinks twice in the 1-second hold, per "Don't exceed flash limits (three per second)… This applies whatever the user's motion preference". With `prefers-reduced-motion: reduce` the piece holds still for the same second rather than blinking. The hint just reuses the blinking prompts' absolute insets (`inset-inline: 5%; inset-block-end: 6%`), which isn't guide-backed.
+- **Would I have done this anyway?**: no for the blink rate; the flash limit came from the guide.
+- **Verdict**: helped
+
+### 2026-12-20: Hide cursor over the game screen on non-mobile devices
+
+- **Context**: 1.0.0 polish, hiding the pointer when hovering inside `.screen` on desktop/mouse devices, branch `feat/improvements`
+- **Queries**: `hide mouse cursor hover pointer` → natural-interactions, drag, menu, accessibility, …
+- **Retrieved**: none
+- **What it changed**: nothing guide-backed. Added `@media (hover: hover) and (pointer: fine) { .screen { cursor: none; } }`; Circle Drawer's canvas keeps its explicit `cursor: crosshair`, and the pause `<dialog>` sits outside `.screen` so its buttons keep their pointer cursor.
+- **Would I have done this anyway?**: yes.
+- **Verdict**: miss
+
+### 2026-12-20: No standby flash when pausing or continuing from the play/pause switch
+
+- **Context**: 1.0.0 polish, commit `86e664b` (backfilled on review), branch `feat/improvements`
+- **Queries**: none (retroactive log for `mousedown` `preventDefault()` on the play/pause switch to avoid blurring `.screen` before `click` opens or closes the pause menu)
+- **Retrieved**: none
+- **What it changed**: prevented mouse-down focus transfer on the play/pause switch so clicking Pause or Continue does not flash standby before the click handler runs.
+- **Would I have done this anyway?**: yes.
+- **Verdict**: miss
+
+### 2026-12-20: Stop prompt blink and center standby message
+
+- **Context**: 1.0.0 polish, commit `0ae4ba8` (backfilled on review), branch `feat/improvements`
+- **Queries**: none (retroactive log for pausing prompt blink animation and centering `.standby-line`)
+- **Retrieved**: none
+- **What it changed**: paused the prompt blink animation while on standby and centered the standby line.
+- **Would I have done this anyway?**: yes.
+- **Verdict**: miss
+
+### 2026-12-20: Pause menu as its own component, placed by CSS anchor positioning
+
+- **Context**: Architecture review candidate 1 (pause menu module) on PR #22, branch `feat/improvements`; keeps the non-modal pause menu from ticket #4's 1.0.0 amendment
+- **Queries**: `anchor position element over another` → `viewport-aware-dropdowns`, `position-aware-tooltips`, `anchor-positioning-tab-underline`, …; `non-modal dialog` → `dialog`, `light-dismiss-a-dialog`, `platform-controls-dismiss-dialog`, `persistent-app-tours`, …
+- **Retrieved**: `dialog`, `viewport-aware-dropdowns`, `persistent-app-tours`
+- **What it changed**: Placement moved from `placePauseDialog()` (JavaScript copying the screen's rect, radius and corner shape) to CSS: `inset: anchor(top) auto auto anchor(left)` with `position-anchor: --screen`, gated by `@supports (anchor-name: --a)`, plus a whole-viewport `@supports not` fallback as "Option 2" describes. No polyfill. The dialog stays a `show()` dialog, not `showModal()`, per "Use `<dialog popover>`… and `dialog.show()` when you do not want the top layer", because the menu must not block the screen.
+- **Misses**:
+  - The retrieved guide said anchor positioning is "Unsupported in: Firefox". That was stale: the skill copy was `2026_11_10`, and an update was available. MDN and Can I use show Firefox 147+ (January 2026) with it on by default. I took the guide's Firefox fallback at face value until the user corrected it.
+  - Not in the guide: `anchor-size()` is accepted in `width`/`height` but not in `border-radius` in Chrome, so the first scrim rounding attempt rendered square corners. Fixed with a child scrim that is its own size container (`100cqi` resolves to the screen width). Verified: scrim radius 105.47px matches the screen.
+- **Would I have done this anyway?**: partially. The `@supports` gating and the no-polyfill choice came from the guide; the Firefox fallback and the scrim fix did not.
+- **Verdict**: misleading. The Firefox claim was wrong, and the guide gave no way to tell it was stale.
+
+### 2026-12-20: Theme module, shared theme picker, and remembering the last theme
+
+- **Context**: Architecture review candidate 5 (theme module) on PR #22, plus the player-facing ask to remember the last theme, branch `feat/improvements`
+- **Queries**: `persist theme preference` → `dark-mode-toggle`, `dark-mode`, `browser-ui-theming`, …; `view transition theme switch` → `same-document-transitions`, `motion`, …; `radio group keyboard` → `tabs`, `forms`, `accessibility`, `brand-consistent-forms`, …
+- **Retrieved**: `dark-mode-toggle`, `same-document-transitions`
+- **What it changed**: GameDevLab's themes are not light/dark color schemes, so the `<meta name="color-scheme">` half of `dark-mode-toggle` did not apply, but its persistence rules did. `ThemeStore` saves the choice in `localStorage`, and a small inline (not module, not deferred) script in `index.html` sets `data-theme` and the favicon before first paint, per "To avoid a flash of the wrong scheme, apply the stored value in an inline script (NOT `type=module`, NOT `defer`)". Storage reads and writes sit in `try`/`catch` so blocked site data still switches the theme ("Ensure the theme is still applied to the page, even if it cannot be persisted"), and a `storage` listener follows a theme picked in another tab ("handle `window`'s `storage` event to stay in sync"). `same-document-transitions` confirmed the existing crossfade: feature-detect `startViewTransition` and fall back to an instant update, and respect reduced motion.
+- **Misses**: the radio-group search returned nothing about arrow-key behavior inside a native radio group, so the existing "arrows move focus, Enter selects" handler carried over unchanged. Verified in the dev server: Lagoon picked, page reloaded, cabinet, chip and favicon came back as Lagoon, and the served `index.html` carries the boot script before `<body>`.
+- **Would I have done this anyway?**: partially. `localStorage` was the plan; the inline pre-paint script, the `try`/`catch` and the cross-tab `storage` sync came from `dark-mode-toggle`.
+- **Verdict**: helped
+
+### 2026-12-20: Regroup global styles into area files
+
+- **Context**: Architecture review candidate 8 (global stylesheet) on PR #22, branch `feat/improvements`. `src/styles.css` (2,036 lines) split into ten `@import`ed area files under `src/styles/`, with duplicate blocks merged and no computed style changed
+- **Queries**: `organize css files` → `css`, `css-layout`, `performance`, …
+- **Retrieved**: `css`
+- **What it changed**: The guide's main advice for organizing a cascade is "use cascade layers (`@layer`) to define explicit priority zones". I deliberately did not take it. Angular's component styles are unlayered, and unlayered styles beat every layer, so layering the globals would quietly hand every tie to component CSS. Instead the area files are imported in a fixed order, and each file ends with its own small-layout overrides. Its "be allergic to knowledge duplication" backed merging the split `.cab`, `.d-panel`, `.pause-menu`, `.d-mark-btn`, `.d-mark` and overlay `.touch` blocks. The combined `prefers-contrast` and `forced-colors` blocks were split into per-area blocks. Verified with a Playwright computed-style diff covering 18 configurations (three themes and the cabinet, small landscape and portrait viewports, plus reduced motion, forced colors and more contrast) and 19 run states each. The only difference was a canvas `aspect-ratio` that also varies between two runs of the old stylesheet.
+- **Misses**: the guide also warns against global resets on `*`. `base.css` still sets `box-sizing` on `*`; that's out of scope for a move-only change.
+- **Would I have done this anyway?**: yes, for the split; the guide's `@layer` advice did not fit Angular's unlayered component styles.
+- **Verdict**: miss

@@ -3,6 +3,7 @@ import {
   afterNextRender,
   Component,
   computed,
+  DestroyRef,
   effect,
   ElementRef,
   inject,
@@ -10,39 +11,41 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { ControlEcho } from './control-panel/control-echo';
 import {
-  CLIPBOARD_MESSAGE,
-  COPY_FAIL,
-  COPY_SUCCESS,
   CUTOFF_HEADING,
   LEVEL_COMPLETE,
   LEVEL_GOALS,
   PASSED_HEADING,
   promptLine,
   SNAKE_LOSS,
+  STANDBY_LINE,
   START_HOOK,
   START_TITLE,
 } from './copy/copy';
+import { CabinetFocus } from './focus/cabinet-focus';
 import { DpadGesture } from './input/dpad-gesture';
-import { mapKey, type Direction } from './input/input';
+import { mapKey, mapKeyUp, type Direction } from './input/input';
 import { resolveLayout, type LayoutKind } from './layout/layout';
 import { CircleMinigame } from './minigame/circle/circle-minigame';
 import { FlappyMinigame } from './minigame/flappy/flappy-minigame';
-import { scanlineOffset } from './minigame/snake/snake';
-import { SnakeMinigame, type SnakeGrid } from './minigame/snake/snake-minigame';
+import type { SnakeScanline } from './minigame/snake/snake';
+import { SnakeMinigame } from './minigame/snake/snake-minigame';
+import { PauseMenu } from './pause-menu/pause-menu';
 import type { LevelNumber } from './run/run';
 import { RunStore } from './run/run-store';
-
-type Theme = 'cherry' | 'bubble' | 'lagoon';
-
-const FAVICON_BY_THEME: Record<Theme, string> = {
-  cherry: 'favicon-cherry.ico',
-  bubble: 'favicon-bubble.ico',
-  lagoon: 'favicon-lagoon.ico',
-};
+import { ThemePicker } from './theme/theme-picker';
+import { ThemeStore } from './theme/theme-store';
 
 @Component({
-  imports: [CircleMinigame, FlappyMinigame, NgOptimizedImage, SnakeMinigame],
+  imports: [
+    CircleMinigame,
+    FlappyMinigame,
+    NgOptimizedImage,
+    PauseMenu,
+    SnakeMinigame,
+    ThemePicker,
+  ],
   selector: 'app-root',
   templateUrl: './app.html',
   styleUrl: './app.css',
@@ -54,19 +57,18 @@ const FAVICON_BY_THEME: Record<Theme, string> = {
 })
 export class App {
   private readonly document = inject(DOCUMENT);
+  private readonly destroyRef = inject(DestroyRef);
   readonly run = inject(RunStore);
   readonly layout = signal<LayoutKind>('cabinet');
-  readonly theme = signal<Theme>('cherry');
+  readonly theme = inject(ThemeStore).theme;
   readonly devMode = isDevMode();
   readonly devStartLevel = signal<LevelNumber>(1);
   readonly devToolbarHidden = signal(false);
-  readonly stickDir = signal<string | null>(null);
-  readonly confirmOpen = signal(false);
-  readonly confirmFailed = signal(false);
-  readonly driftOn = signal(true);
-  readonly faceDown = signal<'A' | 'B' | null>(null);
+  readonly echo = new ControlEcho({
+    canWiggle: () => !this.run.playing() && !this.run.paused(),
+  });
   readonly celebrating = signal(false);
-  private readonly snakeScan = signal<{ period: number; offset: number } | null>(null);
+  readonly snakeScan = signal<SnakeScanline | null>(null);
   private readonly activeSnakeScan = computed(() =>
     this.snakeOnScreen() ? this.snakeScan() : null,
   );
@@ -82,23 +84,30 @@ export class App {
   readonly startHook = START_HOOK;
   readonly cutoffHeading = CUTOFF_HEADING;
   readonly passedHeading = PASSED_HEADING;
-  readonly clipboardMessage = CLIPBOARD_MESSAGE;
-  readonly copySuccess = COPY_SUCCESS;
-  readonly copyFail = COPY_FAIL;
+  readonly standbyLine = STANDBY_LINE;
 
-  private readonly pauseDialog = viewChild<ElementRef<HTMLDialogElement>>('pauseDialog');
   private readonly screenWell = viewChild<ElementRef<HTMLElement>>('screenWell');
   private readonly snakeGame = viewChild<SnakeMinigame>('snakeGame');
   private readonly flappyGame = viewChild<FlappyMinigame>('flappyGame');
   private readonly heading = viewChild<ElementRef<HTMLElement>>('screenHeading');
-  private readonly continueButton = viewChild<ElementRef<HTMLButtonElement>>('continueButton');
-  private readonly confirmButton = viewChild<ElementRef<HTMLButtonElement>>('confirmButton');
-  private lastPhase = this.run.phase();
-  private lastConfirmOpen = false;
+  private readonly screenChrome = viewChild<ElementRef<HTMLElement>>('screenChrome');
+  private readonly dpadPad = viewChild<ElementRef<HTMLElement>>('dpad');
+  readonly appleBlockers = computed(() =>
+    [this.screenChrome(), this.dpadPad()]
+      .filter((ref) => ref !== undefined)
+      .map((ref) => ref.nativeElement),
+  );
+  private readonly cabinetFocus = new CabinetFocus({
+    document: this.document,
+    layout: this.layout,
+    phase: this.run.phase,
+    screen: () => this.screenWell()?.nativeElement,
+    heading: () => this.heading()?.nativeElement,
+  });
+  readonly standby = this.cabinetFocus.standby;
+  readonly frozen = computed(() => !this.run.playing() || this.standby());
   private startTapWentFullscreen = false;
   private readonly dpad = new DpadGesture();
-  private idleTimer = 0;
-  private tickTimer = 0;
 
   readonly prompt = computed(() => {
     const phase = this.run.phase();
@@ -127,70 +136,24 @@ export class App {
       }
       this.syncLayout();
       this.document.documentElement.removeAttribute('data-boot');
+      this.cabinetFocus.focusInitial();
       this.document.defaultView?.addEventListener('resize', () => {
         this.syncLayout();
-        this.placePauseDialog();
       });
-      const reduce = this.document.defaultView?.matchMedia(
-        '(prefers-reduced-motion: reduce)',
-      ).matches;
-      this.driftOn.set(!reduce);
-      const tick = this.document.defaultView?.setInterval(() => {
-        const phase = this.run.phase();
-        const remaining = this.run.state().remainingMs;
-        if (phase === 'intro' || (phase === 'play' && remaining > 0)) {
-          this.run.dispatch({ type: 'tick', ms: 100 });
-        }
-      }, 100);
-      this.tickTimer = tick ?? 0;
+      const stopClock = this.run.startClock(() => this.standby());
+      this.destroyRef.onDestroy(stopClock);
     });
 
     effect(() => {
       const phase = this.run.phase();
-      this.writeDataset('theme', this.theme());
-      this.syncFavicon(this.theme());
       this.writeDataset('phase', this.run.playing() ? 'play' : 'idle');
       this.writeDataset('minigame', this.run.minigame());
       this.writeDataset('screen', this.run.phase());
       this.document.documentElement.toggleAttribute('data-overlay-open', this.run.paused());
-      this.document.documentElement.toggleAttribute(
-        'data-confirm-open',
-        this.run.paused() && this.confirmOpen(),
-      );
-      const dialog = this.pauseDialog()?.nativeElement;
-      if (dialog && this.document.defaultView) {
-        if (phase === 'pause' && !dialog.open) {
-          if (typeof dialog.showModal === 'function') {
-            dialog.showModal();
-          } else {
-            dialog.setAttribute('open', '');
-          }
-          this.placePauseDialog();
-          queueMicrotask(() => this.continueButton()?.nativeElement.focus());
-        } else if (phase !== 'pause' && dialog.open) {
-          if (typeof dialog.close === 'function') {
-            dialog.close();
-          } else {
-            dialog.removeAttribute('open');
-          }
-        } else if (phase === 'pause' && dialog.open) {
-          this.placePauseDialog();
-          if (this.confirmOpen()) {
-            queueMicrotask(() => this.confirmButton()?.nativeElement.focus());
-          } else if (this.lastConfirmOpen) {
-            queueMicrotask(() => this.continueButton()?.nativeElement.focus());
-          }
-        }
+      if (phase !== 'play' && phase !== 'pause') {
+        this.celebrating.set(false);
       }
-      this.lastConfirmOpen = this.confirmOpen();
-      if (phase !== this.lastPhase) {
-        this.lastPhase = phase;
-        queueMicrotask(() => {
-          if (phase !== 'pause' && phase !== 'play') {
-            this.heading()?.nativeElement.focus();
-          }
-        });
-      }
+      this.cabinetFocus.onPhaseChange(phase);
     });
   }
 
@@ -251,43 +214,48 @@ export class App {
     this.run.dispatch({ type: 'pause' });
   }
 
-  resume(): void {
-    this.confirmOpen.set(false);
+  resume(focusScreen = true): void {
+    this.cabinetFocus.prepareResume(focusScreen);
     this.run.dispatch({ type: 'continue' });
   }
 
-  onPlaySwitch(): void {
+  onPlaySwitch(event: MouseEvent): void {
     if (this.run.paused()) {
       this.resume();
       return;
     }
     if (this.run.phase() === 'start') {
       this.confirm();
+      return;
+    }
+    this.focusSwitch(event);
+  }
+
+  onPauseSwitch(event: MouseEvent): void {
+    this.focusSwitch(event);
+    if (this.run.paused()) {
+      this.resume(false);
+      return;
+    }
+    this.pause();
+  }
+
+  private focusSwitch(event: MouseEvent): void {
+    if (event.currentTarget instanceof HTMLElement) {
+      event.currentTarget.focus();
     }
   }
 
   restart(): void {
-    this.confirmOpen.set(false);
     this.run.dispatch({ type: 'restart' });
   }
 
   startOver(): void {
-    this.confirmOpen.set(false);
     this.run.dispatch({ type: 'startOver' });
   }
 
-  setTheme(theme: Theme): void {
-    this.theme.set(theme);
-    this.writeDataset('theme', theme);
-    this.syncFavicon(theme);
-  }
-
-  toggleDrift(): void {
-    this.driftOn.update((on) => !on);
-  }
-
-  onPad(dir: Direction): void {
-    this.stickDir.set(dir);
+  onPad(dir: Direction, holdMs?: number): void {
+    this.echo.pressDir(dir, holdMs);
     this.snakeGame()?.queueDirection(dir);
   }
 
@@ -295,8 +263,7 @@ export class App {
     if (event.detail !== 0 || !this.run.playing()) {
       return;
     }
-    this.onPad(dir);
-    this.schedulePadClear(180);
+    this.onPad(dir, 180);
   }
 
   onPadPointerDown(event: PointerEvent): void {
@@ -310,7 +277,7 @@ export class App {
     if (!this.run.playing()) {
       return;
     }
-    const dir = this.dpad.move(event, this.stickDir());
+    const dir = this.dpad.move(event);
     if (dir) {
       this.onPad(dir);
     }
@@ -322,35 +289,14 @@ export class App {
       return;
     }
     if (tappedDir) {
-      this.onPad(tappedDir);
-      this.schedulePadClear(120);
+      this.onPad(tappedDir, 120);
     } else {
-      this.clearPad();
+      this.echo.releaseDir();
     }
-  }
-
-  private schedulePadClear(ms: number): void {
-    this.document.defaultView?.clearTimeout(this.idleTimer);
-    const timer = this.document.defaultView?.setTimeout(() => {
-      this.clearPad();
-    }, ms);
-    this.idleTimer = timer ?? 0;
   }
 
   onMinigameProgress(value: number): void {
     this.run.dispatch({ type: 'progress', value });
-  }
-
-  onSnakeGrid(grid: SnakeGrid): void {
-    const screen = this.screenWell()?.nativeElement;
-    if (!screen) {
-      return;
-    }
-    const screenTop = screen.getBoundingClientRect().top + screen.clientTop;
-    this.snakeScan.set({
-      period: grid.period,
-      offset: scanlineOffset(grid.top - screenTop, grid.line, grid.period),
-    });
   }
 
   onMinigameWon(): void {
@@ -360,20 +306,20 @@ export class App {
 
   onMinigameLost(lossLine: string): void {
     this.celebrating.set(false);
-    this.run.dispatch({ type: 'lost' }, { lossLine });
+    this.run.dispatch({ type: 'lost', lossLine });
   }
 
   onCircleAttempt(event: { accuracy: number; missLine: string }): void {
     this.celebrating.set(false);
-    this.run.dispatch({ type: 'attempt', accuracy: event.accuracy }, { missLine: event.missLine });
+    this.run.dispatch({ type: 'attempt', accuracy: event.accuracy, missLine: event.missLine });
   }
 
   onCircleInvalid(invalidLine: string): void {
-    this.run.dispatch({ type: 'invalidStroke' }, { invalidLine });
+    this.run.dispatch({ type: 'invalidStroke', invalidLine });
   }
 
   onCircleStrokeStart(): void {
-    this.run.clearCircleLines();
+    this.run.dispatch({ type: 'strokeStart' });
   }
 
   onScreenPointerDown(event: PointerEvent): void {
@@ -386,44 +332,18 @@ export class App {
     this.flappyGame()?.flap();
   }
 
-  clearPad(): void {
-    this.stickDir.set(null);
+  onScreenFocusIn(): void {
+    this.cabinetFocus.onScreenFocusIn();
   }
 
-  idleStick(): void {
-    if (this.run.playing() || this.run.paused()) {
-      return;
-    }
-    const dirs = ['up', 'down', 'left', 'right'];
-    this.stickDir.set(dirs[Math.floor(Math.random() * dirs.length)] ?? 'left');
-    this.document.defaultView?.clearTimeout(this.idleTimer);
-    const timer = this.document.defaultView?.setTimeout(() => {
-      this.stickDir.set(null);
-    }, 220);
-    this.idleTimer = timer ?? 0;
-  }
-
-  async giveA(): Promise<void> {
-    try {
-      await navigator.clipboard.writeText(CLIPBOARD_MESSAGE);
-      this.confirmFailed.set(false);
-    } catch {
-      this.confirmFailed.set(true);
-    }
-    this.confirmOpen.set(true);
-  }
-
-  closeConfirm(): void {
-    this.confirmOpen.set(false);
-  }
-
-  onDialogClose(): void {
-    if (this.run.paused()) {
-      this.resume();
-    }
+  onScreenFocusOut(event: FocusEvent): void {
+    this.cabinetFocus.onScreenFocusOut(event);
   }
 
   onKey(event: KeyboardEvent): void {
+    if (!this.cabinetFocus.acceptsKeys()) {
+      return;
+    }
     const mapped = mapKey(event.key, event.repeat, {
       phase: this.run.phase(),
       minigame: this.run.minigame(),
@@ -444,45 +364,26 @@ export class App {
       this.resume();
     } else if (mapped.kind === 'direction') {
       event.preventDefault();
-      this.stickDir.set(mapped.dir);
+      this.echo.pressDir(mapped.dir);
       this.snakeGame()?.queueDirection(mapped.dir);
     } else {
       event.preventDefault();
-      this.faceDown.set(Math.random() < 0.5 ? 'A' : 'B');
+      this.echo.pressFace();
       this.flappyGame()?.flap();
     }
   }
 
   onKeyUp(event: KeyboardEvent): void {
-    if (
-      event.key === 'ArrowUp' ||
-      event.key === 'ArrowDown' ||
-      event.key === 'ArrowLeft' ||
-      event.key === 'ArrowRight' ||
-      event.key === 'w' ||
-      event.key === 'a' ||
-      event.key === 's' ||
-      event.key === 'd' ||
-      event.key === 'W' ||
-      event.key === 'A' ||
-      event.key === 'S' ||
-      event.key === 'D'
-    ) {
-      this.stickDir.set(null);
-    }
-    if (event.key === ' ') {
-      this.faceDown.set(null);
+    const released = mapKeyUp(event.key);
+    if (released === 'direction') {
+      this.echo.releaseDir();
+    } else if (released === 'action') {
+      this.echo.releaseFace();
     }
   }
 
   private writeDataset(key: string, value: string): void {
     this.document.documentElement.setAttribute(`data-${key}`, value);
-  }
-
-  private syncFavicon(theme: Theme): void {
-    const icon = this.document.querySelector('link[rel="icon"]');
-    icon?.setAttribute('href', FAVICON_BY_THEME[theme]);
-    icon?.setAttribute('type', 'image/x-icon');
   }
 
   onTap(event?: PointerEvent): void {
@@ -496,6 +397,7 @@ export class App {
     const root = this.document.documentElement;
     if (
       this.layout() !== 'small' ||
+      !this.touchScreen() ||
       this.document.fullscreenElement ||
       typeof root.requestFullscreen !== 'function'
     ) {
@@ -508,31 +410,21 @@ export class App {
     return true;
   }
 
+  private touchScreen(): boolean {
+    return this.matchesMedia('(pointer: coarse)');
+  }
+
+  private matchesMedia(query: string): boolean {
+    const view = this.document.defaultView;
+    return typeof view?.matchMedia === 'function' && view.matchMedia(query).matches;
+  }
+
   private lockLandscape(): Promise<void> {
     const orientation = this.document.defaultView?.screen.orientation;
     if (typeof orientation?.lock !== 'function') {
       return Promise.resolve();
     }
     return orientation.lock('landscape');
-  }
-
-  private placePauseDialog(): void {
-    const dialog = this.pauseDialog()?.nativeElement;
-    const screen = this.screenWell()?.nativeElement;
-    const view = this.document.defaultView;
-    if (!dialog?.open || !screen || !view) {
-      return;
-    }
-    const rect = screen.getBoundingClientRect();
-    const style = view.getComputedStyle(screen);
-    dialog.style.position = 'fixed';
-    dialog.style.inset = 'auto';
-    dialog.style.left = `${String(rect.left)}px`;
-    dialog.style.top = `${String(rect.top)}px`;
-    dialog.style.width = `${String(rect.width)}px`;
-    dialog.style.height = `${String(rect.height)}px`;
-    dialog.style.borderRadius = style.borderRadius;
-    dialog.style.setProperty('corner-shape', style.getPropertyValue('corner-shape'));
   }
 
   private syncLayout(): void {
@@ -544,7 +436,6 @@ export class App {
     const previous = this.layout();
     this.layout.set(next);
     this.writeDataset('layout', next);
-    this.writeDataset('theme', this.theme());
     this.writeDataset('phase', this.run.playing() ? 'play' : 'idle');
     this.writeDataset('minigame', this.run.minigame());
     if (previous !== next && (this.run.playing() || this.run.paused())) {

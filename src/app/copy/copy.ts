@@ -22,6 +22,8 @@ export const FLAPPY_LOSS = {
   ceiling: 'Potato fly away, potato sad.',
 } as const;
 
+export const STANDBY_LINE = 'Paused. Click the screen or Tab back in to play.';
+
 export const PASSED_HEADING = "That's all folks! GameDevLab out.";
 
 export const CUTOFF_HEADING = [

@@ -1,0 +1,74 @@
+<dialog #pauseDialog class="pause-dialog" aria-labelledby="pause-title" (close)="onNativeClose()">
+  <div class="pause-scrim" aria-hidden="true"></div>
+  <div class="pause-menu">
+    @if (!confirmOpen()) {
+      <div class="pause-menu-body">
+        <h1 id="pause-title">Paused</h1>
+        <ul>
+          <li>
+            <button
+              type="button"
+              #continueButton
+              #pauseOption
+              [tabindex]="pauseIndex() === 0 ? 0 : -1"
+              (focus)="onPauseOptionFocus(0)"
+              (keydown)="onPauseMenuKey($event)"
+              (click)="resume()"
+            >
+              Continue
+            </button>
+          </li>
+          <li>
+            <button
+              type="button"
+              #pauseOption
+              [tabindex]="pauseIndex() === 1 ? 0 : -1"
+              (focus)="onPauseOptionFocus(1)"
+              (keydown)="onPauseMenuKey($event)"
+              (click)="restarted.emit()"
+            >
+              Restart
+            </button>
+          </li>
+          <li>
+            <button
+              type="button"
+              #pauseOption
+              [tabindex]="pauseIndex() === 2 ? 0 : -1"
+              (focus)="onPauseOptionFocus(2)"
+              (keydown)="onPauseMenuKey($event)"
+              (click)="startedOver.emit()"
+            >
+              Start Over
+            </button>
+          </li>
+          <li>
+            <button
+              type="button"
+              #pauseOption
+              [tabindex]="pauseIndex() === 3 ? 0 : -1"
+              (focus)="onPauseOptionFocus(3)"
+              (keydown)="onPauseMenuKey($event)"
+              (click)="giveA()"
+            >
+              Give Daniel an A
+            </button>
+          </li>
+        </ul>
+        @if (layout() === 'small') {
+          <app-theme-picker variant="pause" />
+        }
+      </div>
+    } @else {
+      <div class="pause-confirm is-open">
+        <h1 id="pause-title">{{ confirmFailed() ? 'Oops' : 'Copied' }}</h1>
+        <p>{{ confirmFailed() ? copyFail : copySuccess }}</p>
+        <button type="button" #confirmButton (click)="closeConfirm()">
+          {{ confirmFailed() ? 'Go back' : 'Okay, I will' }}
+        </button>
+      </div>
+    }
+  </div>
+</dialog>
+
+<p class="visually-hidden">{{ clipboardMessage }}</p>

@@ -1,0 +1,41 @@
+/* Dev toolbar: the start-level override shown in dev builds only. */
+.dev-level-override {
+  position: fixed;
+  z-index: 6;
+  right: max(0.75rem, env(safe-area-inset-right, 0px));
+  bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.25rem 0.45rem;
+  border-radius: 999px;
+  background: rgb(20 12 40 / 0.72);
+  color: #fff5f5;
+  font:
+    0.95rem/1.2 'VT323',
+    monospace;
+}
+.dev-level-label {
+  padding-inline: 0.25rem;
+  opacity: 0.85;
+}
+.dev-level-override button {
+  padding: 0.2rem 0.55rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.dev-level-override button[aria-pressed='true'] {
+  background: var(--menu-hi-bg);
+  color: var(--menu-hi-fg);
+}
+@media (pointer: coarse) {
+  .dev-level-override button {
+    min-block-size: 44px;
+    min-inline-size: 44px;
+    touch-action: manipulation;
+  }
+}

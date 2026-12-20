@@ -1,0 +1,112 @@
+/* Background: the synthwave arcade floor behind the cabinet. */
+.arcade-bg {
+  --horizon: 64%;
+  --grid: var(--scene-fg);
+  --line: color-mix(in oklab, var(--scene-fg) 55%, white);
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      80% 30% at 50% var(--horizon),
+      color-mix(in oklab, var(--grid) 18%, transparent),
+      transparent
+    ),
+    linear-gradient(
+      to bottom var(--in-oklab),
+      color-mix(in oklab, var(--glass-rim) 80%, black),
+      color-mix(in oklab, var(--shell-mid) 60%, black) var(--horizon)
+    );
+}
+.arcade-bg-stars {
+  position: absolute;
+  inset: 0 0 calc(100% - var(--horizon));
+  --star: var(--scene-text);
+  --star-tint: color-mix(in oklab, var(--grid) 70%, white);
+  --star-warm: var(--scene-accent);
+  background-image:
+    radial-gradient(circle at 23px 41px, var(--star) 0.4px, transparent 0.9px),
+    radial-gradient(circle at 71px 12px, var(--star-tint) 0.4px, transparent 0.9px),
+    radial-gradient(circle at 118px 77px, var(--star) 0.6px, transparent 1.1px),
+    radial-gradient(circle at 39px 133px, var(--star-warm) 0.4px, transparent 0.9px),
+    radial-gradient(circle at 161px 58px, var(--star) 0.3px, transparent 0.8px),
+    radial-gradient(circle at 204px 141px, var(--star-tint) 0.6px, transparent 1.1px),
+    radial-gradient(circle at 288px 33px, var(--star) 0.4px, transparent 0.9px);
+  background-size:
+    97px 89px,
+    151px 127px,
+    211px 173px,
+    263px 199px,
+    331px 241px,
+    409px 307px,
+    467px 353px;
+  mask-image: linear-gradient(to bottom, black 55%, transparent);
+  opacity: 0.45;
+}
+.arcade-bg-floor {
+  position: absolute;
+  inset: var(--horizon) 0 0;
+  overflow: hidden;
+  perspective: 260px;
+  perspective-origin: 50% 0;
+}
+.arcade-bg-floor::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  --row: color-mix(in oklab, var(--grid) 80%, transparent);
+  /* Row offsets are the projections of every 30px cell edge under this perspective and the grid's rotateX(70deg). */
+  background: linear-gradient(
+    to bottom,
+    transparent 12px,
+    var(--row) 0 13px,
+    transparent 0 26px,
+    var(--row) 0 27px,
+    transparent 0 46px,
+    var(--row) 0 47px,
+    transparent 0 72px,
+    var(--row) 0 73px,
+    transparent 0 112px,
+    var(--row) 0 113px,
+    transparent 0 176px,
+    var(--row) 0 177px,
+    transparent 0 298px,
+    var(--row) 0 299px,
+    transparent 0 619px,
+    var(--row) 0 620px,
+    transparent 0
+  );
+  filter: drop-shadow(0 0 3px color-mix(in oklab, var(--grid) 60%, transparent));
+}
+.arcade-bg-grid {
+  --cell: 30px;
+  position: absolute;
+  inset: 0 -150% auto;
+  block-size: 240px;
+  transform-origin: 50% 0;
+  transform: rotateX(70deg);
+  background: linear-gradient(to right, var(--grid) 0 1px, transparent 0) center 0 / var(--cell)
+    100%;
+  filter: drop-shadow(0 0 3px color-mix(in oklab, var(--grid) 55%, transparent));
+}
+.arcade-bg-horizon {
+  position: absolute;
+  inset-inline: 0;
+  top: var(--horizon);
+  block-size: 2px;
+  translate: 0 -50%;
+  background: var(--line);
+  box-shadow:
+    0 0 4px var(--line),
+    0 0 14px color-mix(in oklab, var(--grid) 45%, transparent);
+}
+@media (forced-colors: active) {
+  .arcade-bg {
+    background: Canvas;
+  }
+  .arcade-bg > * {
+    display: none;
+  }
+}

@@ -1,18 +1,15 @@
-import { DOCUMENT } from '@angular/common';
 import {
-  afterNextRender,
   Component,
   computed,
   effect,
   ElementRef,
-  inject,
   input,
   output,
   signal,
   viewChild,
-  type OnDestroy,
 } from '@angular/core';
 import { CIRCLE_INVALID } from '../../copy/copy';
+import { MinigameRuntime } from '../minigame-runtime';
 import { pickMissLine, scoreStroke, type Point } from './circle';
 
 @Component({
@@ -49,10 +46,8 @@ import { pickMissLine, scoreStroke, type Point } from './circle';
     }
   `,
 })
-export class CircleMinigame implements OnDestroy {
-  private readonly document = inject(DOCUMENT);
+export class CircleMinigame {
   readonly frozen = input(true);
-  readonly theme = input('cherry');
 
   readonly attempt = output<{ accuracy: number; missLine: string }>();
   readonly invalidStroke = output<string>();
@@ -98,33 +93,23 @@ export class CircleMinigame implements OnDestroy {
   private points: Point[] = [];
   private activePointerId: number | null = null;
   private lastMissLine = '';
-  private celebrating = false;
-  private celebrateTimer = 0;
-  private observer: ResizeObserver | null = null;
-  private ready = false;
+  private readonly runtime = new MinigameRuntime({
+    canvas: () => this.canvas().nativeElement,
+    frozen: () => this.frozen(),
+    draw: () => {
+      this.draw();
+    },
+    resized: (_host, size) => {
+      this.cssW = size.width;
+      this.cssH = size.height;
+      this.draw();
+    },
+    celebratingChange: (celebrating) => {
+      this.celebratingChange.emit(celebrating);
+    },
+  });
 
   constructor() {
-    afterNextRender(() => {
-      this.ready = true;
-      this.resize();
-      if (typeof ResizeObserver !== 'undefined') {
-        const host = this.canvas().nativeElement.parentElement;
-        if (host) {
-          this.observer = new ResizeObserver(() => {
-            this.resize();
-          });
-          this.observer.observe(host);
-        }
-      }
-    });
-
-    effect(() => {
-      this.theme();
-      if (this.ready) {
-        this.draw();
-      }
-    });
-
     effect(() => {
       if (this.frozen() && this.drawing()) {
         this.cancelStroke();
@@ -132,26 +117,8 @@ export class CircleMinigame implements OnDestroy {
     });
   }
 
-  restart(): void {
-    this.clearCelebration();
-    this.cancelStroke();
-    this.points = [];
-    this.lastAccuracy.set(null);
-    this.bestAccuracy.set(0);
-    this.invalidLine.set('');
-    this.lastMissLine = '';
-    this.liveAnnouncement.set('');
-    this.draw();
-  }
-
-  ngOnDestroy(): void {
-    this.clearCelebration();
-    this.observer?.disconnect();
-    this.observer = null;
-  }
-
   onPointerDown(event: PointerEvent): void {
-    if (event.button !== 0 || this.frozen() || this.celebrating || this.drawing()) {
+    if (event.button !== 0 || this.frozen() || this.runtime.celebrating || this.drawing()) {
       return;
     }
     event.preventDefault();
@@ -224,7 +191,9 @@ export class CircleMinigame implements OnDestroy {
     this.draw();
 
     if (result.accuracy >= 100) {
-      this.celebrateWin();
+      this.runtime.celebrate(() => {
+        this.attempt.emit({ accuracy: 100, missLine: '' });
+      });
       return;
     }
     const missLine = pickMissLine(result.accuracy, Math.random, this.lastMissLine);
@@ -232,91 +201,22 @@ export class CircleMinigame implements OnDestroy {
     this.attempt.emit({ accuracy: result.accuracy, missLine });
   }
 
-  private celebrateWin(): void {
-    this.celebrating = true;
-    this.celebratingChange.emit(true);
-    const view = this.document.defaultView;
-    const hold = this.reducedMotion() ? 200 : 700;
-    this.celebrateTimer =
-      view?.setTimeout(() => {
-        this.celebrating = false;
-        this.celebrateTimer = 0;
-        this.celebratingChange.emit(false);
-        this.attempt.emit({ accuracy: 100, missLine: '' });
-      }, hold) ?? 0;
-  }
-
-  private clearCelebration(): void {
-    const view = this.document.defaultView;
-    if (view && this.celebrateTimer !== 0) {
-      view.clearTimeout(this.celebrateTimer);
-    }
-    this.celebrateTimer = 0;
-    if (this.celebrating) {
-      this.celebrating = false;
-      this.celebratingChange.emit(false);
-    }
-  }
-
-  private reducedMotion(): boolean {
-    const view = this.document.defaultView;
-    return view?.matchMedia('(prefers-reduced-motion: reduce)').matches ?? false;
-  }
-
   private canvasPoint(event: PointerEvent, canvas: HTMLCanvasElement): Point {
     const rect = canvas.getBoundingClientRect();
     return { x: event.clientX - rect.left, y: event.clientY - rect.top };
   }
 
-  private resize(): void {
-    const view = this.document.defaultView;
-    const canvas = this.canvas().nativeElement;
-    const host = canvas.parentElement;
-    if (!view || !host) {
-      return;
-    }
-    const cssW = Math.max(1, host.clientWidth);
-    const cssH = Math.max(1, host.clientHeight);
-    const dpr = view.devicePixelRatio || 1;
-    const width = Math.max(1, Math.round(cssW * dpr));
-    const height = Math.max(1, Math.round(cssH * dpr));
-    if (canvas.width !== width || canvas.height !== height) {
-      canvas.width = width;
-      canvas.height = height;
-    }
-    this.cssW = cssW;
-    this.cssH = cssH;
-    this.draw();
-  }
-
-  private cssColor(name: string, fallback: string): string {
-    const view = this.document.defaultView;
-    if (!view) {
-      return fallback;
-    }
-    const value = view.getComputedStyle(this.canvas().nativeElement).getPropertyValue(name).trim();
-    return value || fallback;
-  }
-
   private draw(): void {
-    const view = this.document.defaultView;
-    const canvas = this.canvas().nativeElement;
-    if (!view) {
-      return;
-    }
-    const ctx = canvas.getContext('2d');
+    const ctx = this.runtime.beginDraw();
     if (!ctx) {
       return;
     }
-    const dpr = view.devicePixelRatio || 1;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, this.cssW, this.cssH);
 
     const cx = this.cssW / 2;
     const cy = this.cssH / 2;
     const minSide = Math.min(this.cssW, this.cssH);
-    const fg = this.cssColor('--scene-fg', '#ff8a90');
-    const accent = this.cssColor('--scene-accent', '#ffe14a');
+    const fg = this.runtime.color('--scene-fg', '#ff8a90');
+    const accent = this.runtime.color('--scene-accent', '#ffe14a');
 
     ctx.fillStyle = accent;
     ctx.beginPath();

@@ -24,4 +24,4 @@ Never use `--no-verify`. If a hook fails, fix the cause.
 
 ## Changelog
 
-Every PR into `main` either changes `CHANGELOG.md` or carries the `no-changelog` label. A player-facing PR names the `CHANGELOG.md` line it added. Play or the screens changing is the test: retitle `feat` or `fix` and add the entry.
+Every PR into `main` either changes `CHANGELOG.md` or carries the `no-changelog` label. A player-facing PR names the `CHANGELOG.md` line it added. Play or the screens changing is the test: retitle `feat` or `fix` and add the entry. When cutting a release in `CHANGELOG.md`, bump `"version"` in `package.json` to match.

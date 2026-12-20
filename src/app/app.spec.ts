@@ -1,10 +1,13 @@
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { App } from './app';
-import { CLIPBOARD_MESSAGE, COPY_SUCCESS, SNAKE_LOSS } from './copy/copy';
+import { SNAKE_LOSS, STANDBY_LINE } from './copy/copy';
+import { SnakeMinigame } from './minigame/snake/snake-minigame';
 import { CUTOFF_HOLD_MS, INTRO_MS } from './run/run';
 import { RunStore } from './run/run-store';
 
 async function setup() {
+  localStorage.clear();
   await TestBed.configureTestingModule({
     imports: [App],
   }).compileComponents();
@@ -16,6 +19,18 @@ async function setup() {
 
 function text(root: HTMLElement): string {
   return root.textContent;
+}
+
+function screen(root: HTMLElement): HTMLElement {
+  const well = root.querySelector<HTMLElement>('.screen');
+  if (!well) {
+    throw new Error('screen missing');
+  }
+  return well;
+}
+
+function press(key: string): void {
+  document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
 }
 
 describe('screen wiring', () => {
@@ -32,6 +47,22 @@ describe('screen wiring', () => {
     expect(run.phase()).toBe('intro');
     expect(text(root)).toContain('Snake');
     expect(text(root)).toContain('Eat 5 apples to survive');
+  });
+
+  it('lines the screen scanlines up with the Snake grid and passes Snake its apple blockers', async () => {
+    const { fixture, run, root } = await setup();
+    run.dispatch({ type: 'start' });
+    run.dispatch({ type: 'tick', ms: INTRO_MS });
+    fixture.detectChanges();
+    const snake = fixture.debugElement.query(By.directive(SnakeMinigame))
+      .componentInstance as SnakeMinigame;
+    expect(snake.scanlineHost()).toBe(screen(root));
+    expect(snake.appleBlockers()).toContain(root.querySelector('.d-hud'));
+
+    snake.scanlineChange.emit({ period: 7.5, offset: 3 });
+    fixture.detectChanges();
+    expect(screen(root).style.getPropertyValue('--scan-period')).toBe('7.5px');
+    expect(screen(root).style.getPropertyValue('--scan-offset')).toBe('3px');
   });
 
   it('waits out the level intro countdown even when Start is pressed', async () => {
@@ -63,7 +94,7 @@ describe('screen wiring', () => {
     const { fixture, run, root } = await setup();
     run.dispatch({ type: 'start' });
     run.dispatch({ type: 'tick', ms: INTRO_MS });
-    run.dispatch({ type: 'lost' }, { lossLine: SNAKE_LOSS });
+    run.dispatch({ type: 'lost', lossLine: SNAKE_LOSS });
     fixture.detectChanges();
     expect(text(root)).toContain(SNAKE_LOSS);
     expect(text(root)).toContain('Restart');
@@ -77,7 +108,7 @@ describe('screen wiring', () => {
     run.dispatch({ type: 'goal' });
     fixture.detectChanges();
     expect(text(root)).toContain('Snake complete!');
-    run.dispatch({ type: 'tick', ms: 5000 });
+    run.dispatch({ type: 'tick', ms: INTRO_MS });
     fixture.detectChanges();
     expect(run.phase()).toBe('complete');
     run.dispatch({ type: 'start' });
@@ -127,48 +158,61 @@ describe('screen wiring', () => {
     expect(run.phase()).toBe('cutoff');
   });
 
-  it('Give Daniel an A copies the settled message and shows the confirmation card', async () => {
-    const writeText = vi.fn().mockResolvedValue(undefined);
-    Object.defineProperty(navigator, 'clipboard', {
-      configurable: true,
-      value: { writeText },
-    });
+  it('a small-screen pause menu theme choice sets the theme for the whole app', async () => {
     const { fixture, run, root } = await setup();
+    fixture.componentInstance.layout.set('small');
     run.dispatch({ type: 'start' });
     run.dispatch({ type: 'tick', ms: INTRO_MS });
     run.dispatch({ type: 'pause' });
     fixture.detectChanges();
-    await fixture.componentInstance.giveA();
+    const lagoon = root.querySelector<HTMLInputElement>('dialog fieldset input[value="lagoon"]');
+    lagoon?.click();
     fixture.detectChanges();
-    expect(writeText).toHaveBeenCalledWith(CLIPBOARD_MESSAGE);
-    expect(text(root)).toContain('Copied');
-    expect(text(root)).toContain(COPY_SUCCESS);
-    expect(document.documentElement.hasAttribute('data-confirm-open')).toBe(true);
+    expect(fixture.componentInstance.theme()).toBe('lagoon');
+    expect(document.documentElement.dataset['theme']).toBe('lagoon');
   });
 
-  it('uses the Cherry favicon by default and swaps it with the theme', async () => {
-    const link = document.createElement('link');
-    link.setAttribute('rel', 'icon');
-    link.setAttribute('href', 'favicon-cherry.ico');
-    document.head.append(link);
-    const { fixture } = await setup();
-    expect(document.querySelector('link[rel="icon"]')?.getAttribute('href')).toBe(
-      'favicon-cherry.ico',
-    );
-    fixture.componentInstance.setTheme('bubble');
+  function keyOn(target: Element | null | undefined, key: string): KeyboardEvent {
+    const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
+    target?.dispatchEvent(event);
+    return event;
+  }
+
+  it('arrow keys on the cabinet theme switcher move focus without selecting', async () => {
+    const { fixture, root } = await setup();
+    const radios = [...root.querySelectorAll<HTMLInputElement>('.d-themes input[type="radio"]')];
+    radios[0]?.focus();
+    keyOn(radios[0], 'ArrowRight');
     fixture.detectChanges();
-    expect(document.querySelector('link[rel="icon"]')?.getAttribute('href')).toBe(
-      'favicon-bubble.ico',
-    );
-    fixture.componentInstance.setTheme('lagoon');
+    expect(document.activeElement).toBe(radios[1]);
+    expect(fixture.componentInstance.theme()).toBe('cherry');
+    keyOn(radios[1], 'Enter');
     fixture.detectChanges();
-    expect(document.querySelector('link[rel="icon"]')?.getAttribute('href')).toBe(
-      'favicon-lagoon.ico',
-    );
-    link.remove();
+    expect(fixture.componentInstance.theme()).toBe('bubble');
   });
 
-  it('the first tap on a small screen goes fullscreen before Start', async () => {
+  const realMatchMedia = Object.getOwnPropertyDescriptor(window, 'matchMedia');
+
+  function stubPointer(coarse: boolean): void {
+    Object.defineProperty(window, 'matchMedia', {
+      configurable: true,
+      value: (query: string) => ({
+        matches: query === '(pointer: coarse)' && coarse,
+        media: query,
+      }),
+    });
+  }
+
+  function restoreMatchMedia(): void {
+    if (realMatchMedia) {
+      Object.defineProperty(window, 'matchMedia', realMatchMedia);
+    } else {
+      Reflect.deleteProperty(window, 'matchMedia');
+    }
+  }
+
+  it('the first tap on a small touch screen goes fullscreen before Start', async () => {
+    stubPointer(true);
     const requestFullscreen = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(document.documentElement, 'requestFullscreen', {
       configurable: true,
@@ -182,6 +226,24 @@ describe('screen wiring', () => {
     fixture.componentInstance.confirm();
     expect(run.phase()).toBe('intro');
     Reflect.deleteProperty(document.documentElement, 'requestFullscreen');
+    restoreMatchMedia();
+  });
+
+  it('never asks for fullscreen in a small window driven by a mouse', async () => {
+    stubPointer(false);
+    const requestFullscreen = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(document.documentElement, 'requestFullscreen', {
+      configurable: true,
+      value: requestFullscreen,
+    });
+    const { fixture, run } = await setup();
+    fixture.componentInstance.layout.set('small');
+    fixture.componentInstance.onTap();
+    fixture.componentInstance.confirm();
+    expect(requestFullscreen).not.toHaveBeenCalled();
+    expect(run.phase()).toBe('intro');
+    Reflect.deleteProperty(document.documentElement, 'requestFullscreen');
+    restoreMatchMedia();
   });
 
   it('never asks for fullscreen in the cabinet', async () => {
@@ -223,6 +285,7 @@ describe('screen wiring', () => {
     run.dispatch({ type: 'start' });
     run.dispatch({ type: 'tick', ms: INTRO_MS });
     await fixture.whenStable();
+    screen(root).focus();
     fixture.detectChanges();
 
     expect(run.minigame()).toBe('flappy');
@@ -231,7 +294,7 @@ describe('screen wiring', () => {
     expect(wait?.textContent.trim()).toBe('Press SPACE to jump');
     expect(wait?.hasAttribute('hidden')).toBe(false);
 
-    document.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true }));
+    press(' ');
     fixture.detectChanges();
     expect(wait?.hasAttribute('hidden')).toBe(true);
   });
@@ -241,6 +304,7 @@ describe('screen wiring', () => {
     run.dispatch({ type: 'start', level: 3 });
     run.dispatch({ type: 'tick', ms: INTRO_MS });
     await fixture.whenStable();
+    screen(root).focus();
     fixture.detectChanges();
 
     expect(run.minigame()).toBe('circle');
@@ -263,5 +327,205 @@ describe('screen wiring', () => {
     expect(root.querySelector('.miss-line')?.textContent.trim()).toBe(
       'Getting warmer. Still lumpy.',
     );
+  });
+});
+
+describe('screen focus on the cabinet', () => {
+  it('focuses the screen on load so Enter starts the run', async () => {
+    const { fixture, run, root } = await setup();
+    expect(document.activeElement).toBe(screen(root));
+    press('Enter');
+    fixture.detectChanges();
+    expect(run.phase()).toBe('intro');
+  });
+
+  it('keeps the screen focused into play and goes on standby when focus leaves', async () => {
+    const { fixture, run, root } = await setup();
+    press('Enter');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    run.dispatch({ type: 'tick', ms: INTRO_MS });
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(document.activeElement).toBe(screen(root));
+    expect(fixture.componentInstance.frozen()).toBe(false);
+    expect(root.querySelector('.standby-line')).toBeNull();
+
+    root.querySelector<HTMLInputElement>('input[value="bubble"]')?.focus();
+    fixture.detectChanges();
+    expect(run.phase()).toBe('play');
+    expect(fixture.componentInstance.frozen()).toBe(true);
+    expect(root.querySelector('.standby-line')?.textContent.trim()).toBe(STANDBY_LINE);
+    expect(root.querySelector('dialog')?.open).toBe(false);
+
+    screen(root).focus();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.frozen()).toBe(false);
+    expect(root.querySelector('.standby-line')).toBeNull();
+  });
+
+  it('does not show standby on non-play screens when focus leaves', async () => {
+    const { fixture, run, root } = await setup();
+    const theme = root.querySelector<HTMLInputElement>('input[value="bubble"]');
+
+    // start
+    theme?.focus();
+    fixture.detectChanges();
+    expect(run.phase()).toBe('start');
+    expect(root.querySelector('.standby-line')).toBeNull();
+
+    // intro
+    run.dispatch({ type: 'start' });
+    fixture.detectChanges();
+    await fixture.whenStable();
+    theme?.focus();
+    fixture.detectChanges();
+    expect(run.phase()).toBe('intro');
+    expect(root.querySelector('.standby-line')).toBeNull();
+
+    // loss
+    run.dispatch({ type: 'tick', ms: INTRO_MS });
+    run.dispatch({ type: 'lost', lossLine: SNAKE_LOSS });
+    fixture.detectChanges();
+    await fixture.whenStable();
+    theme?.focus();
+    fixture.detectChanges();
+    expect(run.phase()).toBe('loss');
+    expect(root.querySelector('.standby-line')).toBeNull();
+
+    // complete
+    run.dispatch({ type: 'restart' });
+    run.dispatch({ type: 'tick', ms: INTRO_MS });
+    run.dispatch({ type: 'goal' });
+    fixture.detectChanges();
+    await fixture.whenStable();
+    theme?.focus();
+    fixture.detectChanges();
+    expect(run.phase()).toBe('complete');
+    expect(root.querySelector('.standby-line')).toBeNull();
+
+    // cutoff
+    run.dispatch({ type: 'start' });
+    run.dispatch({ type: 'tick', ms: INTRO_MS });
+    run.dispatch({ type: 'goal' });
+    run.dispatch({ type: 'start' });
+    run.dispatch({ type: 'tick', ms: INTRO_MS });
+    for (let i = 0; i < 5; i += 1) {
+      run.dispatch({ type: 'attempt', accuracy: 40 });
+    }
+    run.dispatch({ type: 'tick', ms: CUTOFF_HOLD_MS });
+    fixture.detectChanges();
+    await fixture.whenStable();
+    theme?.focus();
+    fixture.detectChanges();
+    expect(run.phase()).toBe('cutoff');
+    expect(root.querySelector('.standby-line')).toBeNull();
+  });
+
+  it('ignores game keys pressed outside the screen', async () => {
+    const { fixture, run, root } = await setup();
+    root.querySelector<HTMLButtonElement>('.d-transport button')?.focus();
+    press('Enter');
+    press(' ');
+    fixture.detectChanges();
+    expect(run.phase()).toBe('start');
+  });
+
+  it('returns focus to the screen on Continue', async () => {
+    const { fixture, run, root } = await setup();
+    run.dispatch({ type: 'start' });
+    run.dispatch({ type: 'tick', ms: INTRO_MS });
+    run.dispatch({ type: 'pause' });
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.componentInstance.resume();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(document.activeElement).toBe(screen(root));
+  });
+
+  describe('play/pause switch', () => {
+    async function playing() {
+      const ctx = await setup();
+      ctx.run.dispatch({ type: 'start' });
+      ctx.run.dispatch({ type: 'tick', ms: INTRO_MS });
+      ctx.fixture.detectChanges();
+      await ctx.fixture.whenStable();
+      screen(ctx.root).focus();
+      ctx.fixture.detectChanges();
+      const play = ctx.root.querySelector<HTMLButtonElement>('button[aria-label="Play"]');
+      const pause = ctx.root.querySelector<HTMLButtonElement>('button[aria-label="Pause"]');
+      if (!play || !pause) {
+        throw new Error('switch missing');
+      }
+      return { ...ctx, play, pause };
+    }
+
+    async function settle(fixture: Awaited<ReturnType<typeof setup>>['fixture']) {
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+    }
+
+    it('pressing either switch button does not move focus off the screen', async () => {
+      const { root, play, pause } = await playing();
+      for (const button of [play, pause]) {
+        const press = new MouseEvent('mousedown', { bubbles: true, cancelable: true });
+        button.dispatchEvent(press);
+        expect(press.defaultPrevented).toBe(true);
+      }
+      expect(document.activeElement).toBe(screen(root));
+    });
+
+    it('Pause while playing opens the pause menu and focuses Continue', async () => {
+      const { fixture, run, root, pause } = await playing();
+      pause.click();
+      expect(fixture.componentInstance.standby()).toBe(false);
+      await settle(fixture);
+      expect(run.phase()).toBe('pause');
+      expect(root.querySelector('dialog')?.open).toBe(true);
+      expect(document.activeElement?.textContent).toContain('Continue');
+    });
+
+    it('Play while paused continues and focuses the screen', async () => {
+      const { fixture, run, root, play, pause } = await playing();
+      pause.click();
+      await settle(fixture);
+      play.click();
+      expect(fixture.componentInstance.standby()).toBe(false);
+      await settle(fixture);
+      expect(run.phase()).toBe('play');
+      expect(root.querySelector('dialog')?.open).toBe(false);
+      expect(document.activeElement).toBe(screen(root));
+      expect(fixture.componentInstance.standby()).toBe(false);
+    });
+
+    it('Pause while paused closes the pause menu onto standby', async () => {
+      const { fixture, run, root, pause } = await playing();
+      pause.click();
+      await settle(fixture);
+      pause.click();
+      await settle(fixture);
+      expect(run.phase()).toBe('play');
+      expect(root.querySelector('dialog')?.open).toBe(false);
+      expect(document.activeElement).toBe(pause);
+      expect(fixture.componentInstance.standby()).toBe(true);
+    });
+
+    it('Play while playing goes on standby', async () => {
+      const { fixture, run, play } = await playing();
+      play.click();
+      await settle(fixture);
+      expect(run.phase()).toBe('play');
+      expect(document.activeElement).toBe(play);
+      expect(fixture.componentInstance.standby()).toBe(true);
+    });
+  });
+
+  it('keeps the control panel out of the tab order and the accessibility tree', async () => {
+    const { root } = await setup();
+    const panel = root.querySelector('.d-panel');
+    expect(panel?.getAttribute('aria-hidden')).toBe('true');
+    expect(panel?.querySelector('button, [tabindex]')).toBeNull();
   });
 });

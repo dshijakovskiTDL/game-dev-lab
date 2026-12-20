@@ -40,7 +40,7 @@ The screen a run opens on. It holds the story hook and Start. A refresh returns 
 _Avoid_: Title screen, splash, menu
 
 **Level intro**:
-The screen before each level, Junior included. It shows the rank, the minigame name, the level goal, and the control hints, counts down from 5, and then play starts. It cannot be skipped.
+The screen before each level, Junior included. It shows the rank, the minigame name, the level goal, and the control hints, counts down from 3, and then play starts. It cannot be skipped.
 _Avoid_: Loading screen, get ready, level select
 
 **Level-complete screen**:
@@ -88,8 +88,16 @@ The joystick and A/B buttons on the cabinet. They show keyboard play. They are n
 _Avoid_: Controls, gamepad
 
 **Play/pause switch**:
-The cabinet control on the top left, opposite the theme switcher, that starts play and opens the pause menu.
+The cabinet control on the top left, opposite the theme switcher. Play starts the run or continues from the pause menu; Pause opens the pause menu. Pressing the side that is already lit puts the screen on standby.
 _Avoid_: Pause button, control panel
+
+**Theme**:
+Cherry, Bubble or Lagoon: the colors of the cabinet, screen, background and favicon. The last theme picked is remembered on that device.
+_Avoid_: Skin, color scheme, dark mode
+
+**Theme switcher**:
+The three color chips on the cabinet's top right that pick the theme. On a small viewport the pause menu shows a row of swatches instead.
+_Avoid_: Theme toggle, palette
 
 **D-pad**:
 The four direction buttons shown for Snake during play on a small viewport.
@@ -98,6 +106,10 @@ _Avoid_: Joystick, control panel
 **Pause logo**:
 The small-screen control in the screen chrome during play. It opens the pause menu.
 _Avoid_: Pause button, TDL mark, play/pause switch
+
+**Standby**:
+The cabinet screen held during play because keyboard focus is outside it. Play freezes and a line asks the player to click the screen or Tab back in. It applies only during play, has no pause menu of its own, and lifts when focus returns.
+_Avoid_: Suspend, blur pause
 
 **Pause menu**:
 The overlay shown when the run is paused, offering Continue, Restart, Start Over and Give Daniel an A.

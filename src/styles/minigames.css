@@ -1,0 +1,83 @@
+/* Minigames: per-minigame screen layout, the Flappy Potato and Circle Drawer prompts, and the celebration flash. */
+html[data-minigame='flappy'] .d-screen,
+html[data-minigame='circle'] .d-screen {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+html[data-minigame='flappy'] .d-hud,
+html[data-minigame='circle'] .d-hud {
+  grid-area: 1 / 1;
+}
+html[data-minigame='flappy'] .playfield,
+html[data-minigame='circle'] .playfield {
+  grid-area: 2 / 1;
+  overflow: clip;
+  position: relative;
+}
+html[data-minigame='flappy'][data-phase='play'] .screen {
+  touch-action: manipulation;
+}
+html[data-minigame='circle'][data-phase='play'] .screen {
+  touch-action: none;
+}
+.circle-hud {
+  position: absolute;
+  inset-inline: 8%;
+  top: 6%;
+  z-index: 1;
+  display: grid;
+  gap: 0.35em;
+  margin: 0;
+  color: var(--scene-text);
+  font:
+    550 var(--text-sm) / 1.15 'VT323',
+    monospace;
+  text-align: center;
+  letter-spacing: 0.06em;
+  pointer-events: none;
+}
+.circle-hud .circle-hud-draw {
+  text-transform: uppercase;
+}
+.circle-hud[hidden] {
+  display: none;
+}
+.flappy-wait {
+  position: absolute;
+  inset-inline: 8%;
+  top: 58%;
+  bottom: auto;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  min-block-size: 0;
+  margin: 0;
+  padding: 0;
+  color: var(--scene-text);
+  font:
+    550 var(--text-sm) / 1.15 'VT323',
+    monospace;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  text-box: trim-both cap alphabetic;
+  pointer-events: none;
+}
+.flappy-wait[hidden] {
+  display: none;
+}
+html[data-minigame='flappy'] .screen.is-celebrating .playfield,
+html[data-minigame='snake'] .screen.is-celebrating .playfield,
+html[data-minigame='circle'] .screen.is-celebrating .playfield {
+  filter: brightness(1.18);
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-minigame='flappy'] .screen.is-celebrating .playfield,
+  html[data-minigame='snake'] .screen.is-celebrating .playfield,
+  html[data-minigame='circle'] .screen.is-celebrating .playfield {
+    filter: none;
+  }
+}
+html[data-minigame='snake'] .playfield {
+  overflow: clip;
+}
