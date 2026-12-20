@@ -675,3 +675,12 @@ Append one entry per consultation. Be honest about misses: "returned nothing rel
 - **What it changed**: Nested `<p class="blink">` inside `<div class="story-prompts">` so the existing `.story-prompts .blink` size and blink rules match. The blink stays inside `@media (prefers-reduced-motion: no-preference)` so reduced motion keeps a static prompt ("Use `@media (prefers-reduced-motion: no-preference)` when the reduced-motion strategy is to not have the animation at all") and stays below the 3-flashes-per-second limit at 1.2s.
 - **Would I have done this anyway?**: yes. The CSS was already written for `.story-prompts .blink`; only the HTML nesting was missing.
 - **Verdict**: neutral
+
+### 2026-12-20: Larger A/B button labels and joystick knob
+
+- **Context**: milestone 1 follow-up, [PR #18](https://github.com/dshijakovskiTDL/game-dev-lab/pull/18), branch `feat/shell-tooling`
+- **Queries**: `fluid button text sizing` → respect-os-text-scale, fluid-scaling, typography, form-factor-adaptation, css-layout, size-aware-styling, navbar, accessibility, form-fields-automatically-fit-contents, card
+- **Retrieved**: `fluid-scaling` (already retrieved in this session)
+- **What it changed**: Bumped `.d-btn` font size to `clamp(1.1rem, calc(6.2 * var(--ctrl)), 1.55rem)` and `.d-stick .knob` inline-size from `58%` to `72%`. Kept `clamp()` with `rem` bounds and a max/min ratio well under 2.5 ("the maximum size must not be more than 2.5 times the minimum size").
+- **Would I have done this anyway?**: yes. Larger A/B letters and a bigger joystick knob were the request.
+- **Verdict**: neutral
