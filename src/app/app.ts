@@ -26,8 +26,8 @@ import {
 import { DpadGesture } from './input/dpad-gesture';
 import { mapKey, type Direction } from './input/input';
 import { resolveLayout, type LayoutKind } from './layout/layout';
+import { CircleMinigame } from './minigame/circle/circle-minigame';
 import { FlappyMinigame } from './minigame/flappy/flappy-minigame';
-import { PlaceholderMinigame } from './minigame/placeholder-minigame';
 import { scanlineOffset } from './minigame/snake/snake';
 import { SnakeMinigame, type SnakeGrid } from './minigame/snake/snake-minigame';
 import type { LevelNumber } from './run/run';
@@ -42,7 +42,7 @@ const FAVICON_BY_THEME: Record<Theme, string> = {
 };
 
 @Component({
-  imports: [FlappyMinigame, NgOptimizedImage, PlaceholderMinigame, SnakeMinigame],
+  imports: [CircleMinigame, FlappyMinigame, NgOptimizedImage, SnakeMinigame],
   selector: 'app-root',
   templateUrl: './app.html',
   styleUrl: './app.css',
@@ -349,6 +349,19 @@ export class App {
   onMinigameLost(lossLine: string): void {
     this.celebrating.set(false);
     this.run.dispatch({ type: 'lost' }, { lossLine });
+  }
+
+  onCircleAttempt(event: { accuracy: number; missLine: string }): void {
+    this.celebrating.set(false);
+    this.run.dispatch({ type: 'attempt', accuracy: event.accuracy }, { missLine: event.missLine });
+  }
+
+  onCircleInvalid(invalidLine: string): void {
+    this.run.dispatch({ type: 'invalidStroke' }, { invalidLine });
+  }
+
+  onCircleStrokeStart(): void {
+    this.run.clearCircleLines();
   }
 
   onScreenPointerDown(event: PointerEvent): void {

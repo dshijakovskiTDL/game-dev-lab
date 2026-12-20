@@ -27,14 +27,17 @@ export class RunStore {
     if (event.type === 'lost' && extras?.lossLine) {
       this.lossLine.set(extras.lossLine);
     }
-    if (event.type === 'attempt' && extras?.missLine) {
-      this.missLine.set(extras.missLine);
+    if (event.type === 'attempt') {
+      this.invalidLine.set('');
+      if (extras?.missLine) {
+        this.missLine.set(extras.missLine);
+      }
+      if (event.accuracy >= 100) {
+        this.missLine.set('');
+      }
     }
     if (event.type === 'invalidStroke' && extras?.invalidLine) {
       this.invalidLine.set(extras.invalidLine);
-    }
-    if (event.type === 'attempt' && event.accuracy >= 100) {
-      this.missLine.set('');
     }
     if (
       event.type === 'start' ||
@@ -46,5 +49,10 @@ export class RunStore {
       this.invalidLine.set('');
     }
     this.state.update((current) => reduceRun(current, event));
+  }
+
+  clearCircleLines(): void {
+    this.missLine.set('');
+    this.invalidLine.set('');
   }
 }

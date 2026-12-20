@@ -117,7 +117,14 @@
                 (celebratingChange)="celebrating.set($event)"
               />
             } @else {
-              <app-placeholder-minigame [minigame]="run.minigame()" [frozen]="!run.playing()" />
+              <app-circle-minigame
+                [frozen]="!run.playing()"
+                [theme]="theme()"
+                (attempt)="onCircleAttempt($event)"
+                (invalidStroke)="onCircleInvalid($event)"
+                (strokeStart)="onCircleStrokeStart()"
+                (celebratingChange)="celebrating.set($event)"
+              />
             }
           }
         </div>
