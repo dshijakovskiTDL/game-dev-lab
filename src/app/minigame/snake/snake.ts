@@ -175,6 +175,18 @@ export function stepSnake(state: SnakeState, rng: () => number = Math.random): S
   return 'moved';
 }
 
+export function scanlinePeriod(cell: number, basePeriod: number): number {
+  if (basePeriod <= 0) {
+    return cell;
+  }
+  return cell / Math.max(1, Math.round(cell / basePeriod));
+}
+
+export function scanlineOffset(lineY: number, line: number, period: number): number {
+  const start = lineY - line / 2;
+  return ((start % period) + period) % period;
+}
+
 export function snakeProgress(state: SnakeState): number {
   return Math.min(1, state.apples / SNAKE_GOAL);
 }

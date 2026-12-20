@@ -18,6 +18,7 @@ import {
   computeSnakeBoard,
   createSnakeState,
   queueDirection,
+  scanlinePeriod,
   SNAKE_DELTA,
   SNAKE_GOAL,
   SNAKE_STEP_MS,
@@ -26,6 +27,12 @@ import {
   stepSnake,
   type SnakeState,
 } from './snake';
+
+export interface SnakeGrid {
+  period: number;
+  line: number;
+  top: number;
+}
 
 @Component({
   selector: 'app-snake-minigame',
@@ -53,6 +60,7 @@ export class SnakeMinigame implements OnDestroy {
   readonly won = output();
   readonly lost = output<string>();
   readonly celebratingChange = output<boolean>();
+  readonly gridChange = output<SnakeGrid>();
 
   private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
   private state: SnakeState | null = null;
@@ -64,6 +72,7 @@ export class SnakeMinigame implements OnDestroy {
   private celebrateTimer = 0;
   private observer: ResizeObserver | null = null;
   private ready = false;
+  private gridLine = 1;
 
   constructor() {
     afterNextRender(() => {
@@ -185,7 +194,24 @@ export class SnakeMinigame implements OnDestroy {
       this.boardLocked = true;
       this.setProgress(0);
     }
+    this.syncGrid(view, cssW, cssH);
     this.draw();
+  }
+
+  private syncGrid(view: Window, cssW: number, cssH: number): void {
+    if (!this.state) {
+      return;
+    }
+    const style = view.getComputedStyle(this.canvas().nativeElement);
+    const line = Number.parseFloat(style.getPropertyValue('--scan-line'));
+    const base = Number.parseFloat(style.getPropertyValue('--scan-base-period'));
+    this.gridLine = Number.isFinite(line) && line > 0 ? line : 1;
+    const metrics = snakeBoardMetrics(cssW, cssH, this.state.cols, this.state.rows);
+    this.gridChange.emit({
+      period: scanlinePeriod(metrics.cellH, Number.isFinite(base) ? base : 0),
+      line: this.gridLine,
+      top: metrics.originY,
+    });
   }
 
   private scheduleFrame(): void {
@@ -328,7 +354,7 @@ export class SnakeMinigame implements OnDestroy {
 
     ctx.strokeStyle = text;
     ctx.globalAlpha = 0.18;
-    ctx.lineWidth = 1;
+    ctx.lineWidth = this.gridLine;
     for (let i = 0; i <= cols; i += 1) {
       const p = originX + i * cellW;
       ctx.beginPath();

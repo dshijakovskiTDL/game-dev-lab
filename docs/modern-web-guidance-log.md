@@ -765,3 +765,12 @@ Append one entry per consultation. Be honest about misses: "returned nothing rel
 - **What it changed**: added `swipeDirection` in `src/app/input/input.ts` and pointer-capture swipe tracking on `.d-pad` in `src/app/app.ts`/`src/app/app.html`.
 - **Would I have done this anyway?**: yes.
 - **Verdict**: neutral
+
+### 2026-12-20: Snake grid lines on the scanlines
+
+- **Context**: milestone 2 follow-up (Junior level: Snake), branch `feat/snake`
+- **Queries**: `registered custom property typed length` → interactive-content-reveal, single-line-overflow, reduce-style-repetition, styling-web-components, … (none about reading `@property` lengths from script or aligning canvas to a CSS gradient).
+- **Retrieved**: none
+- **What it changed**: nothing from the guides. Registered `--scan-line` and `--scan-base-period` as `<length>` with `@property` so `getComputedStyle` on the canvas returns resolved px instead of the raw `cqi` text. The screen's scanline gradient now reads `--scan-period` and `--scan-offset`, which the shell sets during Snake so every cell spans a whole number of scanlines and a scanline is centred on each horizontal grid line. Checked at 844×390 (phone) and 1440×900 (cabinet).
+- **Would I have done this anyway?**: yes.
+- **Verdict**: miss

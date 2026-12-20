@@ -9,7 +9,7 @@ and this project uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 
-- Junior level: playable Snake minigame with a square-cell board sized to the play area, wrapping walls, 2-step turn queue, 5-apple level goal with a brief win celebration, swipe-and-tap d-pad controls on small screens, and level Restart on layout change.
+- Junior level: playable Snake minigame with a square-cell board sized to the play area, wrapping walls, 2-step turn queue, 5-apple level goal with a brief win celebration, swipe-and-tap d-pad controls on small screens, grid lines that match the screen's scanline thickness and sit on the scanlines, and level Restart on layout change.
 - The cabinet, screen, and control panel open a run on the start screen.
 - A run moves through the level intro, play, pause menu, level-complete screen, loss, passed screen, and cutoff screen.
 - Cherry, Bubble, and Lagoon themes restyle the cabinet.

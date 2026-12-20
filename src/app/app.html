@@ -73,10 +73,12 @@
       <section
         class="screen b-screen d-screen"
         [class.is-feast]="snakeFeast()"
+        [style.--scan-period]="scanPeriod()"
+        [style.--scan-offset]="scanOffset()"
         aria-label="Screen"
         #screenWell
       >
-        <div class="playfield" [class.is-hidden]="!showPlay()">
+        <div class="playfield" [class.is-hidden]="!showPlay()" #playfield>
           @if (showPlay()) {
             @if (run.minigame() === 'snake') {
               <app-snake-minigame
@@ -87,6 +89,7 @@
                 (won)="onMinigameWon()"
                 (lost)="onMinigameLost($event)"
                 (celebratingChange)="snakeFeast.set($event)"
+                (gridChange)="onSnakeGrid($event)"
               />
             } @else {
               <app-placeholder-minigame [minigame]="run.minigame()" [frozen]="!run.playing()" />

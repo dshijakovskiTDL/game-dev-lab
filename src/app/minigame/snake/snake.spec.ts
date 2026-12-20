@@ -4,6 +4,8 @@ import {
   computeSnakeBoard,
   createSnakeState,
   queueDirection,
+  scanlineOffset,
+  scanlinePeriod,
   SNAKE_GOAL,
   SNAKE_STEP_MS,
   snakeBoardMetrics,
@@ -152,6 +154,18 @@ describe('Snake rules', () => {
     expect(state.apples).toBe(5);
     expect(snakeProgress(state)).toBe(1);
     expect(state.apple).toBeNull();
+  });
+
+  it('snaps the scanline period so every cell spans a whole number of scanlines', () => {
+    expect(scanlinePeriod(22, 7)).toBeCloseTo(22 / 3);
+    expect(scanlinePeriod(34, 12)).toBeCloseTo(34 / 3);
+    expect(scanlinePeriod(4, 7)).toBe(4);
+  });
+
+  it('offsets the scanlines so a band is centred on each grid line', () => {
+    expect(scanlineOffset(100, 2, 10)).toBe(9);
+    expect(scanlineOffset(1, 4, 10)).toBe(9);
+    expect(scanlineOffset(0, 0, 8)).toBe(0);
   });
 
   it('loses on self-collision but allows moving into the vacated tail cell', () => {

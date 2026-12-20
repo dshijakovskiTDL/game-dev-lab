@@ -25,7 +25,8 @@ import {
 import { mapKey, swipeDirection, type Direction } from './input/input';
 import { resolveLayout, type LayoutKind } from './layout/layout';
 import { PlaceholderMinigame } from './minigame/placeholder-minigame';
-import { SnakeMinigame } from './minigame/snake/snake-minigame';
+import { scanlineOffset } from './minigame/snake/snake';
+import { SnakeMinigame, type SnakeGrid } from './minigame/snake/snake-minigame';
 import { RunStore } from './run/run-store';
 
 type Theme = 'cherry' | 'bubble' | 'lagoon';
@@ -58,6 +59,15 @@ export class App {
   readonly driftOn = signal(true);
   readonly faceDown = signal<'A' | 'B' | null>(null);
   readonly snakeFeast = signal(false);
+  private readonly snakeScan = signal<{ period: number; offset: number } | null>(null);
+  readonly scanPeriod = computed(() => {
+    const scan = this.snakeScan();
+    return scan && this.snakeOnScreen() ? `${String(scan.period)}px` : null;
+  });
+  readonly scanOffset = computed(() => {
+    const scan = this.snakeScan();
+    return scan && this.snakeOnScreen() ? `${String(scan.offset)}px` : null;
+  });
   readonly startTitle = START_TITLE;
   readonly startHook = START_HOOK;
   readonly cutoffHeading = CUTOFF_HEADING;
@@ -69,6 +79,7 @@ export class App {
   private readonly pauseDialog = viewChild<ElementRef<HTMLDialogElement>>('pauseDialog');
   private readonly screenWell = viewChild<ElementRef<HTMLElement>>('screenWell');
   private readonly snakeGame = viewChild<SnakeMinigame>('snakeGame');
+  private readonly playfield = viewChild<ElementRef<HTMLElement>>('playfield');
   private readonly heading = viewChild<ElementRef<HTMLElement>>('screenHeading');
   private readonly continueButton = viewChild<ElementRef<HTMLButtonElement>>('continueButton');
   private readonly confirmButton = viewChild<ElementRef<HTMLButtonElement>>('confirmButton');
@@ -97,6 +108,9 @@ export class App {
     const phase = this.run.phase();
     return phase === 'play' || phase === 'pause';
   });
+  private readonly snakeOnScreen = computed(
+    () => this.showPlay() && this.run.minigame() === 'snake',
+  );
 
   constructor() {
     afterNextRender(() => {
@@ -269,6 +283,20 @@ export class App {
 
   onMinigameProgress(value: number): void {
     this.run.dispatch({ type: 'progress', value });
+  }
+
+  onSnakeGrid(grid: SnakeGrid): void {
+    const screen = this.screenWell()?.nativeElement;
+    const field = this.playfield()?.nativeElement;
+    if (!screen || !field) {
+      return;
+    }
+    const fieldTop = field.getBoundingClientRect().top;
+    const screenTop = screen.getBoundingClientRect().top + screen.clientTop;
+    this.snakeScan.set({
+      period: grid.period,
+      offset: scanlineOffset(fieldTop - screenTop + grid.top, grid.line, grid.period),
+    });
   }
 
   onMinigameWon(): void {
