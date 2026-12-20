@@ -666,3 +666,12 @@ Append one entry per consultation. Be honest about misses: "returned nothing rel
 - **What it changed**: The pause menu stays a native modal opened with `showModal()`, with no extra inert layer or Esc handler ("DON'T add `role="dialog"`, `aria-modal`, a focus trap, `inert` toggling or an `Esc` handler."). The visible dim stays on the screen-sized dialog because `::backdrop` covers the viewport. Scroll containment stays on the dialog and backdrop ("::backdrop is not a scroll container by default, so it would ignore overscroll-behavior"). Pause-menu `cqi` still falls back to the small viewport while the dialog sits outside the screen container ("Don't rely on container query units inside descendants of a non-qualifying ancestor; they fall back to the small viewport."). Screen headings stay `h1` with `tabindex="-1"` and still receive focus on a screen change ("Shift focus programmatically to an updated page heading or view container"). Their outline is hidden to match the prototype; the accessibility guide's replacement-ring rule is for keyboard-operable controls, and these headings are not in the tab order.
 - **Would I have done this anyway?**: partially. Pinning the overlay to the screen, shrinking the confirm card, and hiding the heading outline were the request. Keeping the native modal, backdrop scroll rules, and `h1` screen headings came from the guides.
 - **Verdict**: helped
+
+### 2026-12-20: Start-screen prompt size and blink
+
+- **Context**: milestone 1 follow-up, [PR #18](https://github.com/dshijakovskiTDL/game-dev-lab/pull/18), branch `feat/shell-tooling`
+- **Queries**: `reduced motion blink animation` → motion, directional-navigation-transitions, animate-element-entry-exit, animate-to-from-top-layer, anchor-positioning-tab-underline, dynamic-sibling-animations, physics-based-easing, spinner, parallax-scroll-effects, same-document-transitions
+- **Retrieved**: `motion`
+- **What it changed**: Nested `<p class="blink">` inside `<div class="story-prompts">` so the existing `.story-prompts .blink` size and blink rules match. The blink stays inside `@media (prefers-reduced-motion: no-preference)` so reduced motion keeps a static prompt ("Use `@media (prefers-reduced-motion: no-preference)` when the reduced-motion strategy is to not have the animation at all") and stays below the 3-flashes-per-second limit at 1.2s.
+- **Would I have done this anyway?**: yes. The CSS was already written for `.story-prompts .blink`; only the HTML nesting was missing.
+- **Verdict**: neutral

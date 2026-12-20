@@ -265,7 +265,9 @@
                   <span class="blink">{{ prompt() }}</span>
                 </button>
               } @else {
-                <p class="story-prompts blink">{{ prompt() }}</p>
+                <div class="story-prompts">
+                  <p class="blink">{{ prompt() }}</p>
+                </div>
               }
             }
           </div>
