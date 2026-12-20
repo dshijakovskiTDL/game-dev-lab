@@ -774,3 +774,12 @@ Append one entry per consultation. Be honest about misses: "returned nothing rel
 - **What it changed**: nothing from the guides. Registered `--scan-line` and `--scan-base-period` as `<length>` with `@property` so `getComputedStyle` on the canvas returns resolved px instead of the raw `cqi` text. The screen's scanline gradient now reads `--scan-period` and `--scan-offset`, which the shell sets during Snake so every cell spans a whole number of scanlines and a scanline is centred on each horizontal grid line. Checked at 844×390 (phone) and 1440×900 (cabinet).
 - **Would I have done this anyway?**: yes.
 - **Verdict**: miss
+
+### 2026-12-20: Snake grid line thickness back to 1px
+
+- **Context**: milestone 2 follow-up (Junior level: Snake), branch `feat/snake`
+- **Queries**: `thin grid line canvas crisp` → css-layout, apply-webgl-shaders, expose-canvas-content-to-browser-features, icons, precise-text-alignment, … (no guide on canvas hairline grid widths).
+- **Retrieved**: none
+- **What it changed**: the Snake grid draws at 1 CSS px again (`GRID_LINE_WIDTH` in `snake-minigame.ts`). The scanline period and offset alignment from the previous change stay, and the scanline thickness is still read only to centre each scanline on its grid line.
+- **Would I have done this anyway?**: yes.
+- **Verdict**: neutral

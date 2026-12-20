@@ -28,8 +28,13 @@ import {
   type SnakeState,
 } from './snake';
 
+/** Grid lines stay 1 CSS px, as before the scanline alignment. */
+const GRID_LINE_WIDTH = 1;
+
 export interface SnakeGrid {
+  /** Scanline period, snapped so each cell spans whole scanlines. */
   period: number;
+  /** Scanline thickness, used only to centre a scanline on each grid line. */
   line: number;
   top: number;
 }
@@ -354,7 +359,7 @@ export class SnakeMinigame implements OnDestroy {
 
     ctx.strokeStyle = text;
     ctx.globalAlpha = 0.18;
-    ctx.lineWidth = this.gridLine;
+    ctx.lineWidth = GRID_LINE_WIDTH;
     for (let i = 0; i <= cols; i += 1) {
       const p = originX + i * cellW;
       ctx.beginPath();
