@@ -25,6 +25,7 @@ import {
 import { DpadGesture } from './input/dpad-gesture';
 import { mapKey, type Direction } from './input/input';
 import { resolveLayout, type LayoutKind } from './layout/layout';
+import { FlappyMinigame } from './minigame/flappy/flappy-minigame';
 import { PlaceholderMinigame } from './minigame/placeholder-minigame';
 import { scanlineOffset } from './minigame/snake/snake';
 import { SnakeMinigame, type SnakeGrid } from './minigame/snake/snake-minigame';
@@ -39,7 +40,7 @@ const FAVICON_BY_THEME: Record<Theme, string> = {
 };
 
 @Component({
-  imports: [NgOptimizedImage, PlaceholderMinigame, SnakeMinigame],
+  imports: [FlappyMinigame, NgOptimizedImage, PlaceholderMinigame, SnakeMinigame],
   selector: 'app-root',
   templateUrl: './app.html',
   styleUrl: './app.css',
@@ -59,7 +60,7 @@ export class App {
   readonly confirmFailed = signal(false);
   readonly driftOn = signal(true);
   readonly faceDown = signal<'A' | 'B' | null>(null);
-  readonly snakeCelebrating = signal(false);
+  readonly celebrating = signal(false);
   private readonly snakeScan = signal<{ period: number; offset: number } | null>(null);
   private readonly activeSnakeScan = computed(() =>
     this.snakeOnScreen() ? this.snakeScan() : null,
@@ -83,6 +84,7 @@ export class App {
   private readonly pauseDialog = viewChild<ElementRef<HTMLDialogElement>>('pauseDialog');
   private readonly screenWell = viewChild<ElementRef<HTMLElement>>('screenWell');
   private readonly snakeGame = viewChild<SnakeMinigame>('snakeGame');
+  private readonly flappyGame = viewChild<FlappyMinigame>('flappyGame');
   private readonly heading = viewChild<ElementRef<HTMLElement>>('screenHeading');
   private readonly continueButton = viewChild<ElementRef<HTMLButtonElement>>('continueButton');
   private readonly confirmButton = viewChild<ElementRef<HTMLButtonElement>>('confirmButton');
@@ -308,13 +310,23 @@ export class App {
   }
 
   onMinigameWon(): void {
-    this.snakeCelebrating.set(false);
+    this.celebrating.set(false);
     this.run.dispatch({ type: 'goal' });
   }
 
   onMinigameLost(lossLine: string): void {
-    this.snakeCelebrating.set(false);
+    this.celebrating.set(false);
     this.run.dispatch({ type: 'lost' }, { lossLine });
+  }
+
+  onScreenPointerDown(event: PointerEvent): void {
+    if (this.layout() !== 'small' || this.run.minigame() !== 'flappy' || !this.run.playing()) {
+      return;
+    }
+    if (event.target instanceof Element && event.target.closest('.d-mark-btn')) {
+      return;
+    }
+    this.flappyGame()?.flap();
   }
 
   clearPad(): void {
@@ -380,6 +392,7 @@ export class App {
     } else {
       event.preventDefault();
       this.faceDown.set(Math.random() < 0.5 ? 'A' : 'B');
+      this.flappyGame()?.flap();
     }
   }
 

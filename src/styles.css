@@ -435,6 +435,8 @@ body {
   --scene-accent: #ffe14a;
   --scene-accent-2: #ffd0d3;
   --scene-text: #fff5f5;
+  --flappy-grass: #ff8a90;
+  --flappy-grass-ink: #2a0610;
   --scene-glow: none;
   --menu-scrim: rgb(12 8 40 / 0.55);
   --menu-bg: #7a1018;
@@ -479,6 +481,8 @@ html[data-theme='bubble'] body {
   --scene-accent: #ff5cad;
   --scene-accent-2: #ffe14a;
   --scene-text: #e7f8ff;
+  --flappy-grass: #5ad4ff;
+  --flappy-grass-ink: #120e38;
   --drift: #b7cff8;
   --drift-deep: #7f9fe0;
 }
@@ -506,6 +510,8 @@ html[data-theme='lagoon'] body {
   --scene-accent: #ffd36a;
   --scene-accent-2: #ffe9a0;
   --scene-text: #e8fff8;
+  --flappy-grass: #7dffe8;
+  --flappy-grass-ink: #041c18;
   --drift: #b7ebe4;
   --drift-deep: #5aada0;
 }
@@ -1114,20 +1120,49 @@ html[data-minigame='flappy'] .d-hud {
 }
 html[data-minigame='flappy'] .playfield {
   grid-area: 2 / 1;
-}
-html[data-minigame='flappy'] .screen.is-jump .playfield {
-  filter: brightness(1.12);
-}
-html[data-minigame='snake'] .playfield {
   overflow: clip;
+  position: relative;
 }
+html[data-minigame='flappy'][data-phase='play'] .screen {
+  touch-action: manipulation;
+}
+.flappy-wait {
+  position: absolute;
+  inset-inline: 8%;
+  top: 58%;
+  bottom: auto;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  min-block-size: 0;
+  margin: 0;
+  padding: 0;
+  color: var(--scene-text);
+  font:
+    550 clamp(1.05rem, 3.8cqi, 1.5rem) / 1.15 'VT323',
+    monospace;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  text-box: trim-both cap alphabetic;
+  pointer-events: none;
+}
+.flappy-wait[hidden] {
+  display: none;
+}
+html[data-minigame='flappy'] .screen.is-celebrating .playfield,
 html[data-minigame='snake'] .screen.is-celebrating .playfield {
   filter: brightness(1.18);
 }
 @media (prefers-reduced-motion: reduce) {
+  html[data-minigame='flappy'] .screen.is-celebrating .playfield,
   html[data-minigame='snake'] .screen.is-celebrating .playfield {
     filter: none;
   }
+}
+html[data-minigame='snake'] .playfield {
+  overflow: clip;
 }
 .d-transport {
   position: absolute;

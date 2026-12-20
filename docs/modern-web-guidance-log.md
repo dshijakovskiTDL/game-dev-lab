@@ -819,3 +819,12 @@ Append one entry per consultation. Be honest about misses: "returned nothing rel
 - **What it changed**: removed the separate Restart button from the loss screen so the "Press ENTER / ANYWHERE to Restart" prompt is the single restart action, and moved focus landing to the loss screen heading (matching the other idle screens).
 - **Would I have done this anyway?**: yes.
 - **Verdict**: neutral
+
+### 2026-12-20: Flappy Potato canvas touch input and reduced motion
+
+- **Context**: milestone 3 (Intermediate level: Flappy Potato), branch `feat/flappy-potato`
+- **Queries**: `canvas touch input`, `reduced motion animation`
+- **Retrieved**: none (matches were `expose-canvas-content-to-browser-features`, `motion`, etc., which cover DOM-in-canvas export and CSS transitions rather than 2D game-loop physics, `touch-action: manipulation`, and `image-rendering: pixelated`)
+- **What it changed**: nothing beyond what was already settled in [Flappy Potato rules](https://github.com/dshijakovskiTDL/game-dev-lab/issues/10#issuecomment-7874611699).
+- **Would I have done this anyway?**: yes.
+- **Verdict**: neutral

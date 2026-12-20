@@ -9,6 +9,7 @@ and this project uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Intermediate level: playable Flappy Potato minigame with float physics, hover-until-first-flap start and jump prompt, pixel angel-wing potato that tilts with vertical speed, 5 mid-band pipe sets with lip hitboxes, pipe/ground/ceiling losses, Space and tap-anywhere controls, and level Restart on layout change.
 - Junior level: playable Snake minigame on a square-cell grid that fills the screen behind the screen chrome, with wrapping walls, a 2-step turn queue, apples kept off the screen chrome and d-pad, 5-apple level goal with a brief win celebration, swipe-and-tap d-pad controls on small screens, grid lines that sit on the screen's scanlines, and level Restart on layout change.
 - The cabinet, screen, and control panel open a run on the start screen.
 - A run moves through the level intro, play, pause menu, level-complete screen, loss, passed screen, and cutoff screen.

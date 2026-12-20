@@ -208,4 +208,25 @@ describe('screen wiring', () => {
     expect(second.run.phase()).toBe('start');
     expect(text(second.root)).toContain("Daniel couldn't decide on a game");
   });
+
+  it('mounts Flappy Potato on Intermediate play and hides the jump prompt after Space', async () => {
+    const { fixture, root, run } = await setup();
+    run.dispatch({ type: 'start' });
+    run.dispatch({ type: 'start' });
+    run.dispatch({ type: 'goal' });
+    run.dispatch({ type: 'start' });
+    run.dispatch({ type: 'start' });
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(run.minigame()).toBe('flappy');
+    expect(run.phase()).toBe('play');
+    const wait = root.querySelector('.flappy-wait');
+    expect(wait?.textContent.trim()).toBe('Press SPACE to jump');
+    expect(wait?.hasAttribute('hidden')).toBe(false);
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true }));
+    fixture.detectChanges();
+    expect(wait?.hasAttribute('hidden')).toBe(true);
+  });
 });
