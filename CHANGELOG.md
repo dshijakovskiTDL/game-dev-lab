@@ -22,6 +22,7 @@ and this project uses [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- Phones no longer scroll sideways from stray overflow, including on the portrait rotate prompt.
 - The pause menu covers the screen only, so the cabinet stays visible around it.
 - Give Daniel an A shows the smaller confirmation card from the pause menu.
 - Focused screen headings no longer draw an outline.

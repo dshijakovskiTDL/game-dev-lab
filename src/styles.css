@@ -159,6 +159,7 @@ body {
 }
 body {
   min-block-size: 100dvh;
+  overflow: clip;
   display: grid;
   place-items: center;
   font-size-adjust: from-font;

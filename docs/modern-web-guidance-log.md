@@ -729,3 +729,12 @@ Append one entry per consultation. Be honest about misses: "returned nothing rel
 - **What it changed**: copy only. The portrait prompt in `src/app/app.html` now reads "Tap to rotate the screen and play". The tap runs `requestFullscreen` and then `screen.orientation.lock('landscape')`, which works on Android Chrome. iOS Safari supports neither, so the wording is wrong there.
 - **Would I have done this anyway?**: yes, the copy was the request.
 - **Verdict**: neutral
+
+### 2026-12-20: Body overflow clip on phones
+
+- **Context**: milestone 1 follow-up, [PR #18](https://github.com/dshijakovskiTDL/game-dev-lab/pull/18), branch `feat/shell-tooling`
+- **Queries**: none new. `form-factor-adaptation` (retrieved earlier this session) says "DO NOT set `overflow-x: hidden` or `clip` on `html` or `body` to stop the page scrolling sideways: content past the edge is cut off and users can't scroll to it."
+- **Retrieved**: `form-factor-adaptation` (already in session)
+- **What it changed**: added `overflow: clip` to `body` in `src/styles.css`, as the user requested. I could not reproduce the overflow: at 394×875, 320×568 and 1280×560 nothing extends past the viewport. The desktop cabinet only appears at 724px tall or more, so the clip cannot cut off the cabinet. In a probe at 394 wide, a 600px element no longer scrolls the page sideways (`scrollX` stayed at 0).
+- **Would I have done this anyway?**: no. The guide advises against it; I applied it because the user asked and the game is a fixed full-viewport app. The real overflow source is still unknown.
+- **Verdict**: miss
