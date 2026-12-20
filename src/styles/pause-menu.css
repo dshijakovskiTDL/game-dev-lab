@@ -1,15 +1,4 @@
 /* Pause menu: the dialog over the screen, its options, theme swatches and the confirmation card. */
-[data-overlay] {
-  display: contents;
-}
-.overlay {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  display: grid;
-  place-items: center;
-  background: var(--menu-scrim);
-}
 .pause-menu {
   min-inline-size: min(52cqi, 18rem);
   max-inline-size: 86%;
@@ -27,8 +16,7 @@
   position: relative;
   corner-shape: squircle;
 }
-.pause-menu h1,
-.pause-menu h2 {
+.pause-menu h1 {
   margin: 0.35cqi 0 1.5cqi;
   font-size: var(--text-md);
   font-weight: inherit;

@@ -81,6 +81,3 @@ html[data-minigame='circle'] .screen.is-celebrating .playfield {
 html[data-minigame='snake'] .playfield {
   overflow: clip;
 }
-.scene .glow {
-  filter: var(--scene-glow);
-}

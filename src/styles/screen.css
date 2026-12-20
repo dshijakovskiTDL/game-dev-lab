@@ -24,8 +24,7 @@
   min-block-size: 0;
   display: grid;
 }
-.playfield canvas,
-.playfield svg {
+.playfield canvas {
   inline-size: 100%;
   block-size: 100%;
   display: block;

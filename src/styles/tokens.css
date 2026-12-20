@@ -122,11 +122,6 @@
   inherits: true;
   initial-value: #ffe14a;
 }
-@property --scene-accent-2 {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: #ffd0d3;
-}
 @property --scene-text {
   syntax: '<color>';
   inherits: true;
@@ -181,16 +176,12 @@ body {
   --bar: #ff3440;
   --bar-track: #5c0c14;
   background: #120408;
-  --scene-bg: transparent;
   --scene-hole: #120e38;
-  --scene-grid: transparent;
   --scene-fg: #ff8a90;
   --scene-accent: #ffe14a;
-  --scene-accent-2: #ffd0d3;
   --scene-text: #fff5f5;
   --flappy-grass: #ff8a90;
   --flappy-grass-ink: #2a0610;
-  --scene-glow: none;
   --menu-scrim: rgb(12 8 40 / 0.88);
   --menu-bg: #7a1018;
   --menu-fg: #fff5f5;
@@ -228,7 +219,6 @@ html[data-theme='bubble'] body {
   --menu-hi-fg: #241c5c;
   --scene-fg: #5ad4ff;
   --scene-accent: #ff5cad;
-  --scene-accent-2: #ffe14a;
   --scene-text: #e7f8ff;
   --flappy-grass: #5ad4ff;
   --flappy-grass-ink: #120e38;
@@ -255,7 +245,6 @@ html[data-theme='lagoon'] body {
   --menu-hi-fg: #062824;
   --scene-fg: #7dffe8;
   --scene-accent: #ffd36a;
-  --scene-accent-2: #ffe9a0;
   --scene-text: #e8fff8;
   --flappy-grass: #7dffe8;
   --flappy-grass-ink: #041c18;

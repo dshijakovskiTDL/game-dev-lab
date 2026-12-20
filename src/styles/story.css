@@ -23,15 +23,13 @@
   gap: 1.1cqi;
   justify-items: center;
 }
-.story-copy h1,
-.story-copy h2 {
+.story-copy h1 {
   margin: 0;
   font-size: var(--text-md);
   font-weight: 400;
   text-wrap: balance;
 }
-.story-copy h1:focus,
-.story-copy h2:focus {
+.story-copy h1:focus {
   outline: none;
 }
 .story-copy p {
@@ -75,8 +73,7 @@ html[data-screen='intro'] .story-copy .hint {
   inline-size: min(94cqi, 40rem);
   max-inline-size: 94cqi;
 }
-.story-copy.start-copy h1,
-.story-copy.start-copy h2 {
+.story-copy.start-copy h1 {
   margin-block-end: 0.4cqi;
   font-size: var(--text-lg);
 }
@@ -87,8 +84,7 @@ html[data-screen='cutoff'] .story-copy {
   inline-size: 96cqi;
   max-inline-size: 96cqi;
 }
-html[data-screen='cutoff'] .story-copy h1,
-html[data-screen='cutoff'] .story-copy h2 {
+html[data-screen='cutoff'] .story-copy h1 {
   text-wrap: wrap;
 }
 html[data-screen='start'] .story {
@@ -157,25 +153,6 @@ html[data-screen='cutoff'] .playfield {
     color: CanvasText;
   }
 }
-.intro-2 .count {
-  order: -1;
-}
-.intro-2 .hint {
-  order: 3;
-}
-.intro-3 {
-  grid-template-columns: 1fr auto;
-  text-align: start;
-  justify-items: start;
-}
-.intro-3 .count {
-  justify-self: end;
-  align-self: center;
-}
-.intro-3 .hint {
-  grid-column: 1 / -1;
-  justify-content: start;
-}
 html[data-screen='play'] .story:not(.miss-story, .standby-story) {
   display: none;
 }
@@ -208,8 +185,7 @@ html[data-screen='start'] .playfield {
   inline-size: 96cqi;
   max-inline-size: 96cqi;
 }
-.cutoff-copy h1,
-.cutoff-copy h2 {
+.cutoff-copy h1 {
   text-wrap: wrap;
 }
 .miss-story {

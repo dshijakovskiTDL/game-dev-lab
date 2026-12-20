@@ -1,4 +1,4 @@
-/* Cabinet: the molded shell, its marquee and the coin slot, around the screen and control panel. */
+/* Cabinet: the molded shell and its marquee, around the screen and control panel. */
 .cab {
   block-size: var(--max-h);
   inline-size: calc(var(--max-h) * var(--ratio));
@@ -113,78 +113,11 @@
   text-shadow: none;
   opacity: 1;
 }
-.slab-lip {
-  display: none;
-}
-.coin-slot {
-  position: absolute;
-  z-index: 3;
-  inset-inline-end: calc((100% - var(--face)) / 4);
-  top: 47%;
-  translate: 50% -50%;
-  display: grid;
-  justify-items: center;
-  gap: 0.95cqi;
-  pointer-events: none;
-  color: #ffe14a;
-}
-.coin-slot-plate {
-  display: grid;
-  place-items: center;
-  inline-size: 3.05cqi;
-  block-size: 13.2cqi;
-  min-inline-size: 16px;
-  min-block-size: 66px;
-  border-radius: 0.8cqi;
-  background:
-    linear-gradient(to right, rgb(255 255 255 / 0.16), transparent 30% 70%, rgb(0 0 0 / 0.28)),
-    linear-gradient(to bottom var(--in-oklab), var(--shell-mid), var(--well) 55%, var(--stick-well));
-  box-shadow:
-    inset 0 0.22cqi 0.32cqi rgb(0 0 0 / 0.45),
-    inset 0 -0.12cqi 0.2cqi rgb(255 255 255 / 0.12),
-    0 0.12cqi 0.2cqi rgb(255 255 255 / 0.08);
-}
-html[data-theme='cherry'] .coin-slot-plate,
-html[data-theme='bubble'] .coin-slot-plate {
-  background:
-    linear-gradient(to right, rgb(255 255 255 / 0.22), transparent 30% 70%, rgb(0 0 0 / 0.2)),
-    linear-gradient(to bottom var(--in-oklab), var(--shell-top), var(--shell-mid) 58%, var(--well));
-}
-.coin-slot-slit {
-  inline-size: 0.5cqi;
-  block-size: 9.6cqi;
-  min-inline-size: 3px;
-  min-block-size: 48px;
-  border-radius: calc(infinity * 1px);
-  background: linear-gradient(to right, var(--speaker), var(--glass-rim) 45%, var(--stick-well));
-  box-shadow:
-    inset 0 0.2cqi 0.28cqi rgb(0 0 0 / 0.75),
-    0 0.08cqi 0 rgb(255 255 255 / 0.12);
-}
-.coin-slot-hint {
-  inline-size: 3.9cqi;
-  block-size: 5.2cqi;
-  min-inline-size: 20px;
-  min-block-size: 28px;
-  display: block;
-  filter: drop-shadow(0 0.12cqi 0.16cqi rgb(18 8 20 / 0.4));
-}
-@media (prefers-contrast: more) {
-  .coin-slot-plate,
-  .coin-slot-hint {
-    outline: 2px solid #f7fbff;
-  }
-}
 @media (forced-colors: active) {
-  .b-cab,
-  .coin-slot-plate,
-  .coin-slot-slit {
+  .b-cab {
     border: 1px solid CanvasText;
     box-shadow: none;
     background: Canvas;
-    color: CanvasText;
-  }
-  .coin-slot-hint {
     color: CanvasText;
   }
   .b-cab::after {
