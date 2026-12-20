@@ -20,6 +20,7 @@ and this project uses [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- The level-complete screen now waits for the player to press Enter or tap to continue instead of auto-advancing after 2 seconds.
 - The level intro countdown can no longer be skipped; play starts when it reaches zero.
 - The loss screen restarts on ENTER only, so Space presses in Flappy Potato no longer skip past it.
 - Flappy Potato pipes have arcade-style shading and outlines instead of a flat fill.

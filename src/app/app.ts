@@ -137,7 +137,7 @@ export class App {
       const tick = this.document.defaultView?.setInterval(() => {
         const phase = this.run.phase();
         const remaining = this.run.state().remainingMs;
-        if (phase === 'intro' || phase === 'complete' || (phase === 'play' && remaining > 0)) {
+        if (phase === 'intro' || (phase === 'play' && remaining > 0)) {
           this.run.dispatch({ type: 'tick', ms: 100 });
         }
       }, 100);

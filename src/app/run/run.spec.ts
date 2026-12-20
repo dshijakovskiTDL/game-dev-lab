@@ -1,11 +1,4 @@
-import {
-  COMPLETE_HOLD_MS,
-  createRun,
-  CUTOFF_HOLD_MS,
-  INTRO_MS,
-  reduceRun,
-  type RunState,
-} from './run';
+import { createRun, CUTOFF_HOLD_MS, INTRO_MS, reduceRun, type RunState } from './run';
 
 function playThroughIntro(state: RunState = createRun()): RunState {
   return reduceRun(reduceRun(state, { type: 'start' }), { type: 'tick', ms: INTRO_MS });
@@ -73,17 +66,11 @@ describe('run phase machine', () => {
     expect(restarted.level).toBe(1);
   });
 
-  it('holds the level-complete screen for 2 seconds, then the next level intro', () => {
+  it('waits on the level-complete screen until the player continues', () => {
     const complete = reduceRun(playThroughIntro(), { type: 'goal' });
     expect(complete.phase).toBe('complete');
-    expect(complete.remainingMs).toBe(COMPLETE_HOLD_MS);
-    const next = reduceRun(complete, { type: 'tick', ms: COMPLETE_HOLD_MS });
-    expect(next.phase).toBe('intro');
-    expect(next.level).toBe(2);
-  });
-
-  it('lets Start skip the level-complete hold', () => {
-    const complete = reduceRun(playThroughIntro(), { type: 'goal' });
+    expect(complete.remainingMs).toBe(0);
+    expect(reduceRun(complete, { type: 'tick', ms: 5000 }).phase).toBe('complete');
     const next = reduceRun(complete, { type: 'start' });
     expect(next.phase).toBe('intro');
     expect(next.level).toBe(2);
@@ -92,15 +79,15 @@ describe('run phase machine', () => {
   it('goes from a 100% Circle Drawer attempt through level complete to the passed screen', () => {
     let state = playThroughIntro();
     state = reduceRun(state, { type: 'goal' });
-    state = reduceRun(state, { type: 'tick', ms: COMPLETE_HOLD_MS });
+    state = reduceRun(state, { type: 'start' });
     state = reduceRun(state, { type: 'tick', ms: INTRO_MS });
     state = reduceRun(state, { type: 'goal' });
-    state = reduceRun(state, { type: 'tick', ms: COMPLETE_HOLD_MS });
+    state = reduceRun(state, { type: 'start' });
     state = reduceRun(state, { type: 'tick', ms: INTRO_MS });
     expect(state.level).toBe(3);
     state = reduceRun(state, { type: 'attempt', accuracy: 100 });
     expect(state.phase).toBe('complete');
-    state = reduceRun(state, { type: 'tick', ms: COMPLETE_HOLD_MS });
+    state = reduceRun(state, { type: 'start' });
     expect(state.phase).toBe('passed');
   });
 

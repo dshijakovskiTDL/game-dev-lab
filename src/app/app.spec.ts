@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { App } from './app';
 import { CLIPBOARD_MESSAGE, COPY_SUCCESS, SNAKE_LOSS } from './copy/copy';
-import { COMPLETE_HOLD_MS, CUTOFF_HOLD_MS, INTRO_MS } from './run/run';
+import { CUTOFF_HOLD_MS, INTRO_MS } from './run/run';
 import { RunStore } from './run/run-store';
 
 async function setup() {
@@ -70,14 +70,17 @@ describe('screen wiring', () => {
     expect(document.activeElement?.textContent).toContain(SNAKE_LOSS);
   });
 
-  it('holds the level-complete screen, then opens the next intro', async () => {
+  it('waits on the level-complete screen until the player continues to the next intro', async () => {
     const { fixture, run, root } = await setup();
     run.dispatch({ type: 'start' });
     run.dispatch({ type: 'tick', ms: INTRO_MS });
     run.dispatch({ type: 'goal' });
     fixture.detectChanges();
     expect(text(root)).toContain('Snake complete!');
-    run.dispatch({ type: 'tick', ms: COMPLETE_HOLD_MS });
+    run.dispatch({ type: 'tick', ms: 5000 });
+    fixture.detectChanges();
+    expect(run.phase()).toBe('complete');
+    run.dispatch({ type: 'start' });
     fixture.detectChanges();
     expect(run.phase()).toBe('intro');
     expect(run.level()).toBe(2);
