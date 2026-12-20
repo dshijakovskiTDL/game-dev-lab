@@ -16,6 +16,10 @@ and this project uses [Semantic Versioning](https://semver.org/).
 - Small screens fill the viewport with the screen, and Snake shows a d-pad during play.
 - On phones, the first tap goes fullscreen and hides the browser toolbar before the run starts, and GameDevLab can be added to the home screen to open fullscreen in landscape.
 
+### Changed
+
+- The portrait prompt reads "Tap to rotate the screen and play".
+
 ### Fixed
 
 - The pause menu covers the screen only, so the cabinet stays visible around it.

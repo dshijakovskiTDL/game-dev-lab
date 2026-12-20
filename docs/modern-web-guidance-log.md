@@ -720,3 +720,12 @@ Append one entry per consultation. Be honest about misses: "returned nothing rel
 - **What it changed**: `.d-progress .bar` inline size 22 → 28.6 units of `--su` (30% wider), block size `0.45rem` → `0.6rem` (about 2.4px taller). The bar is decorative status, not a touch target, so no 44px minimum applies. It stays a native `<progress>` with its existing track and fill pseudo-elements.
 - **Would I have done this anyway?**: yes. The size was the request.
 - **Verdict**: neutral
+
+### 2026-12-20: Portrait prompt copy for fullscreen tap
+
+- **Context**: milestone 1 follow-up, [PR #18](https://github.com/dshijakovskiTDL/game-dev-lab/pull/18), branch `feat/shell-tooling`
+- **Queries**: `tap to enter fullscreen orientation lock prompt` → persistent-top-layer-ui, natural-interactions, web-components (no guide covered fullscreen copy or orientation-lock prompts).
+- **Retrieved**: none
+- **What it changed**: copy only. The portrait prompt in `src/app/app.html` now reads "Tap to rotate the screen and play". The tap runs `requestFullscreen` and then `screen.orientation.lock('landscape')`, which works on Android Chrome. iOS Safari supports neither, so the wording is wrong there.
+- **Would I have done this anyway?**: yes, the copy was the request.
+- **Verdict**: neutral
