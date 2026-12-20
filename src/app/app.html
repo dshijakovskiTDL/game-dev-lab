@@ -2,6 +2,20 @@
 <button type="button" class="drift-toggle" (click)="toggleDrift()">
   {{ driftOn() ? 'Pause background' : 'Play background' }}
 </button>
+@if (devMode) {
+  <div class="dev-level-override" role="group" aria-label="Dev start level">
+    <span class="dev-level-label">Dev start:</span>
+    <button type="button" [attr.aria-pressed]="devStartLevel() === 1" (click)="setDevStartLevel(1)">
+      L1 Snake
+    </button>
+    <button type="button" [attr.aria-pressed]="devStartLevel() === 2" (click)="setDevStartLevel(2)">
+      L2 Flappy
+    </button>
+    <button type="button" [attr.aria-pressed]="devStartLevel() === 3" (click)="setDevStartLevel(3)">
+      L3 Circle
+    </button>
+  </div>
+}
 
 <div class="cab b-cab" [attr.data-theme]="theme()">
   <header class="b-marquee deco">
@@ -72,10 +86,11 @@
     <div class="bezel wrap">
       <section
         class="screen b-screen d-screen"
-        [class.is-celebrating]="snakeCelebrating()"
+        [class.is-celebrating]="celebrating()"
         [style.--scan-period]="scanPeriod()"
         [style.--scan-offset]="scanOffset()"
         aria-label="Screen"
+        (pointerdown)="onScreenPointerDown($event)"
         #screenWell
       >
         <div class="playfield" [class.is-hidden]="!showPlay()">
@@ -88,8 +103,18 @@
                 (progressChange)="onMinigameProgress($event)"
                 (won)="onMinigameWon()"
                 (lost)="onMinigameLost($event)"
-                (celebratingChange)="snakeCelebrating.set($event)"
+                (celebratingChange)="celebrating.set($event)"
                 (gridChange)="onSnakeGrid($event)"
+              />
+            } @else if (run.minigame() === 'flappy') {
+              <app-flappy-minigame
+                #flappyGame
+                [layout]="layout()"
+                [frozen]="!run.playing()"
+                (progressChange)="onMinigameProgress($event)"
+                (won)="onMinigameWon()"
+                (lost)="onMinigameLost($event)"
+                (celebratingChange)="celebrating.set($event)"
               />
             } @else {
               <app-placeholder-minigame [minigame]="run.minigame()" [frozen]="!run.playing()" />
@@ -266,14 +291,6 @@
                   </h1>
                 </div>
               }
-            }
-            @if (run.phase() === 'intro' && layout() === 'small') {
-              <button
-                type="button"
-                class="story-hit"
-                aria-label="Skip"
-                (click)="confirm()"
-              ></button>
             }
             @if (prompt()) {
               @if (layout() === 'small') {

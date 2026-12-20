@@ -6,6 +6,7 @@ import {
   effect,
   ElementRef,
   inject,
+  isDevMode,
   signal,
   viewChild,
 } from '@angular/core';
@@ -25,9 +26,11 @@ import {
 import { DpadGesture } from './input/dpad-gesture';
 import { mapKey, type Direction } from './input/input';
 import { resolveLayout, type LayoutKind } from './layout/layout';
+import { FlappyMinigame } from './minigame/flappy/flappy-minigame';
 import { PlaceholderMinigame } from './minigame/placeholder-minigame';
 import { scanlineOffset } from './minigame/snake/snake';
 import { SnakeMinigame, type SnakeGrid } from './minigame/snake/snake-minigame';
+import type { LevelNumber } from './run/run';
 import { RunStore } from './run/run-store';
 
 type Theme = 'cherry' | 'bubble' | 'lagoon';
@@ -39,7 +42,7 @@ const FAVICON_BY_THEME: Record<Theme, string> = {
 };
 
 @Component({
-  imports: [NgOptimizedImage, PlaceholderMinigame, SnakeMinigame],
+  imports: [FlappyMinigame, NgOptimizedImage, PlaceholderMinigame, SnakeMinigame],
   selector: 'app-root',
   templateUrl: './app.html',
   styleUrl: './app.css',
@@ -54,12 +57,14 @@ export class App {
   readonly run = inject(RunStore);
   readonly layout = signal<LayoutKind>('cabinet');
   readonly theme = signal<Theme>('cherry');
+  readonly devMode = isDevMode();
+  readonly devStartLevel = signal<LevelNumber>(1);
   readonly stickDir = signal<string | null>(null);
   readonly confirmOpen = signal(false);
   readonly confirmFailed = signal(false);
   readonly driftOn = signal(true);
   readonly faceDown = signal<'A' | 'B' | null>(null);
-  readonly snakeCelebrating = signal(false);
+  readonly celebrating = signal(false);
   private readonly snakeScan = signal<{ period: number; offset: number } | null>(null);
   private readonly activeSnakeScan = computed(() =>
     this.snakeOnScreen() ? this.snakeScan() : null,
@@ -83,6 +88,7 @@ export class App {
   private readonly pauseDialog = viewChild<ElementRef<HTMLDialogElement>>('pauseDialog');
   private readonly screenWell = viewChild<ElementRef<HTMLElement>>('screenWell');
   private readonly snakeGame = viewChild<SnakeMinigame>('snakeGame');
+  private readonly flappyGame = viewChild<FlappyMinigame>('flappyGame');
   private readonly heading = viewChild<ElementRef<HTMLElement>>('screenHeading');
   private readonly continueButton = viewChild<ElementRef<HTMLButtonElement>>('continueButton');
   private readonly confirmButton = viewChild<ElementRef<HTMLButtonElement>>('confirmButton');
@@ -115,6 +121,9 @@ export class App {
 
   constructor() {
     afterNextRender(() => {
+      if (this.devMode) {
+        this.readDevLevelParam();
+      }
       this.syncLayout();
       this.document.documentElement.removeAttribute('data-boot');
       this.document.defaultView?.addEventListener('resize', () => {
@@ -128,7 +137,7 @@ export class App {
       const tick = this.document.defaultView?.setInterval(() => {
         const phase = this.run.phase();
         const remaining = this.run.state().remainingMs;
-        if (phase === 'intro' || phase === 'complete' || (phase === 'play' && remaining > 0)) {
+        if (phase === 'intro' || (phase === 'play' && remaining > 0)) {
           this.run.dispatch({ type: 'tick', ms: 100 });
         }
       }, 100);
@@ -198,7 +207,32 @@ export class App {
       this.run.dispatch({ type: 'startOver' });
       return;
     }
-    this.run.dispatch({ type: 'start' });
+    this.run.dispatch({
+      type: 'start',
+      level: phase === 'start' && this.devMode ? this.devStartLevel() : undefined,
+    });
+  }
+
+  setDevStartLevel(level: LevelNumber): void {
+    if (!this.devMode) {
+      return;
+    }
+    this.devStartLevel.set(level);
+  }
+
+  private readDevLevelParam(): void {
+    const search = this.document.defaultView?.location.search;
+    if (!search) {
+      return;
+    }
+    const raw = new URLSearchParams(search).get('level')?.toLowerCase();
+    if (raw === '1' || raw === 'snake') {
+      this.devStartLevel.set(1);
+    } else if (raw === '2' || raw === 'flappy') {
+      this.devStartLevel.set(2);
+    } else if (raw === '3' || raw === 'circle') {
+      this.devStartLevel.set(3);
+    }
   }
 
   pause(): void {
@@ -308,13 +342,23 @@ export class App {
   }
 
   onMinigameWon(): void {
-    this.snakeCelebrating.set(false);
+    this.celebrating.set(false);
     this.run.dispatch({ type: 'goal' });
   }
 
   onMinigameLost(lossLine: string): void {
-    this.snakeCelebrating.set(false);
+    this.celebrating.set(false);
     this.run.dispatch({ type: 'lost' }, { lossLine });
+  }
+
+  onScreenPointerDown(event: PointerEvent): void {
+    if (this.layout() !== 'small' || this.run.minigame() !== 'flappy' || !this.run.playing()) {
+      return;
+    }
+    if (event.target instanceof Element && event.target.closest('.d-mark-btn')) {
+      return;
+    }
+    this.flappyGame()?.flap();
   }
 
   clearPad(): void {
@@ -380,6 +424,7 @@ export class App {
     } else {
       event.preventDefault();
       this.faceDown.set(Math.random() < 0.5 ? 'A' : 'B');
+      this.flappyGame()?.flap();
     }
   }
 

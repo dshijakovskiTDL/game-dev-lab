@@ -32,13 +32,7 @@ const DIRECTION_KEYS: Record<string, Direction> = {
   D: 'right',
 };
 
-const CONFIRM_PHASES: ReadonlySet<RunPhase> = new Set([
-  'start',
-  'intro',
-  'complete',
-  'loss',
-  'passed',
-]);
+const CONFIRM_PHASES: ReadonlySet<RunPhase> = new Set(['start', 'complete', 'loss', 'passed']);
 
 export function mapKey(key: string, repeat: boolean, context: InputContext): MappedInput | null {
   if (repeat) {
@@ -59,7 +53,11 @@ export function mapKey(key: string, repeat: boolean, context: InputContext): Map
     return null;
   }
 
-  if ((key === 'Enter' || key === ' ') && CONFIRM_PHASES.has(context.phase)) {
+  if (key === 'Enter' && CONFIRM_PHASES.has(context.phase)) {
+    return { kind: 'confirm' };
+  }
+
+  if (key === ' ' && CONFIRM_PHASES.has(context.phase) && context.phase !== 'loss') {
     return { kind: 'confirm' };
   }
 

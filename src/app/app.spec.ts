@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { App } from './app';
 import { CLIPBOARD_MESSAGE, COPY_SUCCESS, SNAKE_LOSS } from './copy/copy';
-import { COMPLETE_HOLD_MS, CUTOFF_HOLD_MS, INTRO_MS } from './run/run';
+import { CUTOFF_HOLD_MS, INTRO_MS } from './run/run';
 import { RunStore } from './run/run-store';
 
 async function setup() {
@@ -34,10 +34,13 @@ describe('screen wiring', () => {
     expect(text(root)).toContain('Eat 5 apples to survive');
   });
 
-  it('Start skips the rest of the level intro', async () => {
+  it('waits out the level intro countdown even when Start is pressed', async () => {
     const { fixture, run } = await setup();
     run.dispatch({ type: 'start' });
     run.dispatch({ type: 'start' });
+    fixture.detectChanges();
+    expect(run.phase()).toBe('intro');
+    run.dispatch({ type: 'tick', ms: INTRO_MS });
     fixture.detectChanges();
     expect(run.phase()).toBe('play');
   });
@@ -45,7 +48,7 @@ describe('screen wiring', () => {
   it('opens the pause menu from play and focuses Continue', async () => {
     const { fixture, run, root } = await setup();
     run.dispatch({ type: 'start' });
-    run.dispatch({ type: 'start' });
+    run.dispatch({ type: 'tick', ms: INTRO_MS });
     run.dispatch({ type: 'pause' });
     fixture.detectChanges();
     await fixture.whenStable();
@@ -59,7 +62,7 @@ describe('screen wiring', () => {
   it('shows the loss screen with the heading focused and Restart prompt', async () => {
     const { fixture, run, root } = await setup();
     run.dispatch({ type: 'start' });
-    run.dispatch({ type: 'start' });
+    run.dispatch({ type: 'tick', ms: INTRO_MS });
     run.dispatch({ type: 'lost' }, { lossLine: SNAKE_LOSS });
     fixture.detectChanges();
     expect(text(root)).toContain(SNAKE_LOSS);
@@ -67,14 +70,17 @@ describe('screen wiring', () => {
     expect(document.activeElement?.textContent).toContain(SNAKE_LOSS);
   });
 
-  it('holds the level-complete screen, then opens the next intro', async () => {
+  it('waits on the level-complete screen until the player continues to the next intro', async () => {
     const { fixture, run, root } = await setup();
     run.dispatch({ type: 'start' });
-    run.dispatch({ type: 'start' });
+    run.dispatch({ type: 'tick', ms: INTRO_MS });
     run.dispatch({ type: 'goal' });
     fixture.detectChanges();
     expect(text(root)).toContain('Snake complete!');
-    run.dispatch({ type: 'tick', ms: COMPLETE_HOLD_MS });
+    run.dispatch({ type: 'tick', ms: 5000 });
+    fixture.detectChanges();
+    expect(run.phase()).toBe('complete');
+    run.dispatch({ type: 'start' });
     fixture.detectChanges();
     expect(run.phase()).toBe('intro');
     expect(run.level()).toBe(2);
@@ -102,13 +108,13 @@ describe('screen wiring', () => {
   it('leaves the cutoff screen with no way out', async () => {
     const { fixture, run, root } = await setup();
     run.dispatch({ type: 'start' });
-    run.dispatch({ type: 'start' });
+    run.dispatch({ type: 'tick', ms: INTRO_MS });
     run.dispatch({ type: 'goal' });
     run.dispatch({ type: 'start' });
-    run.dispatch({ type: 'start' });
+    run.dispatch({ type: 'tick', ms: INTRO_MS });
     run.dispatch({ type: 'goal' });
     run.dispatch({ type: 'start' });
-    run.dispatch({ type: 'start' });
+    run.dispatch({ type: 'tick', ms: INTRO_MS });
     for (let i = 0; i < 5; i += 1) {
       run.dispatch({ type: 'attempt', accuracy: 40 });
     }
@@ -129,7 +135,7 @@ describe('screen wiring', () => {
     });
     const { fixture, run, root } = await setup();
     run.dispatch({ type: 'start' });
-    run.dispatch({ type: 'start' });
+    run.dispatch({ type: 'tick', ms: INTRO_MS });
     run.dispatch({ type: 'pause' });
     fixture.detectChanges();
     await fixture.componentInstance.giveA();
@@ -207,5 +213,26 @@ describe('screen wiring', () => {
     const second = await setup();
     expect(second.run.phase()).toBe('start');
     expect(text(second.root)).toContain("Daniel couldn't decide on a game");
+  });
+
+  it('mounts Flappy Potato on Intermediate play and hides the jump prompt after Space', async () => {
+    const { fixture, root, run } = await setup();
+    run.dispatch({ type: 'start' });
+    run.dispatch({ type: 'tick', ms: INTRO_MS });
+    run.dispatch({ type: 'goal' });
+    run.dispatch({ type: 'start' });
+    run.dispatch({ type: 'tick', ms: INTRO_MS });
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(run.minigame()).toBe('flappy');
+    expect(run.phase()).toBe('play');
+    const wait = root.querySelector('.flappy-wait');
+    expect(wait?.textContent.trim()).toBe('Press SPACE to jump');
+    expect(wait?.hasAttribute('hidden')).toBe(false);
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true }));
+    fixture.detectChanges();
+    expect(wait?.hasAttribute('hidden')).toBe(true);
   });
 });

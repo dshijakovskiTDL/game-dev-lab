@@ -26,10 +26,20 @@ describe('input mapping', () => {
     expect(mapKey(' ', false, playSnake)).toBeNull();
   });
 
-  it('maps Enter and Space to confirm on idle screens', () => {
+  it('maps Enter and Space to confirm on idle screens, but only Enter on loss screens', () => {
     const start: InputContext = { ...playSnake, phase: 'start' };
     expect(mapKey('Enter', false, start)).toEqual({ kind: 'confirm' });
     expect(mapKey(' ', false, start)).toEqual({ kind: 'confirm' });
+
+    const loss: InputContext = { ...playSnake, phase: 'loss', minigame: 'flappy' };
+    expect(mapKey('Enter', false, loss)).toEqual({ kind: 'confirm' });
+    expect(mapKey(' ', false, loss)).toBeNull();
+  });
+
+  it('ignores Enter and Space during the level intro countdown', () => {
+    const intro: InputContext = { ...playSnake, phase: 'intro' };
+    expect(mapKey('Enter', false, intro)).toBeNull();
+    expect(mapKey(' ', false, intro)).toBeNull();
   });
 
   it('maps Esc to pause only during play', () => {

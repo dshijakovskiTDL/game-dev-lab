@@ -1,5 +1,4 @@
 export const INTRO_MS = 5000;
-export const COMPLETE_HOLD_MS = 2000;
 export const CUTOFF_HOLD_MS = 2000;
 export const CIRCLE_ATTEMPTS = 5;
 
@@ -18,7 +17,7 @@ export interface RunState {
 }
 
 export type RunEvent =
-  | { type: 'start' }
+  | { type: 'start'; level?: LevelNumber }
   | { type: 'tick'; ms: number }
   | { type: 'pause' }
   | { type: 'continue' }
@@ -77,21 +76,14 @@ export function reduceRun(state: RunState, event: RunEvent): RunState {
   switch (event.type) {
     case 'start':
       if (state.phase === 'start') {
-        return intro(1);
-      }
-      if (state.phase === 'intro') {
-        return play(state);
+        return intro(event.level ?? 1);
       }
       if (state.phase === 'complete') {
         return afterComplete(state);
       }
       return state;
     case 'tick': {
-      if (
-        state.phase !== 'intro' &&
-        state.phase !== 'complete' &&
-        !(state.phase === 'play' && state.remainingMs > 0)
-      ) {
+      if (state.phase !== 'intro' && !(state.phase === 'play' && state.remainingMs > 0)) {
         return state;
       }
       const remainingMs = Math.max(0, state.remainingMs - event.ms);
@@ -100,9 +92,6 @@ export function reduceRun(state: RunState, event: RunEvent): RunState {
       }
       if (state.phase === 'intro') {
         return play({ ...state, remainingMs: 0 });
-      }
-      if (state.phase === 'complete') {
-        return afterComplete({ ...state, remainingMs: 0 });
       }
       return { ...state, phase: 'cutoff', remainingMs: 0 };
     }
@@ -126,7 +115,7 @@ export function reduceRun(state: RunState, event: RunEvent): RunState {
       if (state.phase !== 'play' || LEVELS[state.level].minigame === 'circle') {
         return state;
       }
-      return { ...state, phase: 'complete', remainingMs: COMPLETE_HOLD_MS, progress: 1 };
+      return { ...state, phase: 'complete', remainingMs: 0, progress: 1 };
     case 'lost':
       if (state.phase !== 'play' || LEVELS[state.level].minigame === 'circle') {
         return state;
@@ -146,7 +135,7 @@ export function reduceRun(state: RunState, event: RunEvent): RunState {
         return {
           ...state,
           phase: 'complete',
-          remainingMs: COMPLETE_HOLD_MS,
+          remainingMs: 0,
           attempts,
           bestAccuracy: 100,
           progress: 1,
