@@ -56,7 +56,7 @@ describe('screen wiring', () => {
     expect(document.activeElement?.textContent).toContain('Continue');
   });
 
-  it('shows the loss screen with Restart focused copy', async () => {
+  it('shows the loss screen with the heading focused and Restart prompt', async () => {
     const { fixture, run, root } = await setup();
     run.dispatch({ type: 'start' });
     run.dispatch({ type: 'start' });
@@ -64,7 +64,7 @@ describe('screen wiring', () => {
     fixture.detectChanges();
     expect(text(root)).toContain(SNAKE_LOSS);
     expect(text(root)).toContain('Restart');
-    expect(document.activeElement?.textContent).toContain('Restart');
+    expect(document.activeElement?.textContent).toContain(SNAKE_LOSS);
   });
 
   it('holds the level-complete screen, then opens the next intro', async () => {

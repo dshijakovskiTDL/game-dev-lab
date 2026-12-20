@@ -82,7 +82,6 @@ export class App {
   private readonly heading = viewChild<ElementRef<HTMLElement>>('screenHeading');
   private readonly continueButton = viewChild<ElementRef<HTMLButtonElement>>('continueButton');
   private readonly confirmButton = viewChild<ElementRef<HTMLButtonElement>>('confirmButton');
-  private readonly restartButton = viewChild<ElementRef<HTMLButtonElement>>('restartButton');
   private lastPhase = this.run.phase();
   private lastConfirmOpen = false;
   private startTapWentFullscreen = false;
@@ -176,9 +175,7 @@ export class App {
       if (phase !== this.lastPhase) {
         this.lastPhase = phase;
         queueMicrotask(() => {
-          if (phase === 'loss') {
-            this.restartButton()?.nativeElement.focus();
-          } else if (phase !== 'pause' && phase !== 'play') {
+          if (phase !== 'pause' && phase !== 'play') {
             this.heading()?.nativeElement.focus();
           }
         });

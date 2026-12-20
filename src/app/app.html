@@ -252,14 +252,6 @@
               @case ('loss') {
                 <div class="story-copy">
                   <h1 tabindex="-1" #screenHeading>{{ lossHeading() }}</h1>
-                  <button
-                    type="button"
-                    class="story-restart"
-                    #restartButton
-                    (click)="restart(); $event.stopPropagation()"
-                  >
-                    Restart
-                  </button>
                 </div>
               }
               @case ('passed') {

@@ -329,13 +329,13 @@ html[data-layout='small'][data-minigame='snake'][data-overlay-open] .touch {
   display: grid;
 }
 html[data-layout='small'] .d-pad {
-  inline-size: clamp(7.5rem, 38cqb, 9.5rem);
-  block-size: clamp(7.5rem, 38cqb, 9.5rem);
+  inline-size: clamp(6.5rem, 32cqb, 8rem);
+  block-size: clamp(6.5rem, 32cqb, 8rem);
 }
 html[data-layout='small'] .d-pad button {
-  inline-size: 52px;
-  block-size: 52px;
-  font-size: 1.35rem;
+  inline-size: 44px;
+  block-size: 44px;
+  font-size: 1.2rem;
 }
 html[data-layout='small'] .d-pad .knob {
   inline-size: 27.5%;

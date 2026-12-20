@@ -19,6 +19,7 @@ and this project uses [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- The loss screen restarts via the "Press ENTER / ANYWHERE to Restart" prompt without a separate Restart button.
 - The portrait prompt reads "Tap to rotate the screen and play".
 
 ### Fixed
