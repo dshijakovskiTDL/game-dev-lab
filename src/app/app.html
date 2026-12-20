@@ -128,7 +128,9 @@
               <span class="knob" aria-hidden="true"></span>
               <button
                 type="button"
+                data-dir="up"
                 aria-label="Up"
+                [class.is-down]="stickDir() === 'up'"
                 (pointerdown)="onPad('up')"
                 (pointerup)="clearPad()"
               >
@@ -136,7 +138,9 @@
               </button>
               <button
                 type="button"
+                data-dir="left"
                 aria-label="Left"
+                [class.is-down]="stickDir() === 'left'"
                 (pointerdown)="onPad('left')"
                 (pointerup)="clearPad()"
               >
@@ -144,7 +148,9 @@
               </button>
               <button
                 type="button"
+                data-dir="right"
                 aria-label="Right"
+                [class.is-down]="stickDir() === 'right'"
                 (pointerdown)="onPad('right')"
                 (pointerup)="clearPad()"
               >
@@ -152,7 +158,9 @@
               </button>
               <button
                 type="button"
+                data-dir="down"
                 aria-label="Down"
+                [class.is-down]="stickDir() === 'down'"
                 (pointerdown)="onPad('down')"
                 (pointerup)="clearPad()"
               >

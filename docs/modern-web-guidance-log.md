@@ -702,3 +702,12 @@ Append one entry per consultation. Be honest about misses: "returned nothing rel
 - **What it changed**: nothing from the guides. Added `data-boot="loading"` on `<html>` and a `.boot-screen` (`role="status"`, `aria-live="polite"`) in `src/index.html` with a pixelated `VT323` "GameDevLab is starting..." label on `#24102a` (blinking only under `prefers-reduced-motion: no-preference`), hidden once `afterNextRender` resolves `data-layout`.
 - **Would I have done this anyway?**: yes.
 - **Verdict**: miss
+
+### 2026-12-20: Snake d-pad arrows stacked in a corner
+
+- **Context**: milestone 1 follow-up, [PR #18](https://github.com/dshijakovskiTDL/game-dev-lab/pull/18), branch `feat/shell-tooling`
+- **Queries**: none. This was a markup bug: the d-pad buttons lacked the `data-dir` attributes their positioning CSS selects on, so all four arrows stacked at the top-left.
+- **Retrieved**: none
+- **What it changed**: nothing from the guides. Added `data-dir` and the `is-down` pressed class to each d-pad button, matching the prototype. The buttons keep their 44px minimum and `aria-label`s.
+- **Would I have done this anyway?**: yes.
+- **Verdict**: miss
