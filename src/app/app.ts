@@ -64,7 +64,6 @@ export class App {
   readonly stickDir = signal<string | null>(null);
   readonly confirmOpen = signal(false);
   readonly confirmFailed = signal(false);
-  readonly driftOn = signal(true);
   readonly faceDown = signal<'A' | 'B' | null>(null);
   readonly celebrating = signal(false);
   private readonly snakeScan = signal<{ period: number; offset: number } | null>(null);
@@ -150,10 +149,6 @@ export class App {
         this.syncLayout();
         this.placePauseDialog();
       });
-      const reduce = this.document.defaultView?.matchMedia(
-        '(prefers-reduced-motion: reduce)',
-      ).matches;
-      this.driftOn.set(!reduce);
       const tick = this.document.defaultView?.setInterval(() => {
         if (this.standby()) {
           return;
@@ -329,10 +324,6 @@ export class App {
     this.theme.set(theme);
     this.writeDataset('theme', theme);
     this.syncFavicon(theme);
-  }
-
-  toggleDrift(): void {
-    this.driftOn.update((on) => !on);
   }
 
   onPad(dir: Direction): void {

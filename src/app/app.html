@@ -1,7 +1,8 @@
-<div class="drift" [class.is-on]="driftOn()" aria-hidden="true"></div>
-<button type="button" class="drift-toggle" (click)="toggleDrift()">
-  {{ driftOn() ? 'Pause background' : 'Play background' }}
-</button>
+<div class="arcade-bg" aria-hidden="true">
+  <div class="arcade-bg-stars"></div>
+  <div class="arcade-bg-floor"><div class="arcade-bg-grid"></div></div>
+  <div class="arcade-bg-horizon"></div>
+</div>
 @if (devMode) {
   <div class="dev-level-override" role="group" aria-label="Dev start level">
     @if (!devToolbarHidden()) {

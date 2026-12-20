@@ -92,16 +92,6 @@
   inherits: true;
   initial-value: #5c0c14;
 }
-@property --drift {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: #f6c2c6;
-}
-@property --drift-deep {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: #e07a82;
-}
 @property --menu-bg {
   syntax: '<color>';
   inherits: true;
@@ -429,9 +419,7 @@ body {
   --hud-accent: #ffb3b8;
   --bar: #ff3440;
   --bar-track: #5c0c14;
-  --drift: #f6c2c6;
-  --drift-deep: #e07a82;
-  background: var(--drift);
+  background: #120408;
   --scene-bg: transparent;
   --scene-hole: #120e38;
   --scene-grid: transparent;
@@ -456,8 +444,8 @@ body {
   transition-property:
     --shell-top, --shell-mid, --shell-bottom, --ink, --btn, --btn-ink, --btn-down, --well,
     --stick-well, --speaker, --glass-rim, --glass-hi, --glass-mid, --glass-lo, --hud-accent, --bar,
-    --bar-track, --drift, --drift-deep, --menu-bg, --menu-fg, --menu-hi-bg, --menu-hi-fg,
-    --scene-fg, --scene-accent, --scene-accent-2, --scene-text, --scene-hole;
+    --bar-track, --menu-bg, --menu-fg, --menu-hi-bg, --menu-hi-fg, --scene-fg, --scene-accent,
+    --scene-accent-2, --scene-text, --scene-hole;
   transition-duration: 0.45s;
   transition-timing-function: ease;
 }
@@ -487,8 +475,6 @@ html[data-theme='bubble'] body {
   --scene-text: #e7f8ff;
   --flappy-grass: #5ad4ff;
   --flappy-grass-ink: #120e38;
-  --drift: #b7cff8;
-  --drift-deep: #7f9fe0;
 }
 html[data-theme='lagoon'] body {
   --shell-top: #12685c;
@@ -516,8 +502,6 @@ html[data-theme='lagoon'] body {
   --scene-text: #e8fff8;
   --flappy-grass: #7dffe8;
   --flappy-grass-ink: #041c18;
-  --drift: #b7ebe4;
-  --drift-deep: #5aada0;
 }
 .b-body {
   display: grid;
@@ -1372,41 +1356,120 @@ html[data-overlay-open] .touch {
   }
 }
 
-.drift {
+.arcade-bg {
+  --horizon: 64%;
+  --grid: var(--scene-fg);
+  --line: color-mix(in oklab, var(--scene-fg) 55%, white);
   position: fixed;
   inset: 0;
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
-  background: linear-gradient(to bottom var(--in-oklab), var(--drift), var(--drift-deep));
+  background:
+    radial-gradient(
+      80% 30% at 50% var(--horizon),
+      color-mix(in oklab, var(--grid) 18%, transparent),
+      transparent
+    ),
+    linear-gradient(
+      to bottom var(--in-oklab),
+      color-mix(in oklab, var(--glass-rim) 80%, black),
+      color-mix(in oklab, var(--shell-mid) 60%, black) var(--horizon)
+    );
 }
-.drift::after {
+.arcade-bg-stars {
+  position: absolute;
+  inset: 0 0 calc(100% - var(--horizon));
+  --star: var(--scene-text);
+  --star-tint: color-mix(in oklab, var(--grid) 70%, white);
+  --star-warm: var(--scene-accent);
+  background-image:
+    radial-gradient(circle at 23px 41px, var(--star) 0.4px, transparent 0.9px),
+    radial-gradient(circle at 71px 12px, var(--star-tint) 0.4px, transparent 0.9px),
+    radial-gradient(circle at 118px 77px, var(--star) 0.6px, transparent 1.1px),
+    radial-gradient(circle at 39px 133px, var(--star-warm) 0.4px, transparent 0.9px),
+    radial-gradient(circle at 161px 58px, var(--star) 0.3px, transparent 0.8px),
+    radial-gradient(circle at 204px 141px, var(--star-tint) 0.6px, transparent 1.1px),
+    radial-gradient(circle at 288px 33px, var(--star) 0.4px, transparent 0.9px);
+  background-size:
+    97px 89px,
+    151px 127px,
+    211px 173px,
+    263px 199px,
+    331px 241px,
+    409px 307px,
+    467px 353px;
+  mask-image: linear-gradient(to bottom, black 55%, transparent);
+  opacity: 0.45;
+}
+.arcade-bg-floor {
+  position: absolute;
+  inset: var(--horizon) 0 0;
+  overflow: hidden;
+  perspective: 260px;
+  perspective-origin: 50% 0;
+}
+.arcade-bg-floor::before {
   content: '';
   position: absolute;
-  inset: -20%;
-  background-image:
-    radial-gradient(circle, rgb(255 255 255 / 0.9) 0 3px, transparent 8px),
-    radial-gradient(circle, rgb(255 255 255 / 0.55) 0 2px, transparent 5px);
-  background-size:
-    150px 150px,
-    96px 96px;
-  background-position:
-    0 0,
-    40px 60px;
+  inset: 0;
+  --row: color-mix(in oklab, var(--grid) 80%, transparent);
+  /* Row offsets are the projections of every 30px cell edge under this perspective and the grid's rotateX(70deg). */
+  background: linear-gradient(
+    to bottom,
+    transparent 12px,
+    var(--row) 0 13px,
+    transparent 0 26px,
+    var(--row) 0 27px,
+    transparent 0 46px,
+    var(--row) 0 47px,
+    transparent 0 72px,
+    var(--row) 0 73px,
+    transparent 0 112px,
+    var(--row) 0 113px,
+    transparent 0 176px,
+    var(--row) 0 177px,
+    transparent 0 298px,
+    var(--row) 0 299px,
+    transparent 0 619px,
+    var(--row) 0 620px,
+    transparent 0
+  );
+  filter: drop-shadow(0 0 3px color-mix(in oklab, var(--grid) 60%, transparent));
+}
+.arcade-bg-grid {
+  --cell: 120px;
+  position: absolute;
+  inset: 0 -750% auto;
+  block-size: 960px;
+  transform-origin: 50% 0;
+  transform: rotateX(70deg) scale(0.25);
+  background: linear-gradient(to right, var(--grid) 0 2.4px, transparent 0) center 0 / var(--cell)
+    100%;
+  filter: drop-shadow(0 0 6px color-mix(in oklab, var(--grid) 45%, transparent));
+}
+.arcade-bg-horizon {
+  position: absolute;
+  inset-inline: 0;
+  top: var(--horizon);
+  block-size: 2px;
+  translate: 0 -50%;
+  background: var(--line);
+  box-shadow:
+    0 0 4px var(--line),
+    0 0 14px color-mix(in oklab, var(--grid) 45%, transparent);
+}
+@media (forced-colors: active) {
+  .arcade-bg {
+    background: Canvas;
+  }
+  .arcade-bg > * {
+    display: none;
+  }
 }
 .cab {
   position: relative;
   z-index: 1;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .drift.is-on::after {
-    animation: drift 28s linear infinite;
-  }
-}
-@keyframes drift {
-  to {
-    translate: -120px -160px;
-  }
 }
 .d-themes {
   position: absolute;
@@ -1841,32 +1904,6 @@ html[data-confirm-open] .pause-confirm {
   padding: 0 !important;
   border: 0 !important;
   white-space: nowrap !important;
-}
-
-.drift-toggle {
-  position: fixed;
-  z-index: 6;
-  left: max(0.75rem, env(safe-area-inset-left, 0px));
-  bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));
-  min-inline-size: 24px;
-  min-block-size: 24px;
-  padding: 0.35rem 0.7rem;
-  border: 0;
-  border-radius: 999px;
-  background: rgb(20 12 40 / 0.55);
-  color: #fff5f5;
-  font:
-    1rem/1.2 'VT323',
-    monospace;
-}
-@media (pointer: coarse) {
-  .drift-toggle {
-    min-block-size: 44px;
-    min-inline-size: 44px;
-  }
-}
-html[data-layout='small'] .drift-toggle {
-  display: none;
 }
 
 .dev-level-override {

@@ -19,6 +19,23 @@ Append one entry per consultation. Be honest about misses: "returned nothing rel
 
 ## Entries
 
+### 2026-12-20: Arcade grid background (prototyped, then shipped "Grid horizon")
+
+- **Context**: Folded the "Grid horizon" variant into `src/styles.css` as `.arcade-bg`, with 1px grid lines, a subtler glow, and a static starry sky made of layered `radial-gradient` dots with co-prime tile sizes so the pattern does not visibly repeat
+- **Queries**: none new; reused the `visual-effects` and `color` guides retrieved for the prototype below
+- **What it changed**: The stars are gradient-only dots, the stated pattern technique ("Many patterns can be created via CSS gradients + hard stops"). The forced-colors fallback carried over from the prototype.
+- **Would I have done this anyway?**: yes
+- **Verdict**: neutral
+
+### 2026-12-20: Prototype solid arcade backgrounds matching the cabinet theme
+
+- **Context**: Prototyping solid arcade background variants (`?variant=A|B|C|D`) to replace the drifting dot background
+- **Queries**: `css background gradients` → `visual-effects`, `custom-text-decorations`, `reduce-style-repetition`, `progress-ring`, `shaped-cutouts`, `visually-texture-content`, `teaser`, `css`, `scrollability-affordance-hints`, `complex-shapes`; `color theme styling` → `browser-ui-theming`, `dark-mode`, `component-specific-light-dark-theme`, `dark-mode-toggle`, `styling-web-components`, `brand-consistent-forms`, `contrast-color`, `child-state-based-styling`, `adapt-scrollbar-to-contrast-preferences`, `checkbox`
+- **Retrieved**: `visual-effects`, `color`
+- **What it changed**: Third round, after two rejected sets: neon wireframe grids in perspective (corridor, horizon, room, two-tone corridor), based on the [Adobe Stock neon grid reference](https://stock.adobe.com/search?k=arcade+background&asset_id=1070426169). Grid lines are hard-stop `repeating-linear-gradient` patterns, and the dark fills use `color-mix(in oklab, ...)` / `var(--in-oklab)` instead of `oklch` neutral mixes ("Prefer `in oklab` by default for `color-mix()`, especially when mixing neutrals"), isolated the background layer (`isolation: isolate`), and added `@media (forced-colors: active)` fallback to `Canvas` ("Define system color fallbacks for color tokens using `@media (forced-colors: active)`").
+- **Would I have done this anyway?**: partially. CSS gradient patterns and `color-mix()` were planned, while `in oklab` for dark/black mixes and `forced-colors` fallback came directly from the guides.
+- **Verdict**: helped
+
 ### 2026-12-19: Widen cabinet horizontal padding
 
 - **Context**: [Cabinet look](https://github.com/dshijakovskiTDL/game-dev-lab/issues/4), branches `prototype/games-shell` and `prototype/flappy-potato-rules`
@@ -890,4 +907,22 @@ Append one entry per consultation. Be honest about misses: "returned nothing rel
 - **Retrieved**: `dialog` (already in session)
 - **What it changed**: the pause menu now opens with `dialog.show()` rather than `showModal()`. A modal makes the whole page inert, so the play/pause switch couldn't be clicked while paused. The guide's Rule 2 covers this case ("The user keeps working in the page while the panel is open … Use `dialog.show()` only when the panel must not be in the top layer"). Escape still continues through the app's key handler, Continue is the visible close button, and the menu gets an explicit `z-index` because it is no longer in the top layer. I dropped the `:modal` and `::backdrop` rules, which no longer apply.
 - **Would I have done this anyway?**: partially. The inert switch came from reading the code; the guide confirmed `show()` over `popover` for a panel pinned over the screen.
+- **Verdict**: helped
+
+### 2026-12-20: Pixelated mouse cursor over the game screen
+
+- **Context**: 1.0.0 polish, custom SVG cursor on `.screen`
+- **Queries**: `custom cursor` → context-menu, drag, highlight-text-ranges, drag-and-drop, interactive-content-reveal, …; `mouse pointer cursor` → drag, drag-and-drop, context-menu, menu, natural-interactions, …
+- **Retrieved**: none
+- **What it changed**: added `public/pixel-cursor.svg` (20×32, hotspot `0 0`) and applied `cursor: url('/pixel-cursor.svg') 0 0, auto` to `.screen` (with `.story-hit` inheriting it so the intro/loss/complete/win overlays keep the pixel cursor). No guide in the catalog covers CSS `cursor: url(...)` custom cursors.
+- **Would I have done this anyway?**: yes.
+- **Verdict**: miss
+
+### 2026-12-20: Missing perspective floor grid line under the B button
+
+- **Context**: 1.0.0 polish, `.arcade-bg-grid` vertical perspective lines
+- **Queries**: `css background gradient grid` → visual-effects, custom-text-decorations, reduce-style-repetition, progress-ring, shaped-cutouts, css-layout, …
+- **Retrieved**: `visual-effects`
+- **What it changed**: replaced `repeating-linear-gradient(to right, var(--grid) 0 2.4px, transparent 0 var(--cell))` on the `1600%`-wide `.arcade-bg-grid` with a tiled `linear-gradient(to right, var(--grid) 0 2.4px, transparent 0) center 0 / var(--cell) 100%`, matching the guide's vertical-stripe pattern (`background: linear-gradient(to right, var(--color-1) 50%, var(--color-2) 0) 0 / 2em;`). Tiling a `120px` tile avoids the single-gradient precision/rasterization dropout that made the line under the B button vanish.
+- **Would I have done this anyway?**: mostly yes. The guide's tiled `linear-gradient` stripe pattern confirmed the clean fix.
 - **Verdict**: helped

@@ -377,7 +377,7 @@ describe('screen focus on the cabinet', () => {
 
   it('ignores game keys pressed outside the screen', async () => {
     const { fixture, run, root } = await setup();
-    root.querySelector<HTMLButtonElement>('.drift-toggle')?.focus();
+    root.querySelector<HTMLButtonElement>('.d-transport button')?.focus();
     press('Enter');
     press(' ');
     fixture.detectChanges();
