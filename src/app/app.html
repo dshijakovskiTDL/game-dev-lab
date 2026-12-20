@@ -380,10 +380,55 @@
       <div class="pause-menu-body">
         <h1 id="pause-title">Paused</h1>
         <ul>
-          <li><button type="button" #continueButton (click)="resume()">Continue</button></li>
-          <li><button type="button" (click)="restart()">Restart</button></li>
-          <li><button type="button" (click)="startOver()">Start Over</button></li>
-          <li><button type="button" (click)="giveA()">Give Daniel an A</button></li>
+          <li>
+            <button
+              type="button"
+              #continueButton
+              #pauseOption
+              [tabindex]="pauseIndex() === 0 ? 0 : -1"
+              (focus)="onPauseOptionFocus(0)"
+              (keydown)="onPauseMenuKey($event)"
+              (click)="resume()"
+            >
+              Continue
+            </button>
+          </li>
+          <li>
+            <button
+              type="button"
+              #pauseOption
+              [tabindex]="pauseIndex() === 1 ? 0 : -1"
+              (focus)="onPauseOptionFocus(1)"
+              (keydown)="onPauseMenuKey($event)"
+              (click)="restart()"
+            >
+              Restart
+            </button>
+          </li>
+          <li>
+            <button
+              type="button"
+              #pauseOption
+              [tabindex]="pauseIndex() === 2 ? 0 : -1"
+              (focus)="onPauseOptionFocus(2)"
+              (keydown)="onPauseMenuKey($event)"
+              (click)="startOver()"
+            >
+              Start Over
+            </button>
+          </li>
+          <li>
+            <button
+              type="button"
+              #pauseOption
+              [tabindex]="pauseIndex() === 3 ? 0 : -1"
+              (focus)="onPauseOptionFocus(3)"
+              (keydown)="onPauseMenuKey($event)"
+              (click)="giveA()"
+            >
+              Give Daniel an A
+            </button>
+          </li>
         </ul>
         @if (layout() === 'small') {
           <fieldset class="pause-themes">

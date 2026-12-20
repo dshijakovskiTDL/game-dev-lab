@@ -393,6 +393,10 @@ html[data-overlay-open] .touch {
   background: var(--menu-hi-bg);
   color: var(--menu-hi-fg);
 }
+.pause-menu ul button:focus-visible {
+  outline: 3px solid #ffe14a;
+  outline-offset: 3px;
+}
 .pause-themes {
   display: flex;
   align-items: center;

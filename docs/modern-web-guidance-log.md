@@ -944,3 +944,12 @@ Append one entry per consultation. Be honest about misses: "returned nothing rel
 - **What it changed**: the picker lives in the pause menu rather than on the screen, per "put the control in a separate settings surface: a settings page, panel, or overlay". It is a `<fieldset>` of native radios wrapped in their labels, with each label sized to 44×44 ("For checkboxes and radios, wrap the input in its `<label>` and size the label"; "at least 44×44 on touch screens"). `dark-mode-toggle` itself is about light/dark, so its storage and `color-scheme` advice did not apply. Every swatch also gets a faint ring so Lagoon stays visible on the Lagoon menu, plus a `forced-colors` border and outline. Those two came from checking the result in the browser, not from a guide.
 - **Would I have done this anyway?**: partially. The placement was the player's choice; the label sizing came from the guide.
 - **Verdict**: helped
+
+### 2026-12-20: Arrow-key navigation in the pause menu
+
+- **Context**: 1.0.0 polish, keyboard navigation for the four pause menu options, branch `feat/improvements`
+- **Queries**: `keyboard arrow navigation menu` → app-menus, menu, spatial-navigation, accessibility, …
+- **Retrieved**: `menu`
+- **What it changed**: the four pause menu options act as a single Tab stop (roving `tabindex`), so `ArrowUp`/`ArrowDown` move through Continue, Restart, Start Over, and Give Daniel an A without wrapping, `Space`/`Enter` activate natively on `<button>`, and `Tab` leaves the list for the theme picker ("Use the menu pattern only for a composite widget with one tab stop and arrow-key navigation"). Native `focusgroup="menu nomemory"` was not used because it is Limited availability (Chrome/Edge only) and the pause menu is a `<dialog>` rather than a `popover` popup menu.
+- **Would I have done this anyway?**: yes. The roving-tabindex single-Tab-stop design matched the player's request ("Tab moves to the theme picker") directly; `menu` confirmed the single-Tab-stop model.
+- **Verdict**: neutral

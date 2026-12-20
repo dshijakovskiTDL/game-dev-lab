@@ -71,6 +71,43 @@ describe('screen wiring', () => {
     expect(document.activeElement?.textContent).toContain('Continue');
   });
 
+  it('moves through pause menu options with ArrowDown and ArrowUp without wrapping', async () => {
+    const { fixture, run, root } = await setup();
+    run.dispatch({ type: 'start' });
+    run.dispatch({ type: 'tick', ms: INTRO_MS });
+    run.dispatch({ type: 'pause' });
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>('dialog ul button')];
+    expect(buttons.map((b) => b.tabIndex)).toEqual([0, -1, -1, -1]);
+
+    press('ArrowUp');
+    fixture.detectChanges();
+    expect(document.activeElement).toBe(buttons[0]);
+
+    press('ArrowDown');
+    fixture.detectChanges();
+    expect(document.activeElement).toBe(buttons[1]);
+    expect(buttons.map((b) => b.tabIndex)).toEqual([-1, 0, -1, -1]);
+
+    press('ArrowDown');
+    fixture.detectChanges();
+    expect(document.activeElement).toBe(buttons[2]);
+
+    press('ArrowDown');
+    fixture.detectChanges();
+    expect(document.activeElement).toBe(buttons[3]);
+
+    press('ArrowDown');
+    fixture.detectChanges();
+    expect(document.activeElement).toBe(buttons[3]);
+
+    press('ArrowUp');
+    fixture.detectChanges();
+    expect(document.activeElement).toBe(buttons[2]);
+  });
+
   it('shows the loss screen with the heading focused and Restart prompt', async () => {
     const { fixture, run, root } = await setup();
     run.dispatch({ type: 'start' });

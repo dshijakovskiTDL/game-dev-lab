@@ -9,6 +9,7 @@ import {
   isDevMode,
   signal,
   viewChild,
+  viewChildren,
 } from '@angular/core';
 import {
   CLIPBOARD_MESSAGE,
@@ -71,6 +72,7 @@ export class App {
   readonly stickDir = signal<string | null>(null);
   readonly confirmOpen = signal(false);
   readonly confirmFailed = signal(false);
+  readonly pauseIndex = signal(0);
   readonly faceDown = signal<'A' | 'B' | null>(null);
   readonly celebrating = signal(false);
   private readonly snakeScan = signal<{ period: number; offset: number } | null>(null);
@@ -111,6 +113,7 @@ export class App {
   private readonly flappyGame = viewChild<FlappyMinigame>('flappyGame');
   private readonly heading = viewChild<ElementRef<HTMLElement>>('screenHeading');
   private readonly continueButton = viewChild<ElementRef<HTMLButtonElement>>('continueButton');
+  private readonly pauseOptions = viewChildren<ElementRef<HTMLButtonElement>>('pauseOption');
   private readonly confirmButton = viewChild<ElementRef<HTMLButtonElement>>('confirmButton');
   private lastPhase = this.run.phase();
   private lastConfirmOpen = false;
@@ -189,6 +192,7 @@ export class App {
           } else {
             dialog.setAttribute('open', '');
           }
+          this.pauseIndex.set(0);
           this.placePauseDialog();
           queueMicrotask(() => this.continueButton()?.nativeElement.focus());
         } else if (phase !== 'pause' && dialog.open) {
@@ -202,6 +206,7 @@ export class App {
           if (this.confirmOpen()) {
             queueMicrotask(() => this.confirmButton()?.nativeElement.focus());
           } else if (this.lastConfirmOpen) {
+            this.pauseIndex.set(0);
             queueMicrotask(() => this.continueButton()?.nativeElement.focus());
           }
         }
@@ -468,6 +473,28 @@ export class App {
     if (this.run.paused()) {
       this.resume();
     }
+  }
+
+  onPauseMenuKey(event: KeyboardEvent): void {
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') {
+      return;
+    }
+    const options = this.pauseOptions();
+    if (options.length === 0) {
+      return;
+    }
+    event.preventDefault();
+    const step = event.key === 'ArrowDown' ? 1 : -1;
+    const next = Math.max(0, Math.min(options.length - 1, this.pauseIndex() + step));
+    if (next === this.pauseIndex()) {
+      return;
+    }
+    this.pauseIndex.set(next);
+    options[next]?.nativeElement.focus();
+  }
+
+  onPauseOptionFocus(index: number): void {
+    this.pauseIndex.set(index);
   }
 
   onScreenFocusIn(): void {
