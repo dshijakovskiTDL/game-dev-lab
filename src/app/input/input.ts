@@ -82,3 +82,13 @@ export function mapKey(key: string, repeat: boolean, context: InputContext): Map
 
   return null;
 }
+
+export function swipeDirection(dx: number, dy: number, threshold = 14): Direction | null {
+  if (Math.hypot(dx, dy) < threshold) {
+    return null;
+  }
+  if (Math.abs(dx) >= Math.abs(dy)) {
+    return dx >= 0 ? 'right' : 'left';
+  }
+  return dy >= 0 ? 'down' : 'up';
+}

@@ -22,7 +22,7 @@ import {
   START_HOOK,
   START_TITLE,
 } from './copy/copy';
-import { mapKey, type Direction } from './input/input';
+import { mapKey, swipeDirection, type Direction } from './input/input';
 import { resolveLayout, type LayoutKind } from './layout/layout';
 import { PlaceholderMinigame } from './minigame/placeholder-minigame';
 import { SnakeMinigame } from './minigame/snake/snake-minigame';
@@ -76,6 +76,8 @@ export class App {
   private lastPhase = this.run.phase();
   private lastConfirmOpen = false;
   private startTapWentFullscreen = false;
+  private padPointerId: number | null = null;
+  private padOrigin: { x: number; y: number } | null = null;
   private idleTimer = 0;
   private tickTimer = 0;
 
@@ -228,6 +230,41 @@ export class App {
   onPad(dir: Direction): void {
     this.stickDir.set(dir);
     this.snakeGame()?.queueDirection(dir);
+  }
+
+  onPadPointerDown(event: PointerEvent): void {
+    if (!this.run.playing()) {
+      return;
+    }
+    this.padPointerId = event.pointerId;
+    this.padOrigin = { x: event.clientX, y: event.clientY };
+    const target = event.currentTarget;
+    if (target instanceof HTMLElement && typeof target.setPointerCapture === 'function') {
+      target.setPointerCapture(event.pointerId);
+    }
+  }
+
+  onPadPointerMove(event: PointerEvent): void {
+    if (this.padPointerId !== event.pointerId || !this.padOrigin || !this.run.playing()) {
+      return;
+    }
+    const dir = swipeDirection(event.clientX - this.padOrigin.x, event.clientY - this.padOrigin.y);
+    if (!dir) {
+      return;
+    }
+    this.padOrigin = { x: event.clientX, y: event.clientY };
+    if (dir !== this.stickDir()) {
+      this.onPad(dir);
+    }
+  }
+
+  onPadPointerEnd(event: PointerEvent): void {
+    if (this.padPointerId !== event.pointerId) {
+      return;
+    }
+    this.padPointerId = null;
+    this.padOrigin = null;
+    this.clearPad();
   }
 
   onMinigameProgress(value: number): void {

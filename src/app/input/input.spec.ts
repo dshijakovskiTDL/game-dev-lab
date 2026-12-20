@@ -1,4 +1,4 @@
-import { mapKey, type InputContext } from './input';
+import { mapKey, swipeDirection, type InputContext } from './input';
 
 const playSnake: InputContext = {
   phase: 'play',
@@ -51,5 +51,13 @@ describe('input mapping', () => {
 
   it('maps small-screen pause the same way as Esc', () => {
     expect(mapKey('Escape', false, { ...playSnake, layout: 'small' })).toEqual({ kind: 'pause' });
+  });
+
+  it('maps d-pad swipes past the threshold to cardinal directions', () => {
+    expect(swipeDirection(4, 3)).toBeNull();
+    expect(swipeDirection(20, 4)).toBe('right');
+    expect(swipeDirection(-20, -5)).toBe('left');
+    expect(swipeDirection(3, -18)).toBe('up');
+    expect(swipeDirection(-2, 18)).toBe('down');
   });
 });

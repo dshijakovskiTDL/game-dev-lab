@@ -141,6 +141,10 @@
               role="group"
               aria-label="Snake directions"
               [attr.data-dir]="stickDir()"
+              (pointerdown)="onPadPointerDown($event)"
+              (pointermove)="onPadPointerMove($event)"
+              (pointerup)="onPadPointerEnd($event)"
+              (pointercancel)="onPadPointerEnd($event)"
             >
               <span class="knob" aria-hidden="true"></span>
               <button

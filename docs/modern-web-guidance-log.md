@@ -756,3 +756,12 @@ Append one entry per consultation. Be honest about misses: "returned nothing rel
 - **What it changed**: nothing beyond the settled #7 and #9 specs.
 - **Would I have done this anyway?**: yes.
 - **Verdict**: neutral
+
+### 2026-12-20: Snake d-pad swipe gesture
+
+- **Context**: milestone 2 follow-up (Junior level: Snake), branch `feat/snake`
+- **Queries**: `pointer swipe gesture touch` → swipe-to-remove, accessibility, swipe-to-reveal, 2d-panning, drag, natural-interactions, …
+- **Retrieved**: none (no guide specifically covers a cardinal d-pad swipe; `.d-pad` already has `touch-action: none` and `user-select: none`, and uses Pointer Events with `setPointerCapture` so swiping works alongside the 44×44 button taps).
+- **What it changed**: added `swipeDirection` in `src/app/input/input.ts` and pointer-capture swipe tracking on `.d-pad` in `src/app/app.ts`/`src/app/app.html`.
+- **Would I have done this anyway?**: yes.
+- **Verdict**: neutral
