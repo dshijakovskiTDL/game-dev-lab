@@ -711,3 +711,12 @@ Append one entry per consultation. Be honest about misses: "returned nothing rel
 - **What it changed**: nothing from the guides. Added `data-dir` and the `is-down` pressed class to each d-pad button, matching the prototype. The buttons keep their 44px minimum and `aria-label`s.
 - **Would I have done this anyway?**: yes.
 - **Verdict**: miss
+
+### 2026-12-20: Wider and taller level progress bar
+
+- **Context**: milestone 1 follow-up, [PR #18](https://github.com/dshijakovskiTDL/game-dev-lab/pull/18), branch `feat/shell-tooling`
+- **Queries**: `progress bar sizing touch` → progress, progress-ring, spinner; `form-factor-adaptation` retrieved for size targets.
+- **Retrieved**: `form-factor-adaptation`, `progress` search result only.
+- **What it changed**: `.d-progress .bar` inline size 22 → 28.6 units of `--su` (30% wider), block size `0.45rem` → `0.6rem` (about 2.4px taller). The bar is decorative status, not a touch target, so no 44px minimum applies. It stays a native `<progress>` with its existing track and fill pseudo-elements.
+- **Would I have done this anyway?**: yes. The size was the request.
+- **Verdict**: neutral

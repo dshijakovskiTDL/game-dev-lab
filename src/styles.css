@@ -762,8 +762,8 @@ html[data-layout='small'] .d-switch-btn {
 .d-progress .bar {
   appearance: none;
   border: 0;
-  inline-size: calc(22 * var(--su));
-  block-size: 0.45rem;
+  inline-size: calc(28.6 * var(--su));
+  block-size: 0.6rem;
   border-radius: calc(infinity * 1px);
   outline: 1px solid var(--bar);
   background: var(--bar-track);
