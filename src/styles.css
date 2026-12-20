@@ -163,6 +163,34 @@ body {
   place-items: center;
   font-size-adjust: from-font;
 }
+.boot-screen {
+  display: none;
+}
+html[data-boot='loading'] .boot-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  background: #24102a;
+  color: #fff5f5;
+  font-family: 'VT323', monospace;
+  font-size: clamp(1.6rem, 6vmin, 2.6rem);
+  letter-spacing: 0.06em;
+  text-align: center;
+}
+html[data-boot='loading'] .boot-label {
+  margin: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-boot='loading'] .boot-label {
+    animation: story-blink 1.2s steps(1, end) infinite;
+  }
+}
+html[data-boot='loading'] app-root {
+  visibility: hidden;
+}
 button {
   font: inherit;
   color: inherit;

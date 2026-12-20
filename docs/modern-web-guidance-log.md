@@ -693,3 +693,12 @@ Append one entry per consultation. Be honest about misses: "returned nothing rel
 - **What it changed**: Small-layout sizes now use a `--su` unit of `min(1cqi, 1.45cqb)`, so text and HUD follow the screen height on a wide landscape phone ("Use container queries instead of viewport-width media queries for component layout"). Touch targets keep their 44px minimum on the d-pad buttons and pause button ("at least 44×44 on touch screens"). `viewport-fit=cover` and the safe-area insets on the d-pad stayed as they were. Fullscreen and the web app manifest came from the platform docs, not the guide; no `navigator.install` code was written.
 - **Would I have done this anyway?**: partially. Fullscreen and the manifest were the user's choice. Keeping the 44px touch minimum while shrinking the d-pad came from the guide.
 - **Verdict**: helped
+
+### 2026-12-20: Initial boot loading screen to prevent cabinet flash on phones
+
+- **Context**: milestone 1 follow-up, [PR #18](https://github.com/dshijakovskiTDL/game-dev-lab/pull/18), branch `feat/shell-tooling`
+- **Queries**: `loading screen initial load flash` → performance, out-of-order-html-streaming, lazy-load-video-and-audio, dark-mode, scroll-target-on-load, custom-elements, prerendering-custom-elements, stack-drill-down, consistent-cross-document-transitions, detect-initial-visibility-state; `splash screen perceived performance` → performance, consistent-cross-document-transitions, interaction-paint-timing, …
+- **Retrieved**: none (no guide specifically covered an HTML/CSS initial boot cover for SSR-to-client layout detection).
+- **What it changed**: nothing from the guides. Added `data-boot="loading"` on `<html>` and a `.boot-screen` (`role="status"`, `aria-live="polite"`) in `src/index.html` with a pixelated `VT323` "GameDevLab is starting..." label on `#24102a` (blinking only under `prefers-reduced-motion: no-preference`), hidden once `afterNextRender` resolves `data-layout`.
+- **Would I have done this anyway?**: yes.
+- **Verdict**: miss

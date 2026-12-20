@@ -21,4 +21,5 @@ and this project uses [Semantic Versioning](https://semver.org/).
 - The pause menu covers the screen only, so the cabinet stays visible around it.
 - Give Daniel an A shows the smaller confirmation card from the pause menu.
 - Focused screen headings no longer draw an outline.
+- A pixelated "GameDevLab is starting..." loading screen covers initial load until the layout is known, preventing a flash of the cabinet on phones.
 - Text, HUD, and d-pad on landscape phones scale with the screen height instead of overflowing the screen.

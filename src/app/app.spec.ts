@@ -193,6 +193,12 @@ describe('screen wiring', () => {
     Reflect.deleteProperty(document.documentElement, 'requestFullscreen');
   });
 
+  it('clears the initial boot loading state once layout is resolved', async () => {
+    document.documentElement.setAttribute('data-boot', 'loading');
+    await setup();
+    expect(document.documentElement.hasAttribute('data-boot')).toBe(false);
+  });
+
   it('opens a fresh start screen after remount', async () => {
     const first = await setup();
     first.run.dispatch({ type: 'start' });

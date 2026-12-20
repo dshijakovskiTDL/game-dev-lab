@@ -96,6 +96,7 @@ export class App {
   constructor() {
     afterNextRender(() => {
       this.syncLayout();
+      this.document.documentElement.removeAttribute('data-boot');
       this.document.defaultView?.addEventListener('resize', () => {
         this.syncLayout();
         this.placePauseDialog();
