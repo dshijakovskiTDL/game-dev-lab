@@ -196,6 +196,7 @@ button {
   font: inherit;
   color: inherit;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .cab {
@@ -307,8 +308,13 @@ html[data-layout='small'][data-minigame='snake'][data-overlay-open] .touch {
   display: grid;
 }
 html[data-layout='small'] .d-pad {
-  inline-size: clamp(7.5rem, 40cqb, 10rem);
-  block-size: clamp(7.5rem, 40cqb, 10rem);
+  inline-size: clamp(6.5rem, 32cqb, 8rem);
+  block-size: clamp(6.5rem, 32cqb, 8rem);
+}
+html[data-layout='small'] .d-pad button {
+  inline-size: 44px;
+  block-size: 44px;
+  font-size: 1.2rem;
 }
 html[data-layout='small'] .d-pad .knob {
   inline-size: 27.5%;
@@ -914,6 +920,10 @@ html[data-layout='small'] .b-screen::after {
   position: relative;
   inline-size: 10rem;
   block-size: 10rem;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
   border-radius: 50%;
   background: radial-gradient(
     circle at 50% 58%,

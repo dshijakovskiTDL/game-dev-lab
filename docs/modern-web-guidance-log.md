@@ -738,3 +738,12 @@ Append one entry per consultation. Be honest about misses: "returned nothing rel
 - **What it changed**: added `overflow: clip` to `body` in `src/styles.css`, as the user requested. I could not reproduce the overflow: at 394×875, 320×568 and 1280×560 nothing extends past the viewport. The desktop cabinet only appears at 724px tall or more, so the clip cannot cut off the cabinet. In a probe at 394 wide, a 600px element no longer scrolls the page sideways (`scrollX` stayed at 0).
 - **Would I have done this anyway?**: no. The guide advises against it; I applied it because the user asked and the game is a fixed full-viewport app. The real overflow source is still unknown.
 - **Verdict**: miss
+
+### 2026-12-20: Smaller phone d-pad without tap highlight & preloaded screen icons
+
+- **Context**: milestone 1 follow-up, [PR #18](https://github.com/dshijakovskiTDL/game-dev-lab/pull/18), branch `feat/shell-tooling`
+- **Queries**: `tap highlight touch button press feedback` → natural-interactions, copy-button, form-factor-adaptation; `preload images link rel preload` → optimize-preload-priority, performance, html, optimize-image-priority, …
+- **Retrieved**: `natural-interactions`; `form-factor-adaptation` (already in session)
+- **What it changed**: Shrunk the small-layout d-pad to `clamp(6.5rem, 32cqb, 8rem)` with 44px buttons, removed `-webkit-tap-highlight-color` while keeping press feedback and `:focus-visible`, and added `touch-action: none` / `user-select: none`. Added `<link rel="preload" as="image">` in `src/index.html` for all five screen icons (`tdl-logo-pixelated.webp`, `tdl-logo-pause.png`, `arrow-keys-pixelated.svg`, `wasd-keys-pixelated.svg`, `circular-dpad-pixelated.svg`).
+- **Would I have done this anyway?**: partially. Keeping press feedback and the 44px touch target minimum came from `natural-interactions` and `form-factor-adaptation`.
+- **Verdict**: helped
