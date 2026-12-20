@@ -1101,6 +1101,14 @@ html[data-minigame='flappy'] .playfield {
 html[data-minigame='flappy'] .screen.is-jump .playfield {
   filter: brightness(1.12);
 }
+html[data-minigame='snake'] .screen.is-feast .playfield {
+  filter: brightness(1.18);
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-minigame='snake'] .screen.is-feast .playfield {
+    filter: none;
+  }
+}
 .d-transport {
   position: absolute;
   z-index: 4;

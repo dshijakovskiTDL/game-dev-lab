@@ -747,3 +747,12 @@ Append one entry per consultation. Be honest about misses: "returned nothing rel
 - **What it changed**: Shrunk the small-layout d-pad to `clamp(6.5rem, 32cqb, 8rem)` with 44px buttons, removed `-webkit-tap-highlight-color` while keeping press feedback and `:focus-visible`, and added `touch-action: none` / `user-select: none`. Added `<link rel="preload" as="image">` in `src/index.html` for all five screen icons (`tdl-logo-pixelated.webp`, `tdl-logo-pause.png`, `arrow-keys-pixelated.svg`, `wasd-keys-pixelated.svg`, `circular-dpad-pixelated.svg`).
 - **Would I have done this anyway?**: partially. Keeping press feedback and the 44px touch target minimum came from `natural-interactions` and `form-factor-adaptation`.
 - **Verdict**: helped
+
+### 2026-12-20: Snake 2D canvas and win celebration
+
+- **Context**: milestone 2 (Junior level: Snake), branch `feat/snake`
+- **Queries**: `2d canvas high dpi` → expose-canvas-content-to-browser-features, export-html-media-from-canvas, large-scene-rendering, efficient-background-processing, accessibility; `reduced motion animation` → motion, animate-element-entry-exit, …
+- **Retrieved**: none (search results reviewed; `motion` and `accessibility` already applied in session; canvas rendering follows settled #7/#9 specs with `devicePixelRatio` backing store, `ResizeObserver`, `role="img"` with live `aria-label`, and `prefers-reduced-motion: reduce` shortening the win celebration from 700ms to 200ms and disabling the brightness filter).
+- **What it changed**: nothing beyond the settled #7 and #9 specs.
+- **Would I have done this anyway?**: yes.
+- **Verdict**: neutral

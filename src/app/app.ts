@@ -22,9 +22,10 @@ import {
   START_HOOK,
   START_TITLE,
 } from './copy/copy';
-import { mapKey } from './input/input';
+import { mapKey, type Direction } from './input/input';
 import { resolveLayout, type LayoutKind } from './layout/layout';
 import { PlaceholderMinigame } from './minigame/placeholder-minigame';
+import { SnakeMinigame } from './minigame/snake/snake-minigame';
 import { RunStore } from './run/run-store';
 
 type Theme = 'cherry' | 'bubble' | 'lagoon';
@@ -36,7 +37,7 @@ const FAVICON_BY_THEME: Record<Theme, string> = {
 };
 
 @Component({
-  imports: [NgOptimizedImage, PlaceholderMinigame],
+  imports: [NgOptimizedImage, PlaceholderMinigame, SnakeMinigame],
   selector: 'app-root',
   templateUrl: './app.html',
   styleUrl: './app.css',
@@ -56,6 +57,7 @@ export class App {
   readonly confirmFailed = signal(false);
   readonly driftOn = signal(true);
   readonly faceDown = signal<'A' | 'B' | null>(null);
+  readonly snakeFeast = signal(false);
   readonly startTitle = START_TITLE;
   readonly startHook = START_HOOK;
   readonly cutoffHeading = CUTOFF_HEADING;
@@ -66,6 +68,7 @@ export class App {
 
   private readonly pauseDialog = viewChild<ElementRef<HTMLDialogElement>>('pauseDialog');
   private readonly screenWell = viewChild<ElementRef<HTMLElement>>('screenWell');
+  private readonly snakeGame = viewChild<SnakeMinigame>('snakeGame');
   private readonly heading = viewChild<ElementRef<HTMLElement>>('screenHeading');
   private readonly continueButton = viewChild<ElementRef<HTMLButtonElement>>('continueButton');
   private readonly confirmButton = viewChild<ElementRef<HTMLButtonElement>>('confirmButton');
@@ -222,8 +225,23 @@ export class App {
     this.driftOn.update((on) => !on);
   }
 
-  onPad(dir: string): void {
+  onPad(dir: Direction): void {
     this.stickDir.set(dir);
+    this.snakeGame()?.queueDirection(dir);
+  }
+
+  onMinigameProgress(value: number): void {
+    this.run.dispatch({ type: 'progress', value });
+  }
+
+  onMinigameWon(): void {
+    this.snakeFeast.set(false);
+    this.run.dispatch({ type: 'goal' });
+  }
+
+  onMinigameLost(lossLine: string): void {
+    this.snakeFeast.set(false);
+    this.run.dispatch({ type: 'lost' }, { lossLine });
   }
 
   clearPad(): void {
@@ -285,6 +303,7 @@ export class App {
     } else if (mapped.kind === 'direction') {
       event.preventDefault();
       this.stickDir.set(mapped.dir);
+      this.snakeGame()?.queueDirection(mapped.dir);
     } else {
       event.preventDefault();
       this.faceDown.set(Math.random() < 0.5 ? 'A' : 'B');

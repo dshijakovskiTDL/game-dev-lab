@@ -1,0 +1,180 @@
+import type { Direction } from '../../input/input';
+import type { LayoutKind } from '../../layout/layout';
+
+export const SNAKE_GOAL = 5;
+export const SNAKE_STEP_MS = 200;
+export const SNAKE_START_LENGTH = 5;
+export const SNAKE_SMALL_ROWS = 16;
+export const SNAKE_CABINET_ROWS = Math.round(SNAKE_SMALL_ROWS * 0.7);
+export const SNAKE_QUEUE_LIMIT = 2;
+
+export const SNAKE_DELTA: Record<Direction, readonly [number, number]> = {
+  up: [0, -1],
+  down: [0, 1],
+  left: [-1, 0],
+  right: [1, 0],
+};
+
+const SNAKE_OPPOSITE: Record<Direction, Direction> = {
+  up: 'down',
+  down: 'up',
+  left: 'right',
+  right: 'left',
+};
+
+export interface SnakeCell {
+  x: number;
+  y: number;
+}
+
+export interface SnakeBoard {
+  cols: number;
+  rows: number;
+  cell: number;
+}
+
+export interface SnakeBoardMetrics {
+  cols: number;
+  rows: number;
+  cellW: number;
+  cellH: number;
+  originX: number;
+  originY: number;
+}
+
+export interface SnakeState {
+  cols: number;
+  rows: number;
+  cells: SnakeCell[];
+  dir: Direction;
+  pending: Direction[];
+  apple: SnakeCell | null;
+  apples: number;
+  acc: number;
+}
+
+export type SnakeStepResult = 'moved' | 'ate' | 'won' | 'loss';
+
+export function boardRows(layout: LayoutKind): number {
+  return layout === 'cabinet' ? SNAKE_CABINET_ROWS : SNAKE_SMALL_ROWS;
+}
+
+export function computeSnakeBoard(cssW: number, cssH: number, layout: LayoutKind): SnakeBoard {
+  const rows = boardRows(layout);
+  const heightCell = cssH / rows;
+  let cols = Math.max(SNAKE_START_LENGTH, Math.floor(cssW / heightCell));
+  let cell = Math.min(cssW / cols, cssH / rows);
+  const widthCols = Math.max(SNAKE_START_LENGTH, Math.round(cssW / heightCell));
+  const widthCell = cssW / widthCols;
+  if (widthCell * rows <= cssH + 0.01) {
+    cols = widthCols;
+    cell = Math.min(widthCell, cssH / rows);
+  }
+  return { cols, rows, cell };
+}
+
+export function snakeBoardMetrics(
+  cssW: number,
+  cssH: number,
+  cols: number,
+  rows: number,
+): SnakeBoardMetrics {
+  const cell = Math.min(cssW / cols, cssH / rows);
+  const boardW = cell * cols;
+  const boardH = cell * rows;
+  return {
+    cols,
+    rows,
+    cellW: cell,
+    cellH: cell,
+    originX: Math.max(0, (cssW - boardW) / 2),
+    originY: Math.max(0, cssH - boardH),
+  };
+}
+
+export function spawnApple(state: SnakeState, rng: () => number = Math.random): SnakeCell | null {
+  const taken = new Set(state.cells.map((cell) => `${String(cell.x)},${String(cell.y)}`));
+  const free: SnakeCell[] = [];
+  for (let y = 0; y < state.rows; y += 1) {
+    for (let x = 0; x < state.cols; x += 1) {
+      if (!taken.has(`${String(x)},${String(y)}`)) {
+        free.push({ x, y });
+      }
+    }
+  }
+  if (free.length === 0) {
+    return null;
+  }
+  const index = Math.min(free.length - 1, Math.floor(rng() * free.length));
+  return free[index] ?? null;
+}
+
+export function createSnakeState(
+  cols: number,
+  rows: number,
+  rng: () => number = Math.random,
+): SnakeState {
+  const midX = Math.max(SNAKE_START_LENGTH - 1, Math.floor(cols / 2));
+  const midY = Math.floor(rows / 2);
+  const cells: SnakeCell[] = [];
+  for (let i = 0; i < SNAKE_START_LENGTH; i += 1) {
+    cells.push({ x: midX - i, y: midY });
+  }
+  const state: SnakeState = {
+    cols,
+    rows,
+    cells,
+    dir: 'right',
+    pending: [],
+    apple: null,
+    apples: 0,
+    acc: 0,
+  };
+  state.apple = spawnApple(state, rng);
+  return state;
+}
+
+export function queueDirection(state: SnakeState, dir: Direction): void {
+  const last = state.pending.at(-1) ?? state.dir;
+  if (dir === last || dir === SNAKE_OPPOSITE[last]) {
+    return;
+  }
+  if (state.pending.length < SNAKE_QUEUE_LIMIT) {
+    state.pending.push(dir);
+  }
+}
+
+export function stepSnake(state: SnakeState, rng: () => number = Math.random): SnakeStepResult {
+  const nextDir = state.pending.shift();
+  if (nextDir) {
+    state.dir = nextDir;
+  }
+  const head = state.cells[0];
+  if (!head) {
+    return 'loss';
+  }
+  const [dx, dy] = SNAKE_DELTA[state.dir];
+  const nx = (head.x + dx + state.cols) % state.cols;
+  const ny = (head.y + dy + state.rows) % state.rows;
+  const eating = state.apple !== null && nx === state.apple.x && ny === state.apple.y;
+  const body = eating ? state.cells : state.cells.slice(0, -1);
+  if (body.some((cell) => cell.x === nx && cell.y === ny)) {
+    return 'loss';
+  }
+  state.cells.unshift({ x: nx, y: ny });
+  if (eating) {
+    state.apples += 1;
+    if (state.apples >= SNAKE_GOAL) {
+      state.apple = null;
+      return 'won';
+    }
+    state.apple = spawnApple(state, rng);
+    return 'ate';
+  }
+  state.cells.pop();
+  return 'moved';
+}
+
+export function snakeProgress(state: SnakeState): number {
+  return Math.min(1, state.apples / SNAKE_GOAL);
+}

@@ -70,10 +70,27 @@
 
   <div class="b-body wrap">
     <div class="bezel wrap">
-      <section class="screen b-screen d-screen" aria-label="Screen" #screenWell>
+      <section
+        class="screen b-screen d-screen"
+        [class.is-feast]="snakeFeast()"
+        aria-label="Screen"
+        #screenWell
+      >
         <div class="playfield" [class.is-hidden]="!showPlay()">
           @if (showPlay()) {
-            <app-placeholder-minigame [minigame]="run.minigame()" [frozen]="!run.playing()" />
+            @if (run.minigame() === 'snake') {
+              <app-snake-minigame
+                #snakeGame
+                [layout]="layout()"
+                [frozen]="!run.playing()"
+                (progressChange)="onMinigameProgress($event)"
+                (won)="onMinigameWon()"
+                (lost)="onMinigameLost($event)"
+                (celebratingChange)="snakeFeast.set($event)"
+              />
+            } @else {
+              <app-placeholder-minigame [minigame]="run.minigame()" [frozen]="!run.playing()" />
+            }
           }
         </div>
 
