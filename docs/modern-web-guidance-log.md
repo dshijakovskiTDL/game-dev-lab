@@ -864,3 +864,21 @@ Append one entry per consultation. Be honest about misses: "returned nothing rel
 - **What it changed**: the shared `--menu-scrim` went from 0.55 to 0.8 alpha, and the standby overlay uses it too, so its text sits well above "4.5:1 for normal text" over the intro, loss and level-complete copy beneath. The standby line keeps its `CanvasText` forced-colors fallback, per "Define system color fallbacks for color tokens using `@media (forced-colors: active)`". `dialog` confirmed the existing `::backdrop` and `overscroll-behavior` setup needed no change.
 - **Would I have done this anyway?**: yes. The darker value was the player's ask; the guide confirmed the contrast target.
 - **Verdict**: neutral
+
+### 2026-12-20: Skeuomorphic inset GAMEDEVLAB wordmark on the cabinet shell
+
+- **Context**: 1.0.0 polish, cabinet marquee wordmark
+- **Queries**: `inset engraved text shadow` → custom-text-decorations, shadow-dom, form-factor-adaptation, scrollability-affordance-hints, visual-effects, …
+- **Retrieved**: `visual-effects`
+- **What it changed**: `.b-marquee .title` uses `color-mix(in oklab, var(--shell-top), black 54%)` for the recessed glyph fill ("Prefer `in oklab` by default for `color-mix()`, especially when mixing neutrals") and layered `text-shadow` values ("Layer multiple shadows for realistic soft depth effects") for the top inner bevel and light-catching lower rim, with a `forced-colors: active` fallback to `CanvasText` and `text-shadow: none`.
+- **Would I have done this anyway?**: mostly yes. `visual-effects` confirmed `in oklab` for `color-mix()` and layering shadows; the other search hits were misses for engraved text.
+- **Verdict**: neutral
+
+### 2026-12-20: Wider tracking and lighter recess on the GAMEDEVLAB wordmark
+
+- **Context**: 1.0.0 polish, follow-up tweak to the inset wordmark, branch `feat/improvements`
+- **Queries**: `letter spacing text tracking` → typography, improve-text-layout-and-legibility, precise-text-alignment, visually-stable-mixed-fonts, …
+- **Retrieved**: none
+- **What it changed**: `letter-spacing` went from `-0.03em` to `0.07em` and the recessed fill from `black 54%` to `black 34%`, so the letters read as lighter holes with air between them. Nothing in the search results covered tracking for a decorative display wordmark, so no guide was retrieved; the `typography` guide was the nearest match and was not checked against this choice.
+- **Would I have done this anyway?**: yes. The player asked for both changes directly.
+- **Verdict**: neutral
