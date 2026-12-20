@@ -792,3 +792,12 @@ Append one entry per consultation. Be honest about misses: "returned nothing rel
 - **What it changed**: the Snake canvas host is now `position: absolute; inset: 0` inside a `position: relative` play area, so the canvas backing store can no longer size its own grid row (it was 422px tall in a 317px area and hid about 3 rows). On small screens the host is inset by `env(safe-area-inset-left/right/bottom)` so edge cells are not under the notch or home indicator. During Snake play the chrome gets its own grid row with equal padding above and below the labels, as in the Snake rules prototype. The board is also clipped to `visualViewport` and can re-fit until the snake takes its first step.
 - **Would I have done this anyway?**: partially. The safe-area insets came from `form-factor-adaptation`; the canvas sizing loop was found by measuring in the browser.
 - **Verdict**: helped
+
+### 2026-12-20: Snake grid back behind the screen chrome
+
+- **Context**: milestone 2 follow-up (Junior level: Snake), branch `feat/snake`
+- **Queries**: none new. `form-factor-adaptation` (already in session) for the safe-area insets.
+- **Retrieved**: `form-factor-adaptation` (already in session)
+- **What it changed**: dropped the separate chrome row, so the Snake grid fills the whole screen behind the chrome on both layouts, as the user asked. Kept the absolutely positioned canvas host, so the canvas cannot size its own row, and on small screens the host is inset by all four `env(safe-area-inset-*)` values. Checked at 844×390 (canvas 844×390) and 1440×900 (canvas matches the screen's 733×425 inner box).
+- **Would I have done this anyway?**: yes.
+- **Verdict**: neutral
