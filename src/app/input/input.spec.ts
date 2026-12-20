@@ -1,4 +1,4 @@
-import { mapKey, swipeDirection, type InputContext } from './input';
+import { mapKey, mapKeyUp, swipeDirection, type InputContext } from './input';
 
 const playSnake: InputContext = {
   phase: 'play',
@@ -8,6 +8,15 @@ const playSnake: InputContext = {
 };
 
 describe('input mapping', () => {
+  it('maps a released key to the control panel press it ends', () => {
+    for (const key of ['ArrowUp', 'ArrowLeft', 'w', 'D']) {
+      expect(mapKeyUp(key)).toBe('direction');
+    }
+    expect(mapKeyUp(' ')).toBe('action');
+    expect(mapKeyUp('Enter')).toBeNull();
+    expect(mapKeyUp('x')).toBeNull();
+    expect(mapKeyUp('toString')).toBeNull();
+  });
   it('maps WASD and arrows onto direction', () => {
     expect(mapKey('ArrowUp', false, playSnake)).toEqual({ kind: 'direction', dir: 'up' });
     expect(mapKey('w', false, playSnake)).toEqual({ kind: 'direction', dir: 'up' });

@@ -165,7 +165,7 @@
               class="d-pad"
               role="group"
               aria-label="Snake directions"
-              [attr.data-dir]="stickDir()"
+              [attr.data-dir]="echo.dir()"
               (pointerdown)="onPadPointerDown($event)"
               (pointermove)="onPadPointerMove($event)"
               (pointerup)="onPadPointerEnd($event)"
@@ -176,7 +176,7 @@
                 type="button"
                 data-dir="up"
                 aria-label="Up"
-                [class.is-down]="stickDir() === 'up'"
+                [class.is-down]="echo.dir() === 'up'"
                 (click)="onPadKeyClick('up', $event)"
               >
                 ↑
@@ -185,7 +185,7 @@
                 type="button"
                 data-dir="left"
                 aria-label="Left"
-                [class.is-down]="stickDir() === 'left'"
+                [class.is-down]="echo.dir() === 'left'"
                 (click)="onPadKeyClick('left', $event)"
               >
                 ←
@@ -194,7 +194,7 @@
                 type="button"
                 data-dir="right"
                 aria-label="Right"
-                [class.is-down]="stickDir() === 'right'"
+                [class.is-down]="echo.dir() === 'right'"
                 (click)="onPadKeyClick('right', $event)"
               >
                 →
@@ -203,7 +203,7 @@
                 type="button"
                 data-dir="down"
                 aria-label="Down"
-                [class.is-down]="stickDir() === 'down'"
+                [class.is-down]="echo.dir() === 'down'"
                 (click)="onPadKeyClick('down', $event)"
               >
                 ↓
@@ -323,15 +323,15 @@
   </div>
 
   <div class="panel d-panel deco" aria-hidden="true">
-    <div class="d-stick" [attr.data-dir]="stickDir()" (click)="idleStick()">
+    <div class="d-stick" [attr.data-dir]="echo.dir()" (click)="echo.wiggle()">
       <span class="base"></span>
       <span class="lever"><span class="shaft"></span><span class="knob"></span></span>
     </div>
     <div class="d-speaker"><span></span><span></span><span></span></div>
     <div class="d-actions">
       <div class="buttons">
-        <span class="btn d-btn btn-2" [class.is-down]="faceDown() === 'B'">B</span>
-        <span class="btn d-btn btn-1" [class.is-down]="faceDown() === 'A'">A</span>
+        <span class="btn d-btn btn-2" [class.is-down]="echo.face() === 'B'">B</span>
+        <span class="btn d-btn btn-1" [class.is-down]="echo.face() === 'A'">A</span>
       </div>
     </div>
   </div>

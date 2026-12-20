@@ -11,6 +11,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { ControlEcho } from './control-panel/control-echo';
 import {
   CUTOFF_HEADING,
   LEVEL_COMPLETE,
@@ -24,7 +25,7 @@ import {
 } from './copy/copy';
 import { CabinetFocus } from './focus/cabinet-focus';
 import { DpadGesture } from './input/dpad-gesture';
-import { mapKey, type Direction } from './input/input';
+import { mapKey, mapKeyUp, type Direction } from './input/input';
 import { resolveLayout, type LayoutKind } from './layout/layout';
 import { CircleMinigame } from './minigame/circle/circle-minigame';
 import { FlappyMinigame } from './minigame/flappy/flappy-minigame';
@@ -63,8 +64,9 @@ export class App {
   readonly devMode = isDevMode();
   readonly devStartLevel = signal<LevelNumber>(1);
   readonly devToolbarHidden = signal(false);
-  readonly stickDir = signal<string | null>(null);
-  readonly faceDown = signal<'A' | 'B' | null>(null);
+  readonly echo = new ControlEcho({
+    canWiggle: () => !this.run.playing() && !this.run.paused(),
+  });
   readonly celebrating = signal(false);
   private readonly snakeScan = signal<{ period: number; offset: number } | null>(null);
   private readonly activeSnakeScan = computed(() =>
@@ -99,7 +101,6 @@ export class App {
   readonly frozen = computed(() => !this.run.playing() || this.standby());
   private startTapWentFullscreen = false;
   private readonly dpad = new DpadGesture();
-  private idleTimer = 0;
 
   readonly prompt = computed(() => {
     const phase = this.run.phase();
@@ -246,8 +247,8 @@ export class App {
     this.run.dispatch({ type: 'startOver' });
   }
 
-  onPad(dir: Direction): void {
-    this.stickDir.set(dir);
+  onPad(dir: Direction, holdMs?: number): void {
+    this.echo.pressDir(dir, holdMs);
     this.snakeGame()?.queueDirection(dir);
   }
 
@@ -255,8 +256,7 @@ export class App {
     if (event.detail !== 0 || !this.run.playing()) {
       return;
     }
-    this.onPad(dir);
-    this.schedulePadClear(180);
+    this.onPad(dir, 180);
   }
 
   onPadPointerDown(event: PointerEvent): void {
@@ -270,7 +270,7 @@ export class App {
     if (!this.run.playing()) {
       return;
     }
-    const dir = this.dpad.move(event, this.stickDir());
+    const dir = this.dpad.move(event);
     if (dir) {
       this.onPad(dir);
     }
@@ -282,19 +282,10 @@ export class App {
       return;
     }
     if (tappedDir) {
-      this.onPad(tappedDir);
-      this.schedulePadClear(120);
+      this.onPad(tappedDir, 120);
     } else {
-      this.clearPad();
+      this.echo.releaseDir();
     }
-  }
-
-  private schedulePadClear(ms: number): void {
-    this.document.defaultView?.clearTimeout(this.idleTimer);
-    const timer = this.document.defaultView?.setTimeout(() => {
-      this.clearPad();
-    }, ms);
-    this.idleTimer = timer ?? 0;
   }
 
   onMinigameProgress(value: number): void {
@@ -346,23 +337,6 @@ export class App {
     this.flappyGame()?.flap();
   }
 
-  clearPad(): void {
-    this.stickDir.set(null);
-  }
-
-  idleStick(): void {
-    if (this.run.playing() || this.run.paused()) {
-      return;
-    }
-    const dirs = ['up', 'down', 'left', 'right'];
-    this.stickDir.set(dirs[Math.floor(Math.random() * dirs.length)] ?? 'left');
-    this.document.defaultView?.clearTimeout(this.idleTimer);
-    const timer = this.document.defaultView?.setTimeout(() => {
-      this.stickDir.set(null);
-    }, 220);
-    this.idleTimer = timer ?? 0;
-  }
-
   onScreenFocusIn(): void {
     this.cabinetFocus.onScreenFocusIn();
   }
@@ -395,34 +369,21 @@ export class App {
       this.resume();
     } else if (mapped.kind === 'direction') {
       event.preventDefault();
-      this.stickDir.set(mapped.dir);
+      this.echo.pressDir(mapped.dir);
       this.snakeGame()?.queueDirection(mapped.dir);
     } else {
       event.preventDefault();
-      this.faceDown.set(Math.random() < 0.5 ? 'A' : 'B');
+      this.echo.pressFace();
       this.flappyGame()?.flap();
     }
   }
 
   onKeyUp(event: KeyboardEvent): void {
-    if (
-      event.key === 'ArrowUp' ||
-      event.key === 'ArrowDown' ||
-      event.key === 'ArrowLeft' ||
-      event.key === 'ArrowRight' ||
-      event.key === 'w' ||
-      event.key === 'a' ||
-      event.key === 's' ||
-      event.key === 'd' ||
-      event.key === 'W' ||
-      event.key === 'A' ||
-      event.key === 'S' ||
-      event.key === 'D'
-    ) {
-      this.stickDir.set(null);
-    }
-    if (event.key === ' ') {
-      this.faceDown.set(null);
+    const released = mapKeyUp(event.key);
+    if (released === 'direction') {
+      this.echo.releaseDir();
+    } else if (released === 'action') {
+      this.echo.releaseFace();
     }
   }
 
