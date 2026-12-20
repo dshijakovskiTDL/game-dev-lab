@@ -95,7 +95,9 @@
                 (won)="onMinigameWon()"
                 (lost)="onMinigameLost($event)"
                 (celebratingChange)="celebrating.set($event)"
-                (gridChange)="onSnakeGrid($event)"
+                [appleBlockers]="appleBlockers()"
+                [scanlineHost]="screenWell"
+                (scanlineChange)="snakeScan.set($event)"
               />
             } @else if (run.minigame() === 'flappy') {
               <app-flappy-minigame
@@ -120,7 +122,7 @@
         </div>
 
         @if (showChrome()) {
-          <div class="d-hud">
+          <div class="d-hud" #screenChrome>
             <div class="d-col">
               <p class="d-kicker">level {{ run.level() }}:</p>
               <p class="d-game">{{ run.minigameName() }}</p>
@@ -163,6 +165,7 @@
           <div class="touch" [attr.inert]="run.paused() ? '' : null">
             <div
               class="d-pad"
+              #dpad
               role="group"
               aria-label="Snake directions"
               [attr.data-dir]="echo.dir()"

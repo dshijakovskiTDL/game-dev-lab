@@ -29,8 +29,8 @@ import { mapKey, mapKeyUp, type Direction } from './input/input';
 import { resolveLayout, type LayoutKind } from './layout/layout';
 import { CircleMinigame } from './minigame/circle/circle-minigame';
 import { FlappyMinigame } from './minigame/flappy/flappy-minigame';
-import { scanlineOffset } from './minigame/snake/snake';
-import { SnakeMinigame, type SnakeGrid } from './minigame/snake/snake-minigame';
+import type { SnakeScanline } from './minigame/snake/snake';
+import { SnakeMinigame } from './minigame/snake/snake-minigame';
 import { PauseMenu } from './pause-menu/pause-menu';
 import type { LevelNumber } from './run/run';
 import { RunStore } from './run/run-store';
@@ -68,7 +68,7 @@ export class App {
     canWiggle: () => !this.run.playing() && !this.run.paused(),
   });
   readonly celebrating = signal(false);
-  private readonly snakeScan = signal<{ period: number; offset: number } | null>(null);
+  readonly snakeScan = signal<SnakeScanline | null>(null);
   private readonly activeSnakeScan = computed(() =>
     this.snakeOnScreen() ? this.snakeScan() : null,
   );
@@ -90,6 +90,13 @@ export class App {
   private readonly snakeGame = viewChild<SnakeMinigame>('snakeGame');
   private readonly flappyGame = viewChild<FlappyMinigame>('flappyGame');
   private readonly heading = viewChild<ElementRef<HTMLElement>>('screenHeading');
+  private readonly screenChrome = viewChild<ElementRef<HTMLElement>>('screenChrome');
+  private readonly dpadPad = viewChild<ElementRef<HTMLElement>>('dpad');
+  readonly appleBlockers = computed(() =>
+    [this.screenChrome(), this.dpadPad()]
+      .filter((ref) => ref !== undefined)
+      .map((ref) => ref.nativeElement),
+  );
   private readonly cabinetFocus = new CabinetFocus({
     document: this.document,
     layout: this.layout,
@@ -290,18 +297,6 @@ export class App {
 
   onMinigameProgress(value: number): void {
     this.run.dispatch({ type: 'progress', value });
-  }
-
-  onSnakeGrid(grid: SnakeGrid): void {
-    const screen = this.screenWell()?.nativeElement;
-    if (!screen) {
-      return;
-    }
-    const screenTop = screen.getBoundingClientRect().top + screen.clientTop;
-    this.snakeScan.set({
-      period: grid.period,
-      offset: scanlineOffset(grid.top - screenTop, grid.line, grid.period),
-    });
   }
 
   onMinigameWon(): void {

@@ -241,6 +241,27 @@ export function scanlineOffset(lineY: number, line: number, period: number): num
   return ((start % period) + period) % period;
 }
 
+export interface SnakeScanline {
+  /** Scanline period, snapped so each cell spans whole scanlines. */
+  period: number;
+  /** Where the scanline pattern starts, in the scanline host's px. */
+  offset: number;
+}
+
+/**
+ * Scanlines that put one scanline centred on every grid line.
+ * `gridTop` is the top grid line measured from the top of the element the scanlines are drawn on.
+ */
+export function snakeScanline(
+  cell: number,
+  basePeriod: number,
+  line: number,
+  gridTop: number,
+): SnakeScanline {
+  const period = scanlinePeriod(cell, basePeriod);
+  return { period, offset: scanlineOffset(gridTop, line, period) };
+}
+
 export function snakeProgress(state: SnakeState): number {
   return Math.min(1, state.apples / SNAKE_GOAL);
 }

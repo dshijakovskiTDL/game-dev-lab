@@ -12,6 +12,7 @@ import {
   SNAKE_STEP_MS,
   snakeBoardMetrics,
   snakeProgress,
+  snakeScanline,
   stepSnake,
 } from './snake';
 
@@ -168,6 +169,14 @@ describe('Snake rules', () => {
     expect(scanlineOffset(100, 2, 10)).toBe(9);
     expect(scanlineOffset(1, 4, 10)).toBe(9);
     expect(scanlineOffset(0, 0, 8)).toBe(0);
+  });
+
+  it('lines the scanlines up with a grid measured from the scanline host', () => {
+    const scan = snakeScanline(30, 10, 2, 105);
+    expect(scan.period).toBe(10);
+    expect(scan.offset).toBe(scanlineOffset(105, 2, 10));
+    expect(scan.offset).toBe(4);
+    expect(snakeScanline(30, 10, 2, -5).offset).toBe(4);
   });
 
   it('loses on self-collision but allows moving into the vacated tail cell', () => {

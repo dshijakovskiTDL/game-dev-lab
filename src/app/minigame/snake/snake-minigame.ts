@@ -8,29 +8,21 @@ import {
   computeSnakeBoard,
   createSnakeState,
   queueDirection,
-  scanlinePeriod,
   SNAKE_DELTA,
   SNAKE_GOAL,
   SNAKE_STEP_MS,
   snakeBoardMetrics,
   snakeProgress,
+  snakeScanline,
   stepSnake,
   type RectBox,
   type SnakeBoardMetrics,
+  type SnakeScanline,
   type SnakeState,
 } from './snake';
 
 /** Grid lines stay 1 CSS px, as before the scanline alignment. */
 const GRID_LINE_WIDTH = 1;
-
-export interface SnakeGrid {
-  /** Scanline period, snapped so each cell spans whole scanlines. */
-  period: number;
-  /** Scanline thickness, used only to centre a scanline on each grid line. */
-  line: number;
-  /** Top grid line, in viewport CSS px. */
-  top: number;
-}
 
 /** The part of the canvas the player can see, in canvas CSS px. */
 interface VisibleArea {
@@ -59,17 +51,20 @@ interface VisibleArea {
 export class SnakeMinigame {
   readonly layout = input.required<LayoutKind>();
   readonly frozen = input(true);
+  /** Elements drawn over the play area; apples never land under them. */
+  readonly appleBlockers = input<readonly HTMLElement[]>([]);
+  /** The element the scanlines are drawn on; the grid lines up with its scanlines. */
+  readonly scanlineHost = input<HTMLElement>();
 
   readonly progressChange = output<number>();
   readonly won = output();
   readonly lost = output<string>();
   readonly celebratingChange = output<boolean>();
-  readonly gridChange = output<SnakeGrid>();
+  readonly scanlineChange = output<SnakeScanline>();
 
   private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
   private state: SnakeState | null = null;
   private boardLocked = false;
-  private gridLine = 1;
   private area: VisibleArea = { x: 0, y: 0, w: 0, h: 0 };
   private readonly runtime = new MinigameRuntime({
     canvas: () => this.canvas().nativeElement,
@@ -142,26 +137,17 @@ export class SnakeMinigame {
   }
 
   private blockedAppleCells(cols: number, rows: number): ReadonlySet<string> | undefined {
-    const canvas = this.canvas().nativeElement;
-    const screen = canvas.closest('.screen');
     const metrics = this.metricsFor(cols, rows);
-    if (!screen || !metrics) {
+    const blockers = this.appleBlockers();
+    if (!metrics || blockers.length === 0) {
       return undefined;
     }
-    const canvasRect = canvas.getBoundingClientRect();
+    const canvasRect = this.canvas().nativeElement.getBoundingClientRect();
     const obstacles: RectBox[] = [];
-    for (const selector of ['.d-hud', '.d-pad']) {
-      const el = screen.querySelector(selector);
-      if (el) {
-        const rect = el.getBoundingClientRect();
-        if (rect.width > 0 && rect.height > 0) {
-          obstacles.push({
-            left: rect.left,
-            top: rect.top,
-            right: rect.right,
-            bottom: rect.bottom,
-          });
-        }
+    for (const el of blockers) {
+      const rect = el.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        obstacles.push({ left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom });
       }
     }
     return cellsInRects(metrics, { left: canvasRect.left, top: canvasRect.top }, obstacles);
@@ -173,18 +159,22 @@ export class SnakeMinigame {
 
   private syncGrid(view: Window, canvasTop: number): void {
     const metrics = this.boardMetrics();
-    if (!metrics) {
+    const host = this.scanlineHost();
+    if (!metrics || !host) {
       return;
     }
     const style = view.getComputedStyle(this.canvas().nativeElement);
     const line = Number.parseFloat(style.getPropertyValue('--scan-line'));
     const base = Number.parseFloat(style.getPropertyValue('--scan-base-period'));
-    this.gridLine = Number.isFinite(line) && line > 0 ? line : 1;
-    this.gridChange.emit({
-      period: scanlinePeriod(metrics.cell, Number.isFinite(base) ? base : 0),
-      line: this.gridLine,
-      top: canvasTop + metrics.originY,
-    });
+    const hostTop = host.getBoundingClientRect().top + host.clientTop;
+    this.scanlineChange.emit(
+      snakeScanline(
+        metrics.cell,
+        Number.isFinite(base) ? base : 0,
+        Number.isFinite(line) && line > 0 ? line : 1,
+        canvasTop + metrics.originY - hostTop,
+      ),
+    );
   }
 
   private step(dt: number): FrameResult {

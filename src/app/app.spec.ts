@@ -1,6 +1,8 @@
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { App } from './app';
 import { SNAKE_LOSS, STANDBY_LINE } from './copy/copy';
+import { SnakeMinigame } from './minigame/snake/snake-minigame';
 import { CUTOFF_HOLD_MS, INTRO_MS } from './run/run';
 import { RunStore } from './run/run-store';
 
@@ -45,6 +47,22 @@ describe('screen wiring', () => {
     expect(run.phase()).toBe('intro');
     expect(text(root)).toContain('Snake');
     expect(text(root)).toContain('Eat 5 apples to survive');
+  });
+
+  it('lines the screen scanlines up with the Snake grid and passes Snake its apple blockers', async () => {
+    const { fixture, run, root } = await setup();
+    run.dispatch({ type: 'start' });
+    run.dispatch({ type: 'tick', ms: INTRO_MS });
+    fixture.detectChanges();
+    const snake = fixture.debugElement.query(By.directive(SnakeMinigame))
+      .componentInstance as SnakeMinigame;
+    expect(snake.scanlineHost()).toBe(screen(root));
+    expect(snake.appleBlockers()).toContain(root.querySelector('.d-hud'));
+
+    snake.scanlineChange.emit({ period: 7.5, offset: 3 });
+    fixture.detectChanges();
+    expect(screen(root).style.getPropertyValue('--scan-period')).toBe('7.5px');
+    expect(screen(root).style.getPropertyValue('--scan-offset')).toBe('3px');
   });
 
   it('waits out the level intro countdown even when Start is pressed', async () => {
