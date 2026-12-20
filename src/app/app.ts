@@ -274,9 +274,6 @@ export class App {
       rawDir === 'up' || rawDir === 'down' || rawDir === 'left' || rawDir === 'right'
         ? rawDir
         : null;
-    if (this.padPressedDir) {
-      this.stickDir.set(this.padPressedDir);
-    }
     const target = event.currentTarget;
     if (target instanceof HTMLElement && typeof target.setPointerCapture === 'function') {
       target.setPointerCapture(event.pointerId);
@@ -307,14 +304,24 @@ export class App {
     if (this.padPointerId !== event.pointerId) {
       return;
     }
-    if (!this.padSwiped && this.padPressedDir && this.run.playing()) {
-      this.onPad(this.padPressedDir);
-    }
+    const tappedDir =
+      event.type === 'pointerup' && !this.padSwiped && this.run.playing()
+        ? this.padPressedDir
+        : null;
     this.padPointerId = null;
     this.padOrigin = null;
     this.padPressedDir = null;
     this.padSwiped = false;
-    this.clearPad();
+    if (tappedDir) {
+      this.onPad(tappedDir);
+      this.document.defaultView?.clearTimeout(this.idleTimer);
+      const timer = this.document.defaultView?.setTimeout(() => {
+        this.clearPad();
+      }, 120);
+      this.idleTimer = timer ?? 0;
+    } else {
+      this.clearPad();
+    }
   }
 
   onMinigameProgress(value: number): void {
