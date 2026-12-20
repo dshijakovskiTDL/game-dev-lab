@@ -1567,7 +1567,7 @@ html[data-screen='cutoff'] .story-copy h1,
 html[data-screen='cutoff'] .story-copy h2 {
   text-wrap: wrap;
 }
-html[data-screen='start'] .story {
+html[data-screen='start'] .story:not(.standby-story) {
   padding-block-end: 16cqb;
 }
 html[data-layout='small'] .story-copy.start-copy {
@@ -1627,6 +1627,9 @@ html[data-layout='small'][data-screen='start'] .story-hit .blink {
   .story-hit .blink {
     animation: story-blink 1.2s steps(1, end) infinite;
   }
+}
+.screen.is-standby .blink {
+  animation: none;
 }
 @keyframes story-blink {
   50% {

@@ -348,9 +348,12 @@ describe('screen focus on the cabinet', () => {
     run.dispatch({ type: 'lost' }, { lossLine: SNAKE_LOSS });
     fixture.detectChanges();
     await fixture.whenStable();
+    expect(screen(root).classList.contains('is-standby')).toBe(false);
     theme?.focus();
     fixture.detectChanges();
     expect(root.querySelector('.standby-line')).not.toBeNull();
+    expect(screen(root).classList.contains('is-standby')).toBe(true);
+    expect(root.querySelector('.blink')).not.toBeNull();
 
     run.dispatch({ type: 'restart' });
     run.dispatch({ type: 'tick', ms: INTRO_MS });
