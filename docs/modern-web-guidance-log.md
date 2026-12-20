@@ -846,3 +846,21 @@ Append one entry per consultation. Be honest about misses: "returned nothing rel
 - **What it changed**: the dev start toolbar buttons get a 44×44 minimum under `@media (pointer: coarse)` ("at least 44×44 on touch screens, where a fingertip is less precise than a mouse pointer"). Separately, taps on the toolbar no longer trigger the small-screen fullscreen request, which could swallow the tap before its click fired.
 - **Would I have done this anyway?**: partially. The fullscreen conflict came from reading the tap handler; the coarse-pointer target size came from the guide.
 - **Verdict**: helped
+
+### 2026-12-20: Screen focus, standby, and a decorative control panel
+
+- **Context**: 1.0.0 polish, cabinet focus management, branch `feat/screen-focus-standby`
+- **Queries**: `focusable game canvas keyboard` → 2d-panning, drag, accessibility, expose-canvas-content-to-browser-features, …; `focus management accessibility` → accessibility, html, spatial-navigation, …; `focus visible outline` → accessibility, natural-interactions, …
+- **Retrieved**: `accessibility`, `expose-canvas-content-to-browser-features`
+- **What it changed**: the joystick and A/B buttons became plain elements under an always-on `aria-hidden` rather than `tabindex="-1"` buttons ("If an element can receive keyboard focus, it must not be hidden via `aria-hidden="true"`"; a `tabindex="-1"` button still takes focus on click). The screen gets `tabindex="0"` only because it really receives game input ("Static, non-interactive, and hidden elements … must not be focusable"). It also raised that a hidden outline needs a replacement ("Don't disable browser native focus indicators without providing a replacement"). The player chose no outline, so the standby line and frozen playfield are the only cue, which is a known gap against WCAG 2.4.7. The canvas guide was a miss: it covers exposing drawn DOM to assistive tech, not keyboard focus on a game surface.
+- **Would I have done this anyway?**: partially. Scoping keys to the focused screen came from reading the code. Dropping the buttons rather than adding `tabindex="-1"` came from the guide.
+- **Verdict**: helped
+
+### 2026-12-20: Darker scrim for the pause menu and standby
+
+- **Context**: 1.0.0 polish, standby on every screen, branch `feat/screen-focus-standby`
+- **Queries**: `modal dialog backdrop scrim` → light-dismiss-a-dialog, dialog, animate-to-from-top-layer, …; `text contrast over overlay` → contrast-color, color, accessibility, …
+- **Retrieved**: `dialog`, `color`
+- **What it changed**: the shared `--menu-scrim` went from 0.55 to 0.8 alpha, and the standby overlay uses it too, so its text sits well above "4.5:1 for normal text" over the intro, loss and level-complete copy beneath. The standby line keeps its `CanvasText` forced-colors fallback, per "Define system color fallbacks for color tokens using `@media (forced-colors: active)`". `dialog` confirmed the existing `::backdrop` and `overscroll-behavior` setup needed no change.
+- **Would I have done this anyway?**: yes. The darker value was the player's ask; the guide confirmed the contrast target.
+- **Verdict**: neutral

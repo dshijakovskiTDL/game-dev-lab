@@ -20,6 +20,7 @@ import {
   PASSED_HEADING,
   promptLine,
   SNAKE_LOSS,
+  STANDBY_LINE,
   START_HOOK,
   START_TITLE,
 } from './copy/copy';
@@ -85,6 +86,18 @@ export class App {
   readonly clipboardMessage = CLIPBOARD_MESSAGE;
   readonly copySuccess = COPY_SUCCESS;
   readonly copyFail = COPY_FAIL;
+  readonly standbyLine = STANDBY_LINE;
+  private readonly screenFocused = signal(false);
+  readonly standby = computed(() => {
+    const phase = this.run.phase();
+    return (
+      this.layout() === 'cabinet' &&
+      phase !== 'pause' &&
+      phase !== 'cutoff' &&
+      !this.screenFocused()
+    );
+  });
+  readonly frozen = computed(() => !this.run.playing() || this.standby());
 
   private readonly pauseDialog = viewChild<ElementRef<HTMLDialogElement>>('pauseDialog');
   private readonly screenWell = viewChild<ElementRef<HTMLElement>>('screenWell');
@@ -127,6 +140,11 @@ export class App {
       }
       this.syncLayout();
       this.document.documentElement.removeAttribute('data-boot');
+      if (this.layout() === 'cabinet') {
+        this.screenWell()?.nativeElement.focus();
+      } else {
+        this.heading()?.nativeElement.focus();
+      }
       this.document.defaultView?.addEventListener('resize', () => {
         this.syncLayout();
         this.placePauseDialog();
@@ -136,6 +154,9 @@ export class App {
       ).matches;
       this.driftOn.set(!reduce);
       const tick = this.document.defaultView?.setInterval(() => {
+        if (this.standby()) {
+          return;
+        }
         const phase = this.run.phase();
         const remaining = this.run.state().remainingMs;
         if (phase === 'intro' || (phase === 'play' && remaining > 0)) {
@@ -184,10 +205,14 @@ export class App {
       }
       this.lastConfirmOpen = this.confirmOpen();
       if (phase !== this.lastPhase) {
+        const refocusScreen =
+          phase === 'play' && (this.lastPhase === 'pause' || this.screenHasFocus());
         this.lastPhase = phase;
         queueMicrotask(() => {
           if (phase !== 'pause' && phase !== 'play') {
             this.heading()?.nativeElement.focus();
+          } else if (refocusScreen && this.layout() === 'cabinet') {
+            this.screenWell()?.nativeElement.focus();
           }
         });
       }
@@ -423,7 +448,27 @@ export class App {
     }
   }
 
+  onScreenFocusIn(): void {
+    this.screenFocused.set(true);
+  }
+
+  onScreenFocusOut(event: FocusEvent): void {
+    const next = event.relatedTarget;
+    if (next instanceof Node && this.screenWell()?.nativeElement.contains(next)) {
+      return;
+    }
+    this.screenFocused.set(false);
+  }
+
+  private screenHasFocus(): boolean {
+    const active = this.document.activeElement;
+    return !!active && !!this.screenWell()?.nativeElement.contains(active);
+  }
+
   onKey(event: KeyboardEvent): void {
+    if (this.layout() === 'cabinet' && !this.run.paused() && !this.screenHasFocus()) {
+      return;
+    }
     const mapped = mapKey(event.key, event.repeat, {
       phase: this.run.phase(),
       minigame: this.run.minigame(),

@@ -18,6 +18,7 @@ and this project uses [Semantic Versioning](https://semver.org/).
 - The page favicon follows the cabinet theme, starting with Cherry.
 - Small screens fill the viewport with the screen, and Snake shows a d-pad during play.
 - On phones, the first tap goes fullscreen and hides the browser toolbar before the run starts, and GameDevLab can be added to the home screen to open fullscreen in landscape.
+- In the cabinet, the screen takes keyboard focus on load and goes on standby whenever focus leaves it: play and the level intro countdown freeze under a darkened "Click the screen or Tab back in" line on every screen but the cutoff screen, so players can Tab out to the theme switcher or play/pause switch mid-run.
 
 ### Changed
 
@@ -28,6 +29,8 @@ and this project uses [Semantic Versioning](https://semver.org/).
 
 - The loss screen restarts via the "Press ENTER / ANYWHERE to Restart" prompt without a separate Restart button.
 - The portrait prompt reads "Tap to rotate the screen and play".
+- The pause menu backdrop is darker so it reads clearly over the screen behind it.
+- The joystick and A/B buttons are decoration only: they are no longer Tab stops and are hidden from screen readers.
 
 ### Fixed
 
@@ -38,6 +41,7 @@ and this project uses [Semantic Versioning](https://semver.org/).
 - The pause menu covers the screen only, so the cabinet stays visible around it.
 - Give Daniel an A shows the smaller confirmation card from the pause menu.
 - Focused screen headings no longer draw an outline.
+- Game keys only act while the screen has focus, so arrow keys on the theme switcher no longer steer Snake, and Space or Enter on a focused button no longer starts the run.
 - A pulsating scanline loading screen covers initial load until the layout is known, preventing a flash of the cabinet on phones.
 - The Snake d-pad shows its four arrows around the pad instead of stacked in a corner.
 - The level progress bar is 30% wider and a little taller so it reads at a glance.

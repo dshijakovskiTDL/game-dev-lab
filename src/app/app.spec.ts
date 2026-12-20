@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { App } from './app';
-import { CLIPBOARD_MESSAGE, COPY_SUCCESS, SNAKE_LOSS } from './copy/copy';
+import { CLIPBOARD_MESSAGE, COPY_SUCCESS, SNAKE_LOSS, STANDBY_LINE } from './copy/copy';
 import { CUTOFF_HOLD_MS, INTRO_MS } from './run/run';
 import { RunStore } from './run/run-store';
 
@@ -16,6 +16,18 @@ async function setup() {
 
 function text(root: HTMLElement): string {
   return root.textContent;
+}
+
+function screen(root: HTMLElement): HTMLElement {
+  const well = root.querySelector<HTMLElement>('.screen');
+  if (!well) {
+    throw new Error('screen missing');
+  }
+  return well;
+}
+
+function press(key: string): void {
+  document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
 }
 
 describe('screen wiring', () => {
@@ -223,6 +235,7 @@ describe('screen wiring', () => {
     run.dispatch({ type: 'start' });
     run.dispatch({ type: 'tick', ms: INTRO_MS });
     await fixture.whenStable();
+    screen(root).focus();
     fixture.detectChanges();
 
     expect(run.minigame()).toBe('flappy');
@@ -231,7 +244,7 @@ describe('screen wiring', () => {
     expect(wait?.textContent.trim()).toBe('Press SPACE to jump');
     expect(wait?.hasAttribute('hidden')).toBe(false);
 
-    document.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true }));
+    press(' ');
     fixture.detectChanges();
     expect(wait?.hasAttribute('hidden')).toBe(true);
   });
@@ -241,6 +254,7 @@ describe('screen wiring', () => {
     run.dispatch({ type: 'start', level: 3 });
     run.dispatch({ type: 'tick', ms: INTRO_MS });
     await fixture.whenStable();
+    screen(root).focus();
     fixture.detectChanges();
 
     expect(run.minigame()).toBe('circle');
@@ -263,5 +277,127 @@ describe('screen wiring', () => {
     expect(root.querySelector('.miss-line')?.textContent.trim()).toBe(
       'Getting warmer. Still lumpy.',
     );
+  });
+});
+
+describe('screen focus on the cabinet', () => {
+  it('focuses the screen on load so Enter starts the run', async () => {
+    const { fixture, run, root } = await setup();
+    expect(document.activeElement).toBe(screen(root));
+    press('Enter');
+    fixture.detectChanges();
+    expect(run.phase()).toBe('intro');
+  });
+
+  it('keeps the screen focused into play and goes on standby when focus leaves', async () => {
+    const { fixture, run, root } = await setup();
+    press('Enter');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    run.dispatch({ type: 'tick', ms: INTRO_MS });
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(document.activeElement).toBe(screen(root));
+    expect(fixture.componentInstance.frozen()).toBe(false);
+    expect(root.querySelector('.standby-line')).toBeNull();
+
+    root.querySelector<HTMLInputElement>('input[value="bubble"]')?.focus();
+    fixture.detectChanges();
+    expect(run.phase()).toBe('play');
+    expect(fixture.componentInstance.frozen()).toBe(true);
+    expect(root.querySelector('.standby-line')?.textContent.trim()).toBe(STANDBY_LINE);
+    expect(root.querySelector('dialog')?.open).toBe(false);
+
+    screen(root).focus();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.frozen()).toBe(false);
+    expect(root.querySelector('.standby-line')).toBeNull();
+  });
+
+  it('holds the level intro countdown on standby until focus returns', async () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+    try {
+      const { fixture, run, root } = await setup();
+      press('Enter');
+      fixture.detectChanges();
+      await fixture.whenStable();
+      root.querySelector<HTMLInputElement>('input[value="bubble"]')?.focus();
+      fixture.detectChanges();
+
+      vi.advanceTimersByTime(2000);
+      fixture.detectChanges();
+      expect(run.state().remainingMs).toBe(INTRO_MS);
+      expect(root.querySelector('.standby-line')?.textContent.trim()).toBe(STANDBY_LINE);
+      expect(root.querySelector('.story-copy h1')?.textContent.trim()).toBe('Snake');
+
+      screen(root).focus();
+      vi.advanceTimersByTime(1000);
+      fixture.detectChanges();
+      expect(run.state().remainingMs).toBe(INTRO_MS - 1000);
+      expect(root.querySelector('.standby-line')).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('shows standby over the loss screen but never over the cutoff screen', async () => {
+    const { fixture, run, root } = await setup();
+    const theme = root.querySelector<HTMLInputElement>('input[value="bubble"]');
+    run.dispatch({ type: 'start' });
+    run.dispatch({ type: 'tick', ms: INTRO_MS });
+    run.dispatch({ type: 'lost' }, { lossLine: SNAKE_LOSS });
+    fixture.detectChanges();
+    await fixture.whenStable();
+    theme?.focus();
+    fixture.detectChanges();
+    expect(root.querySelector('.standby-line')).not.toBeNull();
+
+    run.dispatch({ type: 'restart' });
+    run.dispatch({ type: 'tick', ms: INTRO_MS });
+    run.dispatch({ type: 'goal' });
+    run.dispatch({ type: 'start' });
+    run.dispatch({ type: 'tick', ms: INTRO_MS });
+    run.dispatch({ type: 'goal' });
+    run.dispatch({ type: 'start' });
+    run.dispatch({ type: 'tick', ms: INTRO_MS });
+    for (let i = 0; i < 5; i += 1) {
+      run.dispatch({ type: 'attempt', accuracy: 40 });
+    }
+    run.dispatch({ type: 'tick', ms: CUTOFF_HOLD_MS });
+    fixture.detectChanges();
+    await fixture.whenStable();
+    theme?.focus();
+    fixture.detectChanges();
+    expect(run.phase()).toBe('cutoff');
+    expect(root.querySelector('.standby-line')).toBeNull();
+  });
+
+  it('ignores game keys pressed outside the screen', async () => {
+    const { fixture, run, root } = await setup();
+    root.querySelector<HTMLButtonElement>('.drift-toggle')?.focus();
+    press('Enter');
+    press(' ');
+    fixture.detectChanges();
+    expect(run.phase()).toBe('start');
+  });
+
+  it('returns focus to the screen on Continue', async () => {
+    const { fixture, run, root } = await setup();
+    run.dispatch({ type: 'start' });
+    run.dispatch({ type: 'tick', ms: INTRO_MS });
+    run.dispatch({ type: 'pause' });
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.componentInstance.resume();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(document.activeElement).toBe(screen(root));
+  });
+
+  it('keeps the control panel out of the tab order and the accessibility tree', async () => {
+    const { root } = await setup();
+    const panel = root.querySelector('.d-panel');
+    expect(panel?.getAttribute('aria-hidden')).toBe('true');
+    expect(panel?.querySelector('button, [tabindex]')).toBeNull();
   });
 });

@@ -107,6 +107,9 @@
         [style.--scan-period]="scanPeriod()"
         [style.--scan-offset]="scanOffset()"
         aria-label="Screen"
+        [attr.tabindex]="layout() === 'cabinet' ? 0 : null"
+        (focusin)="onScreenFocusIn()"
+        (focusout)="onScreenFocusOut($event)"
         (pointerdown)="onScreenPointerDown($event)"
         #screenWell
       >
@@ -116,7 +119,7 @@
               <app-snake-minigame
                 #snakeGame
                 [layout]="layout()"
-                [frozen]="!run.playing()"
+                [frozen]="frozen()"
                 (progressChange)="onMinigameProgress($event)"
                 (won)="onMinigameWon()"
                 (lost)="onMinigameLost($event)"
@@ -127,7 +130,7 @@
               <app-flappy-minigame
                 #flappyGame
                 [layout]="layout()"
-                [frozen]="!run.playing()"
+                [frozen]="frozen()"
                 (progressChange)="onMinigameProgress($event)"
                 (won)="onMinigameWon()"
                 (lost)="onMinigameLost($event)"
@@ -135,7 +138,7 @@
               />
             } @else {
               <app-circle-minigame
-                [frozen]="!run.playing()"
+                [frozen]="frozen()"
                 [theme]="theme()"
                 (attempt)="onCircleAttempt($event)"
                 (invalidStroke)="onCircleInvalid($event)"
@@ -337,46 +340,26 @@
             <p class="miss-line">{{ run.invalidLine() || run.missLine() }}</p>
           </div>
         }
+
+        @if (standby()) {
+          <div class="story standby-story">
+            <p class="standby-line">{{ standbyLine }}</p>
+          </div>
+        }
       </section>
     </div>
   </div>
 
-  <div
-    class="panel d-panel deco"
-    [attr.aria-hidden]="run.playing() || run.paused() ? 'true' : null"
-  >
-    <button
-      type="button"
-      class="d-stick"
-      aria-label="Joystick"
-      [attr.data-dir]="stickDir()"
-      [disabled]="run.playing() || run.paused()"
-      (click)="idleStick()"
-    >
+  <div class="panel d-panel deco" aria-hidden="true">
+    <div class="d-stick" [attr.data-dir]="stickDir()" (click)="idleStick()">
       <span class="base"></span>
       <span class="lever"><span class="shaft"></span><span class="knob"></span></span>
-    </button>
-    <div class="d-speaker" aria-hidden="true"><span></span><span></span><span></span></div>
+    </div>
+    <div class="d-speaker"><span></span><span></span><span></span></div>
     <div class="d-actions">
       <div class="buttons">
-        <button
-          type="button"
-          class="btn d-btn btn-2"
-          aria-label="B"
-          [class.is-down]="faceDown() === 'B'"
-          [disabled]="run.playing() || run.paused()"
-        >
-          B
-        </button>
-        <button
-          type="button"
-          class="btn d-btn btn-1"
-          aria-label="A"
-          [class.is-down]="faceDown() === 'A'"
-          [disabled]="run.playing() || run.paused()"
-        >
-          A
-        </button>
+        <span class="btn d-btn btn-2" [class.is-down]="faceDown() === 'B'">B</span>
+        <span class="btn d-btn btn-1" [class.is-down]="faceDown() === 'A'">A</span>
       </div>
     </div>
   </div>

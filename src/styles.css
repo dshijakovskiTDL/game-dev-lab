@@ -239,6 +239,10 @@ button {
   display: grid;
   isolation: isolate;
 }
+/* The frozen playfield and its standby line stand in for a focus ring. */
+.screen:focus {
+  outline: none;
+}
 .playfield {
   position: relative;
   min-inline-size: 0;
@@ -438,7 +442,7 @@ body {
   --flappy-grass: #ff8a90;
   --flappy-grass-ink: #2a0610;
   --scene-glow: none;
-  --menu-scrim: rgb(12 8 40 / 0.55);
+  --menu-scrim: rgb(12 8 40 / 0.8);
   --menu-bg: #7a1018;
   --menu-fg: #fff5f5;
   --menu-border: 0;
@@ -556,16 +560,6 @@ html:not([data-layout='small']) .b-body .screen {
   border: 0;
   background: transparent;
   color: inherit;
-}
-.d-stick:disabled,
-.d-btn:disabled {
-  opacity: 1;
-  cursor: default;
-}
-.d-stick:focus-visible {
-  outline: 3px solid #ffe14a;
-  outline-offset: 3px;
-  border-radius: 50%;
 }
 .d-stick .base {
   position: absolute;
@@ -728,10 +722,6 @@ html[data-phase='idle'] .d-panel {
   .d-btn:active {
     translate: 0 0.14cqi;
   }
-}
-.d-btn:focus-visible {
-  outline: 3px solid #ffe14a;
-  outline-offset: 3px;
 }
 html[data-layout='small'] .d-switch {
   gap: 0.2rem;
@@ -1690,10 +1680,15 @@ html[data-screen='cutoff'] .playfield {
   grid-column: 1 / -1;
   justify-content: start;
 }
-html[data-screen='play'] .story:not(.miss-story) {
+html[data-screen='play'] .story:not(.miss-story, .standby-story) {
   display: none;
 }
-.miss-story .miss-line {
+.standby-story {
+  z-index: 3;
+  background: var(--menu-scrim);
+}
+.miss-story .miss-line,
+.standby-story .standby-line {
   inline-size: min(90cqi, 28rem);
   margin: 0;
   color: var(--scene-text);
@@ -1704,7 +1699,8 @@ html[data-screen='play'] .story:not(.miss-story) {
   text-wrap: pretty;
 }
 @media (forced-colors: active) {
-  .miss-story .miss-line {
+  .miss-story .miss-line,
+  .standby-story .standby-line {
     color: CanvasText;
   }
 }
