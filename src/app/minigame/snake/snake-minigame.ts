@@ -184,8 +184,12 @@ export class SnakeMinigame implements OnDestroy {
     const w = this.area.w > 1 ? this.area.w : 300;
     const h = this.area.h > 1 ? this.area.h : 200;
     const board = computeSnakeBoard(w, h, this.layout());
-    const blocked = this.blockedAppleCells(board.cols, board.rows);
-    this.state = createSnakeState(board.cols, board.rows, Math.random, blocked);
+    this.resetBoard(board.cols, board.rows);
+  }
+
+  private resetBoard(cols: number, rows: number): void {
+    const blocked = this.blockedAppleCells(cols, rows);
+    this.state = createSnakeState(cols, rows, Math.random, blocked);
     this.setProgress(0);
   }
 
@@ -210,27 +214,32 @@ export class SnakeMinigame implements OnDestroy {
     if (!this.boardLocked && this.area.w > 1 && this.area.h > 1) {
       const board = computeSnakeBoard(this.area.w, this.area.h, this.layout());
       if (this.state?.cols !== board.cols || this.state.rows !== board.rows) {
-        const blocked = this.blockedAppleCells(board.cols, board.rows);
-        this.state = createSnakeState(board.cols, board.rows, Math.random, blocked);
-        this.setProgress(0);
+        this.resetBoard(board.cols, board.rows);
       }
     }
     this.syncGrid(view, rect.top);
     this.draw();
   }
 
-  private blockedAppleCells(cols: number, rows: number): ReadonlySet<string> | undefined {
-    const canvas = this.canvas().nativeElement;
-    const screen = canvas.closest('.screen');
-    if (!screen || this.area.w <= 1 || this.area.h <= 1) {
-      return undefined;
+  private metricsFor(cols: number, rows: number): SnakeBoardMetrics | null {
+    if (this.area.w <= 1 || this.area.h <= 1) {
+      return null;
     }
     const base = snakeBoardMetrics(this.area.w, this.area.h, cols, rows);
-    const metrics: SnakeBoardMetrics = {
+    return {
       ...base,
       originX: this.area.x + base.originX,
       originY: this.area.y + base.originY,
     };
+  }
+
+  private blockedAppleCells(cols: number, rows: number): ReadonlySet<string> | undefined {
+    const canvas = this.canvas().nativeElement;
+    const screen = canvas.closest('.screen');
+    const metrics = this.metricsFor(cols, rows);
+    if (!screen || !metrics) {
+      return undefined;
+    }
     const canvasRect = canvas.getBoundingClientRect();
     const obstacles: RectBox[] = [];
     for (const selector of ['.d-hud', '.d-pad']) {
@@ -251,15 +260,7 @@ export class SnakeMinigame implements OnDestroy {
   }
 
   private boardMetrics(): SnakeBoardMetrics | null {
-    if (!this.state || this.area.w <= 1 || this.area.h <= 1) {
-      return null;
-    }
-    const metrics = snakeBoardMetrics(this.area.w, this.area.h, this.state.cols, this.state.rows);
-    return {
-      ...metrics,
-      originX: this.area.x + metrics.originX,
-      originY: this.area.y + metrics.originY,
-    };
+    return this.state ? this.metricsFor(this.state.cols, this.state.rows) : null;
   }
 
   private syncGrid(view: Window, canvasTop: number): void {
@@ -272,7 +273,7 @@ export class SnakeMinigame implements OnDestroy {
     const base = Number.parseFloat(style.getPropertyValue('--scan-base-period'));
     this.gridLine = Number.isFinite(line) && line > 0 ? line : 1;
     this.gridChange.emit({
-      period: scanlinePeriod(metrics.cellH, Number.isFinite(base) ? base : 0),
+      period: scanlinePeriod(metrics.cell, Number.isFinite(base) ? base : 0),
       line: this.gridLine,
       top: canvasTop + metrics.originY,
     });
@@ -304,9 +305,9 @@ export class SnakeMinigame implements OnDestroy {
     }
     const dt = Math.min(48, Math.max(0, ts - this.lastTs));
     this.lastTs = ts;
-    this.state.acc += dt;
-    while (this.state.acc >= SNAKE_STEP_MS) {
-      this.state.acc -= SNAKE_STEP_MS;
+    this.state.stepElapsedMs += dt;
+    while (this.state.stepElapsedMs >= SNAKE_STEP_MS) {
+      this.state.stepElapsedMs -= SNAKE_STEP_MS;
       this.boardLocked = true;
       const blocked = this.blockedAppleCells(this.state.cols, this.state.rows);
       const result = stepSnake(this.state, Math.random, blocked);
@@ -410,8 +411,7 @@ export class SnakeMinigame implements OnDestroy {
     if (!metrics) {
       return;
     }
-    const { cols, rows, cellW, cellH, originX, originY } = metrics;
-    const cell = Math.min(cellW, cellH);
+    const { cols, rows, cell, originX, originY } = metrics;
     const fg = this.cssColor('--scene-fg', '#ff8a90');
     const accent = this.cssColor('--scene-accent', '#ffe14a');
     const text = this.cssColor('--scene-text', '#fff5f5');
@@ -421,24 +421,24 @@ export class SnakeMinigame implements OnDestroy {
     ctx.globalAlpha = 0.18;
     ctx.lineWidth = GRID_LINE_WIDTH;
     for (let i = 0; i <= cols; i += 1) {
-      const p = originX + i * cellW;
+      const p = originX + i * cell;
       ctx.beginPath();
       ctx.moveTo(p, originY);
-      ctx.lineTo(p, originY + rows * cellH);
+      ctx.lineTo(p, originY + rows * cell);
       ctx.stroke();
     }
     for (let i = 0; i <= rows; i += 1) {
-      const q = originY + i * cellH;
+      const q = originY + i * cell;
       ctx.beginPath();
       ctx.moveTo(originX, q);
-      ctx.lineTo(originX + cols * cellW, q);
+      ctx.lineTo(originX + cols * cell, q);
       ctx.stroke();
     }
     ctx.globalAlpha = 1;
 
     if (this.state.apple) {
-      const ax = originX + this.state.apple.x * cellW + cellW / 2;
-      const ay = originY + this.state.apple.y * cellH + cellH / 2;
+      const ax = originX + this.state.apple.x * cell + cell / 2;
+      const ay = originY + this.state.apple.y * cell + cell / 2;
       ctx.fillStyle = accent;
       ctx.beginPath();
       ctx.arc(ax, ay, cell * 0.34, 0, Math.PI * 2);
@@ -446,15 +446,13 @@ export class SnakeMinigame implements OnDestroy {
     }
 
     ctx.fillStyle = fg;
+    const inset = cell * 0.12;
+    const partSize = cell - inset * 2;
     this.state.cells.forEach((part, i) => {
-      const insetX = cellW * 0.12;
-      const insetY = cellH * 0.12;
-      const x = originX + part.x * cellW + insetX;
-      const y = originY + part.y * cellH + insetY;
-      const w = cellW - insetX * 2;
-      const h = cellH - insetY * 2;
+      const x = originX + part.x * cell + inset;
+      const y = originY + part.y * cell + inset;
       ctx.globalAlpha = i === 0 ? 1 : 0.88;
-      this.drawRoundCell(ctx, x, y, w, h, Math.min(w, h) * 0.28);
+      this.drawRoundCell(ctx, x, y, partSize, partSize, partSize * 0.28);
     });
     ctx.globalAlpha = 1;
 
@@ -462,8 +460,8 @@ export class SnakeMinigame implements OnDestroy {
     if (head) {
       const [ex, ey] = SNAKE_DELTA[this.state.dir];
       ctx.fillStyle = hole;
-      const hx = originX + head.x * cellW + cellW / 2 + ex * cellW * 0.16;
-      const hy = originY + head.y * cellH + cellH / 2 + ey * cellH * 0.16;
+      const hx = originX + head.x * cell + cell / 2 + ex * cell * 0.16;
+      const hy = originY + head.y * cell + cell / 2 + ey * cell * 0.16;
       ctx.beginPath();
       ctx.arc(
         hx - ey * cell * 0.16,

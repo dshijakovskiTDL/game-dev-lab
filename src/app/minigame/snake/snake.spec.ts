@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   boardRows,
+  cellKey,
   cellsInRects,
   computeSnakeBoard,
   createSnakeState,
@@ -35,11 +36,11 @@ describe('Snake rules', () => {
     expect(small.cell).toBe(25);
 
     const metrics = snakeBoardMetrics(753, 380, cab.cols, cab.rows);
-    expect(metrics.cellW).toBe(metrics.cellH);
+    expect(metrics.cell).toBeGreaterThan(0);
     expect(metrics.originX).toBeGreaterThanOrEqual(0);
     expect(metrics.originY).toBeGreaterThanOrEqual(0);
-    expect(metrics.originX + metrics.cols * metrics.cellW).toBeLessThanOrEqual(753 + 0.01);
-    expect(metrics.originY + metrics.rows * metrics.cellH).toBeLessThanOrEqual(380 + 0.01);
+    expect(metrics.originX + metrics.cols * metrics.cell).toBeLessThanOrEqual(753 + 0.01);
+    expect(metrics.originY + metrics.rows * metrics.cell).toBeLessThanOrEqual(380 + 0.01);
   });
 
   it('starts with length 5 centred facing right and one apple off the snake', () => {
@@ -194,7 +195,7 @@ describe('Snake rules', () => {
     expect(stepSnake(state)).toBe('loss');
   });
 
-  it('avoids spawning apples in blocked HUD or d-pad cells', () => {
+  it('avoids spawning apples in blocked screen chrome or d-pad cells', () => {
     const metrics = snakeBoardMetrics(200, 100, 10, 5);
     const blocked = cellsInRects(metrics, { left: 0, top: 0 }, [
       { left: 0, top: 0, right: 200, bottom: 20 },
@@ -209,7 +210,7 @@ describe('Snake rules', () => {
     const state = createSnakeState(10, 5, () => 0, blocked);
     expect(state.apple).not.toBeNull();
     if (state.apple) {
-      expect(blocked.has(`${String(state.apple.x)},${String(state.apple.y)}`)).toBe(false);
+      expect(blocked.has(cellKey(state.apple.x, state.apple.y))).toBe(false);
     }
   });
 });

@@ -40,11 +40,7 @@ export interface SnakeBoard {
   cell: number;
 }
 
-export interface SnakeBoardMetrics {
-  cols: number;
-  rows: number;
-  cellW: number;
-  cellH: number;
+export interface SnakeBoardMetrics extends SnakeBoard {
   originX: number;
   originY: number;
 }
@@ -57,7 +53,11 @@ export interface SnakeState {
   pending: Direction[];
   apple: SnakeCell | null;
   apples: number;
-  acc: number;
+  stepElapsedMs: number;
+}
+
+export function cellKey(x: number, y: number): string {
+  return `${String(x)},${String(y)}`;
 }
 
 export type SnakeStepResult = 'moved' | 'ate' | 'won' | 'loss';
@@ -92,8 +92,7 @@ export function snakeBoardMetrics(
   return {
     cols,
     rows,
-    cellW: cell,
-    cellH: cell,
+    cell,
     originX: Math.max(0, (cssW - boardW) / 2),
     originY: Math.max(0, cssH - boardH),
   };
@@ -105,15 +104,15 @@ export function cellsInRects(
   obstacles: readonly RectBox[],
 ): Set<string> {
   const blocked = new Set<string>();
-  if (obstacles.length === 0 || metrics.cellW <= 0 || metrics.cellH <= 0) {
+  if (obstacles.length === 0 || metrics.cell <= 0) {
     return blocked;
   }
   for (let y = 0; y < metrics.rows; y += 1) {
-    const top = canvasOrigin.top + metrics.originY + y * metrics.cellH;
-    const bottom = top + metrics.cellH;
+    const top = canvasOrigin.top + metrics.originY + y * metrics.cell;
+    const bottom = top + metrics.cell;
     for (let x = 0; x < metrics.cols; x += 1) {
-      const left = canvasOrigin.left + metrics.originX + x * metrics.cellW;
-      const right = left + metrics.cellW;
+      const left = canvasOrigin.left + metrics.originX + x * metrics.cell;
+      const right = left + metrics.cell;
       const hits = obstacles.some(
         (box) =>
           box.right > box.left &&
@@ -124,7 +123,7 @@ export function cellsInRects(
           bottom > box.top,
       );
       if (hits) {
-        blocked.add(`${String(x)},${String(y)}`);
+        blocked.add(cellKey(x, y));
       }
     }
   }
@@ -136,12 +135,12 @@ export function spawnApple(
   rng: () => number = Math.random,
   blocked?: ReadonlySet<string>,
 ): SnakeCell | null {
-  const taken = new Set(state.cells.map((cell) => `${String(cell.x)},${String(cell.y)}`));
+  const taken = new Set(state.cells.map((cell) => cellKey(cell.x, cell.y)));
   const free: SnakeCell[] = [];
   const preferred: SnakeCell[] = [];
   for (let y = 0; y < state.rows; y += 1) {
     for (let x = 0; x < state.cols; x += 1) {
-      const key = `${String(x)},${String(y)}`;
+      const key = cellKey(x, y);
       if (!taken.has(key)) {
         const cell = { x, y };
         free.push(cell);
@@ -179,7 +178,7 @@ export function createSnakeState(
     pending: [],
     apple: null,
     apples: 0,
-    acc: 0,
+    stepElapsedMs: 0,
   };
   state.apple = spawnApple(state, rng, blocked);
   return state;

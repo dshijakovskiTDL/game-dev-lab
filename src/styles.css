@@ -1121,11 +1121,11 @@ html[data-minigame='flappy'] .screen.is-jump .playfield {
 html[data-minigame='snake'] .playfield {
   overflow: clip;
 }
-html[data-minigame='snake'] .screen.is-feast .playfield {
+html[data-minigame='snake'] .screen.is-celebrating .playfield {
   filter: brightness(1.18);
 }
 @media (prefers-reduced-motion: reduce) {
-  html[data-minigame='snake'] .screen.is-feast .playfield {
+  html[data-minigame='snake'] .screen.is-celebrating .playfield {
     filter: none;
   }
 }

@@ -750,7 +750,7 @@ Append one entry per consultation. Be honest about misses: "returned nothing rel
 
 ### 2026-12-20: Snake 2D canvas and win celebration
 
-- **Context**: milestone 2 (Junior level: Snake), branch `feat/snake`
+- **Context**: milestone 2 (Junior level: Snake), [PR #19](https://github.com/dshijakovskiTDL/game-dev-lab/pull/19), branch `feat/snake`
 - **Queries**: `2d canvas high dpi` → expose-canvas-content-to-browser-features, export-html-media-from-canvas, large-scene-rendering, efficient-background-processing, accessibility; `reduced motion animation` → motion, animate-element-entry-exit, …
 - **Retrieved**: none (search results reviewed; `motion` and `accessibility` already applied in session; canvas rendering follows settled #7/#9 specs with `devicePixelRatio` backing store, `ResizeObserver`, `role="img"` with live `aria-label`, and `prefers-reduced-motion: reduce` shortening the win celebration from 700ms to 200ms and disabling the brightness filter).
 - **What it changed**: nothing beyond the settled #7 and #9 specs.
@@ -759,7 +759,7 @@ Append one entry per consultation. Be honest about misses: "returned nothing rel
 
 ### 2026-12-20: Snake d-pad swipe gesture
 
-- **Context**: milestone 2 follow-up (Junior level: Snake), branch `feat/snake`
+- **Context**: milestone 2 follow-up (Junior level: Snake), [PR #19](https://github.com/dshijakovskiTDL/game-dev-lab/pull/19), branch `feat/snake`
 - **Queries**: `pointer swipe gesture touch` → swipe-to-remove, accessibility, swipe-to-reveal, 2d-panning, drag, natural-interactions, …
 - **Retrieved**: none (no guide specifically covers a cardinal d-pad swipe; `.d-pad` already has `touch-action: none` and `user-select: none`, and uses Pointer Events with `setPointerCapture` so swiping works alongside the 44×44 button taps).
 - **What it changed**: added `swipeDirection` in `src/app/input/input.ts` and pointer-capture swipe tracking on `.d-pad` in `src/app/app.ts`/`src/app/app.html`.
@@ -768,16 +768,16 @@ Append one entry per consultation. Be honest about misses: "returned nothing rel
 
 ### 2026-12-20: Snake grid lines on the scanlines
 
-- **Context**: milestone 2 follow-up (Junior level: Snake), branch `feat/snake`
+- **Context**: milestone 2 follow-up (Junior level: Snake), [PR #19](https://github.com/dshijakovskiTDL/game-dev-lab/pull/19), branch `feat/snake`
 - **Queries**: `registered custom property typed length` → interactive-content-reveal, single-line-overflow, reduce-style-repetition, styling-web-components, … (none about reading `@property` lengths from script or aligning canvas to a CSS gradient).
 - **Retrieved**: none
 - **What it changed**: nothing from the guides. Registered `--scan-line` and `--scan-base-period` as `<length>` with `@property` so `getComputedStyle` on the canvas returns resolved px instead of the raw `cqi` text. The screen's scanline gradient now reads `--scan-period` and `--scan-offset`, which the shell sets during Snake so every cell spans a whole number of scanlines and a scanline is centred on each horizontal grid line. Checked at 844×390 (phone) and 1440×900 (cabinet).
 - **Would I have done this anyway?**: yes.
-- **Verdict**: miss
+- **Verdict**: neutral
 
 ### 2026-12-20: Snake grid line thickness back to 1px
 
-- **Context**: milestone 2 follow-up (Junior level: Snake), branch `feat/snake`
+- **Context**: milestone 2 follow-up (Junior level: Snake), [PR #19](https://github.com/dshijakovskiTDL/game-dev-lab/pull/19), branch `feat/snake`
 - **Queries**: `thin grid line canvas crisp` → css-layout, apply-webgl-shaders, expose-canvas-content-to-browser-features, icons, precise-text-alignment, … (no guide on canvas hairline grid widths).
 - **Retrieved**: none
 - **What it changed**: the Snake grid draws at 1 CSS px again (`GRID_LINE_WIDTH` in `snake-minigame.ts`). The scanline period and offset alignment from the previous change stay, and the scanline thickness is still read only to centre each scanline on its grid line.
@@ -786,7 +786,7 @@ Append one entry per consultation. Be honest about misses: "returned nothing rel
 
 ### 2026-12-20: Snake board fits the visible play area
 
-- **Context**: milestone 2 follow-up (Junior level: Snake), branch `feat/snake`
+- **Context**: milestone 2 follow-up (Junior level: Snake), [PR #19](https://github.com/dshijakovskiTDL/game-dev-lab/pull/19), branch `feat/snake`
 - **Queries**: none new. `form-factor-adaptation` (retrieved earlier this session) covers keeping content clear of system UI with `env(safe-area-inset-*)`.
 - **Retrieved**: `form-factor-adaptation` (already in session)
 - **What it changed**: the Snake canvas host is now `position: absolute; inset: 0` inside a `position: relative` play area, so the canvas backing store can no longer size its own grid row (it was 422px tall in a 317px area and hid about 3 rows). On small screens the host is inset by `env(safe-area-inset-left/right/bottom)` so edge cells are not under the notch or home indicator. During Snake play the chrome gets its own grid row with equal padding above and below the labels, as in the Snake rules prototype. The board is also clipped to `visualViewport` and can re-fit until the snake takes its first step.
@@ -795,9 +795,27 @@ Append one entry per consultation. Be honest about misses: "returned nothing rel
 
 ### 2026-12-20: Snake grid back behind the screen chrome
 
-- **Context**: milestone 2 follow-up (Junior level: Snake), branch `feat/snake`
+- **Context**: milestone 2 follow-up (Junior level: Snake), [PR #19](https://github.com/dshijakovskiTDL/game-dev-lab/pull/19), branch `feat/snake`
 - **Queries**: none new. `form-factor-adaptation` (already in session) for the safe-area insets.
 - **Retrieved**: `form-factor-adaptation` (already in session)
 - **What it changed**: dropped the separate chrome row, so the Snake grid fills the whole screen behind the chrome on both layouts, as the user asked. Kept the absolutely positioned canvas host, so the canvas cannot size its own row, and on small screens the host is inset by all four `env(safe-area-inset-*)` values. Checked at 844×390 (canvas 844×390) and 1440×900 (canvas matches the screen's 733×425 inner box).
+- **Would I have done this anyway?**: yes.
+- **Verdict**: neutral
+
+### 2026-12-20: Remove asymmetric safe-area inset on landscape phones
+
+- **Context**: milestone 2 follow-up (Junior level: Snake), [PR #19](https://github.com/dshijakovskiTDL/game-dev-lab/pull/19), branch `feat/snake`
+- **Queries**: none new. `form-factor-adaptation` (already in session) covers `env(safe-area-inset-*)`.
+- **Retrieved**: `form-factor-adaptation` (already in session)
+- **What it changed**: removed the one-sided safe-area inset on the small-screen Snake canvas host so the grid stays centred edge to edge on landscape phones.
+- **Would I have done this anyway?**: yes.
+- **Verdict**: neutral
+
+### 2026-12-20: Remove redundant Restart button on loss screen
+
+- **Context**: milestone 2 follow-up (Junior level: Snake), [PR #19](https://github.com/dshijakovskiTDL/game-dev-lab/pull/19), branch `feat/snake`
+- **Queries**: none new. `accessibility` (already in session) covers focus management on screen transitions.
+- **Retrieved**: `accessibility` (already in session)
+- **What it changed**: removed the separate Restart button from the loss screen so the "Press ENTER / ANYWHERE to Restart" prompt is the single restart action, and moved focus landing to the loss screen heading (matching the other idle screens).
 - **Would I have done this anyway?**: yes.
 - **Verdict**: neutral

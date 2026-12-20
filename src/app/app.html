@@ -72,7 +72,7 @@
     <div class="bezel wrap">
       <section
         class="screen b-screen d-screen"
-        [class.is-feast]="snakeFeast()"
+        [class.is-celebrating]="snakeCelebrating()"
         [style.--scan-period]="scanPeriod()"
         [style.--scan-offset]="scanOffset()"
         aria-label="Screen"
@@ -88,7 +88,7 @@
                 (progressChange)="onMinigameProgress($event)"
                 (won)="onMinigameWon()"
                 (lost)="onMinigameLost($event)"
-                (celebratingChange)="snakeFeast.set($event)"
+                (celebratingChange)="snakeCelebrating.set($event)"
                 (gridChange)="onSnakeGrid($event)"
               />
             } @else {

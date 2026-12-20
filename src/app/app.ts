@@ -22,7 +22,8 @@ import {
   START_HOOK,
   START_TITLE,
 } from './copy/copy';
-import { mapKey, swipeDirection, type Direction } from './input/input';
+import { DpadGesture } from './input/dpad-gesture';
+import { mapKey, type Direction } from './input/input';
 import { resolveLayout, type LayoutKind } from './layout/layout';
 import { PlaceholderMinigame } from './minigame/placeholder-minigame';
 import { scanlineOffset } from './minigame/snake/snake';
@@ -58,15 +59,18 @@ export class App {
   readonly confirmFailed = signal(false);
   readonly driftOn = signal(true);
   readonly faceDown = signal<'A' | 'B' | null>(null);
-  readonly snakeFeast = signal(false);
+  readonly snakeCelebrating = signal(false);
   private readonly snakeScan = signal<{ period: number; offset: number } | null>(null);
+  private readonly activeSnakeScan = computed(() =>
+    this.snakeOnScreen() ? this.snakeScan() : null,
+  );
   readonly scanPeriod = computed(() => {
-    const scan = this.snakeScan();
-    return scan && this.snakeOnScreen() ? `${String(scan.period)}px` : null;
+    const scan = this.activeSnakeScan();
+    return scan ? `${String(scan.period)}px` : null;
   });
   readonly scanOffset = computed(() => {
-    const scan = this.snakeScan();
-    return scan && this.snakeOnScreen() ? `${String(scan.offset)}px` : null;
+    const scan = this.activeSnakeScan();
+    return scan ? `${String(scan.offset)}px` : null;
   });
   readonly startTitle = START_TITLE;
   readonly startHook = START_HOOK;
@@ -85,10 +89,7 @@ export class App {
   private lastPhase = this.run.phase();
   private lastConfirmOpen = false;
   private startTapWentFullscreen = false;
-  private padPointerId: number | null = null;
-  private padOrigin: { x: number; y: number } | null = null;
-  private padPressedDir: Direction | null = null;
-  private padSwiped = false;
+  private readonly dpad = new DpadGesture();
   private idleTimer = 0;
   private tickTimer = 0;
 
@@ -249,75 +250,45 @@ export class App {
       return;
     }
     this.onPad(dir);
-    this.document.defaultView?.clearTimeout(this.idleTimer);
-    const timer = this.document.defaultView?.setTimeout(() => {
-      this.clearPad();
-    }, 180);
-    this.idleTimer = timer ?? 0;
+    this.schedulePadClear(180);
   }
 
   onPadPointerDown(event: PointerEvent): void {
     if (!this.run.playing()) {
       return;
     }
-    this.padPointerId = event.pointerId;
-    this.padOrigin = { x: event.clientX, y: event.clientY };
-    this.padSwiped = false;
-    const button =
-      event.target instanceof HTMLElement ? event.target.closest<HTMLElement>('[data-dir]') : null;
-    const rawDir = button?.dataset['dir'];
-    this.padPressedDir =
-      rawDir === 'up' || rawDir === 'down' || rawDir === 'left' || rawDir === 'right'
-        ? rawDir
-        : null;
-    const target = event.currentTarget;
-    if (target instanceof HTMLElement && typeof target.setPointerCapture === 'function') {
-      target.setPointerCapture(event.pointerId);
-    }
+    this.dpad.start(event);
   }
 
   onPadPointerMove(event: PointerEvent): void {
-    if (this.padPointerId !== event.pointerId || !this.padOrigin || !this.run.playing()) {
+    if (!this.run.playing()) {
       return;
     }
-    const dir = swipeDirection(
-      event.clientX - this.padOrigin.x,
-      event.clientY - this.padOrigin.y,
-      18,
-    );
-    if (!dir) {
-      return;
-    }
-    const firstSwipe = !this.padSwiped;
-    this.padSwiped = true;
-    this.padOrigin = { x: event.clientX, y: event.clientY };
-    if (firstSwipe || dir !== this.stickDir()) {
+    const dir = this.dpad.move(event, this.stickDir());
+    if (dir) {
       this.onPad(dir);
     }
   }
 
   onPadPointerEnd(event: PointerEvent): void {
-    if (this.padPointerId !== event.pointerId) {
+    const { active, tappedDir } = this.dpad.end(event, this.run.playing());
+    if (!active) {
       return;
     }
-    const tappedDir =
-      event.type === 'pointerup' && !this.padSwiped && this.run.playing()
-        ? this.padPressedDir
-        : null;
-    this.padPointerId = null;
-    this.padOrigin = null;
-    this.padPressedDir = null;
-    this.padSwiped = false;
     if (tappedDir) {
       this.onPad(tappedDir);
-      this.document.defaultView?.clearTimeout(this.idleTimer);
-      const timer = this.document.defaultView?.setTimeout(() => {
-        this.clearPad();
-      }, 120);
-      this.idleTimer = timer ?? 0;
+      this.schedulePadClear(120);
     } else {
       this.clearPad();
     }
+  }
+
+  private schedulePadClear(ms: number): void {
+    this.document.defaultView?.clearTimeout(this.idleTimer);
+    const timer = this.document.defaultView?.setTimeout(() => {
+      this.clearPad();
+    }, ms);
+    this.idleTimer = timer ?? 0;
   }
 
   onMinigameProgress(value: number): void {
@@ -337,12 +308,12 @@ export class App {
   }
 
   onMinigameWon(): void {
-    this.snakeFeast.set(false);
+    this.snakeCelebrating.set(false);
     this.run.dispatch({ type: 'goal' });
   }
 
   onMinigameLost(lossLine: string): void {
-    this.snakeFeast.set(false);
+    this.snakeCelebrating.set(false);
     this.run.dispatch({ type: 'lost' }, { lossLine });
   }
 
