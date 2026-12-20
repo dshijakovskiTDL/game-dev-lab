@@ -21,3 +21,11 @@ Design decisions live on the wayfinder map, [issue #1](https://github.com/dshija
 ## Building a milestone
 
 When asked to implement a milestone, follow the **implement-milestone** skill.
+
+## Git hooks
+
+Never use `--no-verify`. If a hook fails, fix the cause.
+
+## Changelog
+
+Every PR into `main` either changes `CHANGELOG.md` or carries the `no-changelog` label. A player-facing PR names the `CHANGELOG.md` line it added. Play or the screens changing is the test: retitle `feat` or `fix` and add the entry.

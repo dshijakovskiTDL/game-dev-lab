@@ -1,0 +1,15 @@
+# Changelog
+
+All notable player-facing changes to GameDevLab are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project uses [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+### Added
+
+- The cabinet, screen, and control panel open a run on the start screen.
+- A run moves through the level intro, play, pause menu, level-complete screen, loss, passed screen, and cutoff screen.
+- Cherry, Bubble, and Lagoon themes restyle the cabinet.
+- Small screens fill the viewport with the screen, and Snake shows a d-pad during play.
