@@ -882,7 +882,7 @@ Append one entry per consultation. Be honest about misses: "returned nothing rel
 - **Would I have done this anyway?**: yes. The darker value was the player's ask; the guide confirmed the contrast target.
 - **Verdict**: neutral
 
-### 2026-12-20: Skeuomorphic inset GAMEDEVLAB wordmark on the cabinet shell
+### 2026-12-20: Skeuomorphic inset GAMEDEVLAB wordmark on the cabinet
 
 - **Context**: 1.0.0 polish, cabinet marquee wordmark
 - **Queries**: `inset engraved text shadow` → custom-text-decorations, shadow-dom, form-factor-adaptation, scrollability-affordance-hints, visual-effects, …
@@ -908,15 +908,6 @@ Append one entry per consultation. Be honest about misses: "returned nothing rel
 - **What it changed**: the pause menu now opens with `dialog.show()` rather than `showModal()`. A modal makes the whole page inert, so the play/pause switch couldn't be clicked while paused. The guide's Rule 2 covers this case ("The user keeps working in the page while the panel is open … Use `dialog.show()` only when the panel must not be in the top layer"). Escape still continues through the app's key handler, Continue is the visible close button, and the menu gets an explicit `z-index` because it is no longer in the top layer. I dropped the `:modal` and `::backdrop` rules, which no longer apply.
 - **Would I have done this anyway?**: partially. The inert switch came from reading the code; the guide confirmed `show()` over `popover` for a panel pinned over the screen.
 - **Verdict**: helped
-
-### 2026-12-20: Pixelated mouse cursor over the game screen
-
-- **Context**: 1.0.0 polish, custom SVG cursor on `.screen`
-- **Queries**: `custom cursor` → context-menu, drag, highlight-text-ranges, drag-and-drop, interactive-content-reveal, …; `mouse pointer cursor` → drag, drag-and-drop, context-menu, menu, natural-interactions, …
-- **Retrieved**: none
-- **What it changed**: added `public/pixel-cursor.svg` (20×32, hotspot `0 0`) and applied `cursor: url('/pixel-cursor.svg') 0 0, auto` to `.screen` (with `.story-hit` inheriting it so the intro/loss/complete/win overlays keep the pixel cursor). No guide in the catalog covers CSS `cursor: url(...)` custom cursors.
-- **Would I have done this anyway?**: yes.
-- **Verdict**: miss
 
 ### 2026-12-20: Missing perspective floor grid line under the B button
 
@@ -1005,5 +996,23 @@ Append one entry per consultation. Be honest about misses: "returned nothing rel
 - **Queries**: `hide mouse cursor hover pointer` → natural-interactions, drag, menu, accessibility, …
 - **Retrieved**: none
 - **What it changed**: nothing guide-backed. Added `@media (hover: hover) and (pointer: fine) { .screen { cursor: none; } }`; Circle Drawer's canvas keeps its explicit `cursor: crosshair`, and the pause `<dialog>` sits outside `.screen` so its buttons keep their pointer cursor.
+- **Would I have done this anyway?**: yes.
+- **Verdict**: miss
+
+### 2026-12-20: No standby flash when pausing or continuing from the play/pause switch
+
+- **Context**: 1.0.0 polish, commit `86e664b` (backfilled on review), branch `feat/improvements`
+- **Queries**: none (retroactive log for `mousedown` `preventDefault()` on the play/pause switch to avoid blurring `.screen` before `click` opens or closes the pause menu)
+- **Retrieved**: none
+- **What it changed**: prevented mouse-down focus transfer on the play/pause switch so clicking Pause or Continue does not flash standby before the click handler runs.
+- **Would I have done this anyway?**: yes.
+- **Verdict**: miss
+
+### 2026-12-20: Stop prompt blink and center standby message
+
+- **Context**: 1.0.0 polish, commit `0ae4ba8` (backfilled on review), branch `feat/improvements`
+- **Queries**: none (retroactive log for pausing prompt blink animation and centering `.standby-line`)
+- **Retrieved**: none
+- **What it changed**: paused the prompt blink animation while on standby and centered the standby line.
 - **Would I have done this anyway?**: yes.
 - **Verdict**: miss

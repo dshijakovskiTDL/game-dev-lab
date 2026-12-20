@@ -14,7 +14,7 @@ import {
 import { SNAKE_LOSS } from '../../copy/copy';
 import type { Direction } from '../../input/input';
 import type { LayoutKind } from '../../layout/layout';
-import { LossHold } from '../loss-hold';
+import { LossHold, prefersReducedMotion } from '../loss-hold';
 import {
   cellsInRects,
   computeSnakeBoard,
@@ -334,11 +334,9 @@ export class SnakeMinigame implements OnDestroy {
   };
 
   private holdLoss(): void {
-    const reduced =
-      this.document.defaultView?.matchMedia('(prefers-reduced-motion: reduce)').matches ?? false;
     this.lossHold.start({
       frozen: () => this.frozen(),
-      blink: !reduced,
+      blink: !prefersReducedMotion(this.document.defaultView),
       redraw: () => {
         this.draw();
       },

@@ -44,12 +44,16 @@ const THEMES: readonly { id: Theme; name: string }[] = [
   { id: 'lagoon', name: 'Lagoon' },
 ];
 
-const THEME_KEY_STEPS: Partial<Record<string, 1 | -1>> = {
+const ARROW_KEY_STEPS: Partial<Record<string, 1 | -1>> = {
   ArrowLeft: -1,
   ArrowUp: -1,
   ArrowRight: 1,
   ArrowDown: 1,
 };
+
+function isTheme(value: string): value is Theme {
+  return value === 'cherry' || value === 'bubble' || value === 'lagoon';
+}
 
 const FAVICON_BY_THEME: Record<Theme, string> = {
   cherry: 'favicon-cherry.ico',
@@ -120,7 +124,7 @@ export class App {
   private readonly confirmButton = viewChild<ElementRef<HTMLButtonElement>>('confirmButton');
   private lastPhase = this.run.phase();
   private lastConfirmOpen = false;
-  private resumeOnStandby = false;
+  private skipScreenFocusOnResume = false;
   private startTapWentFullscreen = false;
   private readonly dpad = new DpadGesture();
   private idleTimer = 0;
@@ -218,8 +222,8 @@ export class App {
       if (phase !== this.lastPhase) {
         const refocusScreen =
           phase === 'play' &&
-          ((this.lastPhase === 'pause' && !this.resumeOnStandby) || this.screenHasFocus());
-        this.resumeOnStandby = false;
+          ((this.lastPhase === 'pause' && !this.skipScreenFocusOnResume) || this.screenHasFocus());
+        this.skipScreenFocusOnResume = false;
         this.lastPhase = phase;
         queueMicrotask(() => {
           if (phase !== 'pause' && phase !== 'play') {
@@ -291,7 +295,7 @@ export class App {
 
   resume(): void {
     this.confirmOpen.set(false);
-    if (this.layout() === 'cabinet' && !this.resumeOnStandby) {
+    if (this.layout() === 'cabinet' && !this.skipScreenFocusOnResume) {
       this.screenWell()?.nativeElement.focus();
     }
     this.run.dispatch({ type: 'continue' });
@@ -306,20 +310,20 @@ export class App {
       this.confirm();
       return;
     }
-    this.holdSwitchFocus(event);
+    this.focusSwitch(event);
   }
 
   onPauseSwitch(event: MouseEvent): void {
-    this.holdSwitchFocus(event);
+    this.focusSwitch(event);
     if (this.run.paused()) {
-      this.resumeOnStandby = true;
+      this.skipScreenFocusOnResume = true;
       this.resume();
       return;
     }
     this.pause();
   }
 
-  private holdSwitchFocus(event: MouseEvent): void {
+  private focusSwitch(event: MouseEvent): void {
     if (event.currentTarget instanceof HTMLElement) {
       event.currentTarget.focus();
     }
@@ -352,11 +356,9 @@ export class App {
   }
 
   private crossfadeAllowed(): boolean {
-    const view = this.document.defaultView;
     return (
       typeof this.document.startViewTransition === 'function' &&
-      typeof view?.matchMedia === 'function' &&
-      view.matchMedia('(prefers-reduced-motion: no-preference)').matches
+      this.matchesMedia('(prefers-reduced-motion: no-preference)')
     );
   }
 
@@ -365,13 +367,13 @@ export class App {
     if (!(radio instanceof HTMLInputElement)) {
       return;
     }
-    if (event.key === 'Enter') {
+    if (event.key === 'Enter' && isTheme(radio.value)) {
       event.preventDefault();
       radio.checked = true;
-      this.setTheme(radio.value as Theme);
+      this.setTheme(radio.value);
       return;
     }
-    const step = THEME_KEY_STEPS[event.key];
+    const step = ARROW_KEY_STEPS[event.key];
     if (!step) {
       return;
     }
@@ -524,12 +526,12 @@ export class App {
     if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') {
       return;
     }
+    const step = ARROW_KEY_STEPS[event.key];
     const options = this.pauseOptions();
-    if (options.length === 0) {
+    if (!step || options.length === 0) {
       return;
     }
     event.preventDefault();
-    const step = event.key === 'ArrowDown' ? 1 : -1;
     const next = Math.max(0, Math.min(options.length - 1, this.pauseIndex() + step));
     if (next === this.pauseIndex()) {
       return;
@@ -649,11 +651,12 @@ export class App {
   }
 
   private touchScreen(): boolean {
+    return this.matchesMedia('(pointer: coarse)');
+  }
+
+  private matchesMedia(query: string): boolean {
     const view = this.document.defaultView;
-    if (typeof view?.matchMedia !== 'function') {
-      return false;
-    }
-    return view.matchMedia('(pointer: coarse)').matches;
+    return typeof view?.matchMedia === 'function' && view.matchMedia(query).matches;
   }
 
   private lockLandscape(): Promise<void> {

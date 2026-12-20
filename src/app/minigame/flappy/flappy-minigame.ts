@@ -14,7 +14,7 @@ import {
 } from '@angular/core';
 import { FLAPPY_LOSS } from '../../copy/copy';
 import type { LayoutKind } from '../../layout/layout';
-import { LossHold } from '../loss-hold';
+import { LossHold, prefersReducedMotion } from '../loss-hold';
 import {
   createFlappyState,
   flapFlappy,
@@ -267,7 +267,7 @@ export class FlappyMinigame implements OnDestroy {
       this.pause();
       this.lossHold.start({
         frozen: () => this.frozen(),
-        blink: !this.reducedMotion(),
+        blink: !prefersReducedMotion(this.document.defaultView),
         redraw: () => {
           this.draw();
         },

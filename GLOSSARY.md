@@ -40,7 +40,7 @@ The screen a run opens on. It holds the story hook and Start. A refresh returns 
 _Avoid_: Title screen, splash, menu
 
 **Level intro**:
-The screen before each level, Junior included. It shows the rank, the minigame name, the level goal, and the control hints, counts down from 5, and then play starts. It cannot be skipped.
+The screen before each level, Junior included. It shows the rank, the minigame name, the level goal, and the control hints, counts down from 3, and then play starts. It cannot be skipped.
 _Avoid_: Loading screen, get ready, level select
 
 **Level-complete screen**:
@@ -101,7 +101,7 @@ _Avoid_: Pause button, TDL mark, play/pause switch
 
 **Standby**:
 The cabinet screen held during play because keyboard focus is outside it. Play freezes and a line asks the player to click the screen or Tab back in. It applies only during play, has no pause menu of its own, and lifts when focus returns.
-_Avoid_: Pause, suspend, blur pause
+_Avoid_: Suspend, blur pause
 
 **Pause menu**:
 The overlay shown when the run is paused, offering Continue, Restart, Start Over and Give Daniel an A.

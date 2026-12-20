@@ -23,7 +23,8 @@ and this project uses [Semantic Versioning](https://semver.org/).
 - Arrow keys on the theme switcher (on the cabinet and in the pause menu) only move focus between colors; Space or Enter applies the focused theme.
 - Small screens fill the viewport with the screen, and Snake shows a d-pad during play.
 - On phones, the first tap goes fullscreen and hides the browser toolbar before the run starts, and GameDevLab can be added to the home screen to open fullscreen in landscape.
-- In the cabinet, the screen takes keyboard focus on load and goes on standby during play whenever focus leaves it: play freezes under a darkened "Click the screen or Tab back in" line, so players can Tab out to the theme switcher or play/pause switch mid-run.
+- The cabinet carries an inset GAMEDEVLAB wordmark above the screen.
+- In the cabinet, the screen takes keyboard focus on load and goes on standby during play whenever focus leaves it: play freezes under a darkened "Paused. Click the screen or Tab back in to play." line, so players can Tab out to the theme switcher or play/pause switch mid-run.
 
 ### Changed
 
@@ -40,7 +41,7 @@ and this project uses [Semantic Versioning](https://semver.org/).
 - The pause menu backdrop is darker so it reads clearly over the screen behind it.
 - The level intro hint sits at the bottom of the screen, where the blinking prompts go, and the Snake hints start with "Use".
 - When Snake hits its own body or Flappy Potato hits a pipe, the ground, or the ceiling, the screen freezes for a second and the snake or potato blinks twice before the loss screen. With reduced motion it holds still without blinking, and the hold waits while the run is paused or on standby.
-- Text on the screen uses three sizes only: a large size for the start title and the level intro countdown, a medium size for headings and the level intro goal, and a small size for hints, prompts, the HUD, and menu options.
+- Text on the screen uses three sizes only: a large size for the start title and the level intro countdown, a medium size for headings and the level intro goal, and a small size for hints, prompts, the screen chrome, and menu options.
 - The joystick and A/B buttons are decoration only: they are no longer Tab stops and are hidden from screen readers.
 
 ### Fixed
@@ -53,10 +54,12 @@ and this project uses [Semantic Versioning](https://semver.org/).
 - Give Daniel an A shows the smaller confirmation card from the pause menu.
 - Focused screen headings no longer draw an outline.
 - The play/pause switch works while the pause menu is open: Play continues and returns focus to the screen, Pause opens the pause menu and focuses Continue, and pressing the side that is already lit puts the screen on standby.
-- Game keys only act while the screen has focus, so arrow keys on the theme switcher no longer steer Snake, and Space or Enter on a focused button no longer starts the run.
+- Play keys only act while the screen has focus, so arrow keys on the theme switcher no longer steer Snake, and Space or Enter on a focused button no longer starts the run.
+- Pausing or continuing from the play/pause switch no longer flashes the standby line.
+- The standby line centers cleanly and prompts no longer blink on standby.
 - A pulsating scanline loading screen covers initial load until the layout is known, preventing a flash of the cabinet on phones.
 - The Snake d-pad shows its four arrows around the pad instead of stacked in a corner.
 - The level progress bar is 30% wider and a little taller so it reads at a glance.
-- Text, HUD, and d-pad on landscape phones scale with the screen height instead of overflowing the screen.
+- Text, screen chrome, and d-pad on landscape phones scale with the screen height instead of overflowing the screen.
 - Clicking in a small browser window on a computer no longer forces fullscreen; only touch screens go fullscreen on the first tap.
 - Switching themes crossfades cleanly instead of flickering, and the vertical lines of the neon floor grid no longer disappear on wide displays.

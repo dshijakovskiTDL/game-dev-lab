@@ -2,6 +2,12 @@ export const LOSS_HOLD_MS = 1000;
 /** Each toggle hides or shows the piece; 250ms keeps it under three flashes a second. */
 export const LOSS_BLINK_MS = 250;
 
+export function prefersReducedMotion(view: Window | null): boolean {
+  return typeof view?.matchMedia === 'function'
+    ? view.matchMedia('(prefers-reduced-motion: reduce)').matches
+    : false;
+}
+
 export interface LossHoldOptions {
   /** While true the hold neither counts down nor blinks. */
   frozen: () => boolean;
