@@ -1690,26 +1690,21 @@ html[data-screen='cutoff'] .playfield {
   grid-column: 1 / -1;
   justify-content: start;
 }
-html[data-screen='play'] .story {
+html[data-screen='play'] .story:not(.miss-story) {
   display: none;
 }
-.miss-copy {
+.miss-story .miss-line {
   inline-size: min(90cqi, 28rem);
-}
-.miss-copy .miss-line {
   margin: 0;
-  font-size: clamp(1.05rem, calc(3.8 * var(--su)), 1.5rem);
+  color: var(--scene-text);
+  font:
+    400 clamp(1.05rem, calc(3.8 * var(--su)), 1.5rem) / 1.15 'VT323',
+    monospace;
+  text-align: center;
   text-wrap: pretty;
 }
-html[data-screen='miss'] .story {
-  place-items: end center;
-  padding: 0 5.2cqi 2.2cqi;
-}
-html[data-screen='miss'] .miss-copy {
-  gap: 1.4cqi;
-}
 @media (forced-colors: active) {
-  .miss-copy {
+  .miss-story .miss-line {
     color: CanvasText;
   }
 }
