@@ -162,6 +162,23 @@ describe('screen wiring', () => {
     link.remove();
   });
 
+  it('Start goes fullscreen on small screens only', async () => {
+    const requestFullscreen = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(document.documentElement, 'requestFullscreen', {
+      configurable: true,
+      value: requestFullscreen,
+    });
+    const { fixture, run } = await setup();
+    fixture.componentInstance.layout.set('cabinet');
+    fixture.componentInstance.confirm();
+    expect(requestFullscreen).not.toHaveBeenCalled();
+    expect(run.phase()).toBe('intro');
+    fixture.componentInstance.layout.set('small');
+    fixture.componentInstance.confirm();
+    expect(requestFullscreen).toHaveBeenCalledWith({ navigationUI: 'hide' });
+    Reflect.deleteProperty(document.documentElement, 'requestFullscreen');
+  });
+
   it('opens a fresh start screen after remount', async () => {
     const first = await setup();
     first.run.dispatch({ type: 'start' });

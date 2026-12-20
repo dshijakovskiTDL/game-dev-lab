@@ -684,3 +684,12 @@ Append one entry per consultation. Be honest about misses: "returned nothing rel
 - **What it changed**: Bumped `.d-btn` font size to `clamp(1.1rem, calc(6.2 * var(--ctrl)), 1.55rem)` and `.d-stick .knob` inline-size from `58%` to `72%`. Kept `clamp()` with `rem` bounds and a max/min ratio well under 2.5 ("the maximum size must not be more than 2.5 times the minimum size").
 - **Would I have done this anyway?**: yes. Larger A/B letters and a bigger joystick knob were the request.
 - **Verdict**: neutral
+
+### 2026-12-20: Landscape phone sizing, fullscreen on Start, and installable manifest
+
+- **Context**: milestone 1 follow-up, [PR #18](https://github.com/dshijakovskiTDL/game-dev-lab/pull/18), branch `feat/shell-tooling`, Xiaomi 14T Pro reference (about 905×407 CSS px landscape, about 905×351 with Chrome's toolbar)
+- **Queries**: `fullscreen web app` → persistent-top-layer-ui, install-web-app, html, …; `hide browser address bar` → content-first-noise-reduction, form-factor-adaptation, …; `dynamic viewport units mobile` → css-layout, responsive-design, form-factor-adaptation, fluid-scaling, …
+- **Retrieved**: `form-factor-adaptation`. `install-web-app` was gated as a volatile feature (`navigator.install`) and not unlocked.
+- **What it changed**: Small-layout sizes now use a `--su` unit of `min(1cqi, 1.45cqb)`, so text and HUD follow the screen height on a wide landscape phone ("Use container queries instead of viewport-width media queries for component layout"). Touch targets keep their 44px minimum on the d-pad buttons and pause button ("at least 44×44 on touch screens"). `viewport-fit=cover` and the safe-area insets on the d-pad stayed as they were. Fullscreen and the web app manifest came from the platform docs, not the guide; no `navigator.install` code was written.
+- **Would I have done this anyway?**: partially. Fullscreen and the manifest were the user's choice. Keeping the 44px touch minimum while shrinking the d-pad came from the guide.
+- **Verdict**: helped

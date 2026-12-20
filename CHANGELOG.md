@@ -14,9 +14,11 @@ and this project uses [Semantic Versioning](https://semver.org/).
 - Cherry, Bubble, and Lagoon themes restyle the cabinet.
 - The page favicon follows the cabinet theme, starting with Cherry.
 - Small screens fill the viewport with the screen, and Snake shows a d-pad during play.
+- On phones, Start goes fullscreen to hide the browser toolbar, and GameDevLab can be added to the home screen to open fullscreen in landscape.
 
 ### Fixed
 
 - The pause menu covers the screen only, so the cabinet stays visible around it.
 - Give Daniel an A shows the smaller confirmation card from the pause menu.
 - Focused screen headings no longer draw an outline.
+- Text, HUD, and d-pad on landscape phones scale with the screen height instead of overflowing the screen.

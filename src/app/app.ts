@@ -164,6 +164,7 @@ export class App {
   }
 
   confirm(): void {
+    this.enterFullscreen();
     const phase = this.run.phase();
     if (phase === 'loss') {
       this.run.dispatch({ type: 'restart' });
@@ -314,6 +315,18 @@ export class App {
     const icon = this.document.querySelector('link[rel="icon"]');
     icon?.setAttribute('href', FAVICON_BY_THEME[theme]);
     icon?.setAttribute('type', 'image/x-icon');
+  }
+
+  private enterFullscreen(): void {
+    const root = this.document.documentElement;
+    if (
+      this.layout() !== 'small' ||
+      this.document.fullscreenElement ||
+      typeof root.requestFullscreen !== 'function'
+    ) {
+      return;
+    }
+    root.requestFullscreen({ navigationUI: 'hide' }).catch(() => undefined);
   }
 
   private placePauseDialog(): void {
