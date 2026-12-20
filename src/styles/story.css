@@ -1,0 +1,222 @@
+/* Story screens: start, level intro, complete, loss, passed and cutoff copy, plus the miss and standby lines. */
+.story {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.story:empty {
+  display: none;
+}
+.story-copy {
+  pointer-events: none;
+  inline-size: min(90cqi, 32rem);
+  max-inline-size: 80ch;
+  color: var(--scene-text);
+  font-family: 'VT323', monospace;
+  font-weight: 400;
+  line-height: 1.15;
+  text-align: center;
+  display: grid;
+  gap: 1.1cqi;
+  justify-items: center;
+}
+.story-copy h1,
+.story-copy h2 {
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: 400;
+  text-wrap: balance;
+}
+.story-copy h1:focus,
+.story-copy h2:focus {
+  outline: none;
+}
+.story-copy p {
+  margin: 0;
+  font-size: var(--text-sm);
+  text-wrap: pretty;
+}
+html[data-screen='intro'] .story-copy p:not(.count, .hint) {
+  font-size: var(--text-md);
+}
+.story-copy .count {
+  font-size: var(--text-lg);
+  line-height: 1;
+}
+.story-copy .hint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45em;
+  line-height: 1.15;
+}
+html[data-screen='intro'] .story-copy .hint {
+  position: absolute;
+  inset-inline: 5%;
+  inset-block-end: 6%;
+  font-size: var(--text-sm);
+  letter-spacing: 0.06em;
+}
+.story-copy .hint img {
+  display: block;
+  block-size: 1.2em;
+  inline-size: auto;
+  image-rendering: pixelated;
+}
+.story-copy .hint .hint-text {
+  text-box: trim-both cap alphabetic;
+}
+.story-copy.start-copy {
+  gap: 3.2cqi;
+  inline-size: min(94cqi, 40rem);
+  max-inline-size: 94cqi;
+}
+.story-copy.start-copy h1,
+.story-copy.start-copy h2 {
+  margin-block-end: 0.4cqi;
+  font-size: var(--text-lg);
+}
+.story-copy.start-copy p {
+  font-size: var(--text-md);
+}
+html[data-screen='cutoff'] .story-copy {
+  inline-size: 96cqi;
+  max-inline-size: 96cqi;
+}
+html[data-screen='cutoff'] .story-copy h1,
+html[data-screen='cutoff'] .story-copy h2 {
+  text-wrap: wrap;
+}
+html[data-screen='start'] .story {
+  padding-block-end: 16cqb;
+}
+.story-prompts {
+  position: absolute;
+  inset-inline: 5%;
+  inset-block-end: 6%;
+  pointer-events: none;
+  display: grid;
+  justify-items: center;
+  color: var(--scene-text);
+  font-family: 'VT323', monospace;
+}
+.story-prompts .blink,
+.story-hit .blink {
+  margin: 0;
+  color: inherit;
+  font: inherit;
+  font-size: var(--text-sm);
+  letter-spacing: 0.06em;
+}
+.story-hit {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  margin: 0;
+  padding: 0 5% 6%;
+  border: 0;
+  background: transparent;
+  color: var(--scene-text);
+  font-family: 'VT323', monospace;
+  cursor: pointer;
+  pointer-events: auto;
+  display: grid;
+  justify-items: center;
+  align-content: end;
+}
+.story-hit:focus-visible {
+  outline: 3px solid #ffe14a;
+  outline-offset: -3px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .story-prompts .blink,
+  .story-hit .blink {
+    animation: story-blink 1.2s steps(1, end) infinite;
+  }
+}
+@keyframes story-blink {
+  50% {
+    opacity: 0;
+  }
+}
+html[data-screen='intro'] .playfield,
+html[data-screen='complete'] .playfield,
+html[data-screen='loss'] .playfield,
+html[data-screen='passed'] .playfield,
+html[data-screen='cutoff'] .playfield {
+  visibility: hidden;
+}
+@media (forced-colors: active) {
+  .story-copy,
+  .story-prompts,
+  .story-hit {
+    color: CanvasText;
+  }
+}
+.intro-2 .count {
+  order: -1;
+}
+.intro-2 .hint {
+  order: 3;
+}
+.intro-3 {
+  grid-template-columns: 1fr auto;
+  text-align: start;
+  justify-items: start;
+}
+.intro-3 .count {
+  justify-self: end;
+  align-self: center;
+}
+.intro-3 .hint {
+  grid-column: 1 / -1;
+  justify-content: start;
+}
+html[data-screen='play'] .story:not(.miss-story, .standby-story) {
+  display: none;
+}
+.standby-story {
+  z-index: 3;
+  background: var(--menu-scrim);
+}
+.miss-story .miss-line,
+.standby-story .standby-line {
+  inline-size: min(90cqi, 28rem);
+  margin: 0;
+  color: var(--scene-text);
+  font:
+    400 var(--text-sm) / 1.15 'VT323',
+    monospace;
+  text-align: center;
+  text-wrap: pretty;
+}
+@media (forced-colors: active) {
+  .miss-story .miss-line,
+  .standby-story .standby-line {
+    color: CanvasText;
+  }
+}
+html[data-screen='start'] .d-hud,
+html[data-screen='start'] .playfield {
+  visibility: hidden;
+}
+.cutoff-copy {
+  inline-size: 96cqi;
+  max-inline-size: 96cqi;
+}
+.cutoff-copy h1,
+.cutoff-copy h2 {
+  text-wrap: wrap;
+}
+.miss-story {
+  place-items: end center;
+  padding: 0 5.2cqi 2.2cqi;
+}
+
+html[data-layout='small'] .story-copy.start-copy {
+  gap: 1.8cqi;
+}

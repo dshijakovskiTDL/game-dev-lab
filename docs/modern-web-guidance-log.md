@@ -1038,3 +1038,13 @@ Append one entry per consultation. Be honest about misses: "returned nothing rel
 - **Misses**: the radio-group search returned nothing about arrow-key behavior inside a native radio group, so the existing "arrows move focus, Enter selects" handler carried over unchanged. Verified in the dev server: Lagoon picked, page reloaded, cabinet, chip and favicon came back as Lagoon, and the served `index.html` carries the boot script before `<body>`.
 - **Would I have done this anyway?**: partially. `localStorage` was the plan; the inline pre-paint script, the `try`/`catch` and the cross-tab `storage` sync came from `dark-mode-toggle`.
 - **Verdict**: helped
+
+### 2026-12-20: Regroup global styles into area files
+
+- **Context**: Architecture review candidate 8 (global stylesheet) on PR #22, branch `feat/improvements`. `src/styles.css` (2,036 lines) split into ten `@import`ed area files under `src/styles/`, with duplicate blocks merged and no computed style changed
+- **Queries**: `organize css files` → `css`, `css-layout`, `performance`, …
+- **Retrieved**: `css`
+- **What it changed**: The guide's main advice for organizing a cascade is "use cascade layers (`@layer`) to define explicit priority zones". I deliberately did not take it. Angular's component styles are unlayered, and unlayered styles beat every layer, so layering the globals would quietly hand every tie to component CSS. Instead the area files are imported in a fixed order, and each file ends with its own small-layout overrides. Its "be allergic to knowledge duplication" backed merging the split `.cab`, `.d-panel`, `.pause-menu`, `.d-mark-btn`, `.d-mark` and overlay `.touch` blocks. The combined `prefers-contrast` and `forced-colors` blocks were split into per-area blocks. Verified with a Playwright computed-style diff covering 18 configurations (three themes and the cabinet, small landscape and portrait viewports, plus reduced motion, forced colors and more contrast) and 19 run states each. The only difference was a canvas `aspect-ratio` that also varies between two runs of the old stylesheet.
+- **Misses**: the guide also warns against global resets on `*`. `base.css` still sets `box-sizing` on `*`; that's out of scope for a move-only change.
+- **Would I have done this anyway?**: yes, for the split; the guide's `@layer` advice did not fit Angular's unlayered component styles.
+- **Verdict**: miss

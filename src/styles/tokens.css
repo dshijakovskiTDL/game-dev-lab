@@ -1,0 +1,269 @@
+/* Tokens: the registered theme colors the crossfade animates, screen sizing, and the three theme palettes. */
+:root {
+  --in-oklab: ;
+}
+@supports (background: linear-gradient(in oklab, white, black)) {
+  :root {
+    --in-oklab: in oklab;
+  }
+}
+@property --shell-top {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #c41e2a;
+}
+@property --shell-mid {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #7a1018;
+}
+@property --shell-bottom {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #3d0810;
+}
+@property --ink {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #f7fbff;
+}
+@property --btn {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #ff3440;
+}
+@property --btn-ink {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #2a0610;
+}
+@property --btn-down {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #ff8a90;
+}
+@property --well {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #5c0c14;
+}
+@property --stick-well {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #3d0810;
+}
+@property --speaker {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #2a060c;
+}
+@property --glass-rim {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #2a060c;
+}
+@property --glass-hi {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #7a1018;
+}
+@property --glass-mid {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #2a060c;
+}
+@property --glass-lo {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #4a0a12;
+}
+@property --hud-accent {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #ffb3b8;
+}
+@property --bar {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #ff3440;
+}
+@property --bar-track {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #5c0c14;
+}
+@property --menu-bg {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #7a1018;
+}
+@property --menu-fg {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #fff5f5;
+}
+@property --menu-hi-bg {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #ffe14a;
+}
+@property --menu-hi-fg {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #2a0610;
+}
+@property --scene-fg {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #ff8a90;
+}
+@property --scene-accent {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #ffe14a;
+}
+@property --scene-accent-2 {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #ffd0d3;
+}
+@property --scene-text {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #fff5f5;
+}
+@property --scene-hole {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #120e38;
+}
+@property --scan-line {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 2px;
+}
+@property --scan-base-period {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 6px;
+}
+html {
+  --su: 1cqi;
+  /* The screen's corner radius as a share of its width, read by the screen and the pause menu. */
+  --screen-radius-ratio: 0.14;
+  --screen-corner-shape: squircle;
+  /* The only three text sizes inside the screen. */
+  --text-sm: clamp(1.05rem, calc(3.8 * var(--su)), 1.5rem);
+  --text-md: clamp(1.25rem, calc(5.2 * var(--su)), 2rem);
+  --text-lg: clamp(2rem, calc(10 * var(--su)), 3.4rem);
+}
+/* Cabinet geometry and the Cherry palette; Bubble and Lagoon override the colors. */
+body {
+  --ratio: 1.291;
+  --rows: 18.3% 1fr 17.45%;
+  --face: 84.33cqi;
+  --max-h: 692px;
+  --shell-top: #c41e2a;
+  --shell-mid: #7a1018;
+  --shell-bottom: #3d0810;
+  --ink: #f7fbff;
+  --btn: #ff3440;
+  --btn-ink: #2a0610;
+  --btn-down: #ff8a90;
+  --well: #5c0c14;
+  --stick-well: #3d0810;
+  --speaker: #2a060c;
+  --glass-rim: #2a060c;
+  --glass-hi: #7a1018;
+  --glass-mid: #2a060c;
+  --glass-lo: #4a0a12;
+  --hud-accent: #ffb3b8;
+  --bar: #ff3440;
+  --bar-track: #5c0c14;
+  background: #120408;
+  --scene-bg: transparent;
+  --scene-hole: #120e38;
+  --scene-grid: transparent;
+  --scene-fg: #ff8a90;
+  --scene-accent: #ffe14a;
+  --scene-accent-2: #ffd0d3;
+  --scene-text: #fff5f5;
+  --flappy-grass: #ff8a90;
+  --flappy-grass-ink: #2a0610;
+  --scene-glow: none;
+  --menu-scrim: rgb(12 8 40 / 0.88);
+  --menu-bg: #7a1018;
+  --menu-fg: #fff5f5;
+  --menu-border: 0;
+  --menu-radius: 1.4rem;
+  --menu-shadow:
+    inset 0 0.45cqi 0.8cqi rgb(255 255 255 / 0.2), 0 1.4cqi 2.6cqi rgb(20 12 50 / 0.32);
+  --menu-font: 'VT323', monospace;
+  --menu-hi-bg: #ffe14a;
+  --menu-hi-fg: #2a0610;
+  font-family: 'VT323', monospace;
+}
+::view-transition-group(root) {
+  animation-duration: 0.3s;
+}
+html[data-theme='bubble'] body {
+  --shell-top: #3a5ad8;
+  --shell-mid: #322e9e;
+  --shell-bottom: #22145c;
+  --btn: #4a54c2;
+  --btn-ink: #f7fbff;
+  --btn-down: #343c90;
+  --well: #1a1444;
+  --stick-well: #141038;
+  --speaker: #161242;
+  --glass-rim: #0c0924;
+  --glass-hi: #3a3488;
+  --glass-mid: #120e38;
+  --glass-lo: #221c62;
+  --hud-accent: #8eebff;
+  --bar: #7ee7ff;
+  --bar-track: #32286e;
+  --menu-bg: #2c348c;
+  --menu-fg: #f7fbff;
+  --menu-hi-fg: #241c5c;
+  --scene-fg: #5ad4ff;
+  --scene-accent: #ff5cad;
+  --scene-accent-2: #ffe14a;
+  --scene-text: #e7f8ff;
+  --flappy-grass: #5ad4ff;
+  --flappy-grass-ink: #120e38;
+}
+html[data-theme='lagoon'] body {
+  --shell-top: #12685c;
+  --shell-mid: #0c4a42;
+  --shell-bottom: #062824;
+  --btn: #d8fff4;
+  --btn-ink: #062824;
+  --btn-down: #9dffe6;
+  --well: #083f38;
+  --stick-well: #062e28;
+  --speaker: #042420;
+  --glass-rim: #021614;
+  --glass-hi: #146058;
+  --glass-mid: #041c18;
+  --glass-lo: #0a3830;
+  --hud-accent: #9dffef;
+  --bar: #7dffe8;
+  --bar-track: #0a3830;
+  --menu-bg: #0e5c52;
+  --menu-fg: #f4fffc;
+  --menu-hi-fg: #062824;
+  --scene-fg: #7dffe8;
+  --scene-accent: #ffd36a;
+  --scene-accent-2: #ffe9a0;
+  --scene-text: #e8fff8;
+  --flappy-grass: #7dffe8;
+  --flappy-grass-ink: #041c18;
+}
+
+/* A landscape phone screen is far wider than tall; size its contents as if it were the cabinet's square screen. */
+html[data-layout='small'] {
+  --su: min(1cqi, 1.45cqb);
+  --screen-radius-ratio: 0;
+  --screen-corner-shape: square;
+}

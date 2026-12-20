@@ -1,0 +1,282 @@
+/* Pause menu: the dialog over the screen, its options, theme swatches and the confirmation card. */
+[data-overlay] {
+  display: contents;
+}
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  background: var(--menu-scrim);
+}
+.pause-menu {
+  min-inline-size: min(52cqi, 18rem);
+  max-inline-size: 86%;
+  max-block-size: 96%;
+  padding: 1.8cqi 3.2cqi 1.5cqi;
+  background: var(--menu-bg);
+  color: var(--menu-fg);
+  border: var(--menu-border);
+  border-radius: var(--menu-radius);
+  box-shadow: var(--menu-shadow);
+  font-family: var(--menu-font);
+  font-weight: 400;
+  text-align: center;
+  display: grid;
+  position: relative;
+  corner-shape: squircle;
+}
+.pause-menu h1,
+.pause-menu h2 {
+  margin: 0.35cqi 0 1.5cqi;
+  font-size: var(--text-md);
+  font-weight: inherit;
+  text-wrap: balance;
+}
+.pause-menu ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.15cqi;
+}
+.pause-menu button {
+  inline-size: 100%;
+  min-block-size: 44px;
+  font-size: var(--text-sm);
+  background: transparent;
+  border: 0;
+  padding: 0.4cqi 1.4cqi;
+  border-radius: var(--menu-radius);
+}
+.pause-menu li:first-child button {
+  background: var(--menu-hi-bg);
+  color: var(--menu-hi-fg);
+}
+.pause-menu ul button:focus-visible {
+  outline: 3px solid #ffe14a;
+  outline-offset: 3px;
+}
+.pause-themes {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  margin: 1.2cqi 0 0;
+  padding: 1.2cqi 0 0;
+  border: 0;
+  border-top: 2px solid color-mix(in oklab, var(--menu-fg), transparent 75%);
+}
+.pause-themes legend {
+  float: inline-start;
+  margin-inline-end: 0.2rem;
+  padding: 0;
+  font-size: var(--text-sm);
+  opacity: 0.8;
+}
+.pause-swatch {
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  cursor: pointer;
+}
+.pause-swatch::before {
+  content: '';
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  border-radius: 50%;
+  background: var(--swatch);
+  box-shadow:
+    inset 0 2px 3px rgb(255 255 255 / 0.35),
+    0 0 0 2px color-mix(in oklab, var(--menu-fg), transparent 55%);
+}
+.pause-swatch:has(:checked)::before {
+  box-shadow:
+    inset 0 2px 3px rgb(255 255 255 / 0.35),
+    0 0 0 3px var(--menu-bg),
+    0 0 0 5px var(--menu-hi-bg);
+}
+.pause-swatch:has(:focus-visible)::before {
+  outline: 3px solid #ffe14a;
+  outline-offset: 5px;
+}
+.pause-swatch input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.pause-swatch[data-swatch='cherry'] {
+  --swatch: #ff3440;
+}
+.pause-swatch[data-swatch='bubble'] {
+  --swatch: #3a5ad8;
+}
+.pause-swatch[data-swatch='lagoon'] {
+  --swatch: #12685c;
+}
+@media (forced-colors: active) {
+  .pause-swatch::before {
+    forced-color-adjust: none;
+    border: 2px solid CanvasText;
+  }
+  .pause-swatch:has(:checked)::before {
+    outline: 3px solid Highlight;
+    outline-offset: 3px;
+  }
+}
+dialog.pause-dialog {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  max-inline-size: none;
+}
+dialog.pause-dialog[open] {
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 2%;
+  overflow: hidden;
+  max-inline-size: none;
+  max-block-size: none;
+  background: var(--menu-scrim);
+}
+@media (prefers-reduced-motion: no-preference) {
+  dialog.pause-dialog[open] .pause-menu {
+    transition: opacity 0.2s ease;
+    @starting-style {
+      opacity: 0;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  dialog.pause-dialog[open] .pause-menu {
+    transition: opacity 0.12s ease;
+    @starting-style {
+      opacity: 0;
+    }
+  }
+}
+/* The pause menu covers the screen. Anchor positioning tethers it to .screen and reads the same radius token;
+   without anchor positioning it covers the whole viewport. anchor-size() is not accepted in border-radius,
+   so the scrim is a child with its own container: 100cqi there is the screen's width. */
+@supports (anchor-name: --a) {
+  dialog.pause-dialog[open] {
+    position: fixed;
+    position-anchor: --screen;
+    inset: anchor(top) auto auto anchor(left);
+    width: anchor-size(width);
+    height: anchor-size(height);
+    background: transparent;
+  }
+  .pause-scrim {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    container: pause-scrim / size;
+  }
+  .pause-scrim::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--menu-scrim);
+    border-radius: calc(var(--screen-radius-ratio) * 100cqi);
+    corner-shape: var(--screen-corner-shape);
+  }
+}
+@supports not (anchor-name: --a) {
+  dialog.pause-dialog[open] {
+    position: fixed;
+    inset: 0;
+    width: auto;
+    height: auto;
+  }
+  .pause-scrim {
+    display: none;
+  }
+}
+.pause-menu-body {
+  opacity: 1;
+  visibility: visible;
+}
+.pause-confirm {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  gap: 1.6rem;
+  justify-items: center;
+  align-content: center;
+  padding: 2.4cqi 1.6cqi;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.pause-confirm h1 {
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: inherit;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+.pause-confirm p {
+  margin: 0;
+  max-inline-size: 36ch;
+  font-size: var(--text-sm);
+  font-weight: 400;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.pause-menu .pause-confirm button {
+  inline-size: auto;
+  min-inline-size: 8rem;
+  min-block-size: 44px;
+  border: 0;
+  border-radius: var(--menu-radius);
+  padding: 0.4cqi 1.4cqi;
+  background: var(--menu-hi-bg);
+  color: var(--menu-hi-fg);
+  font-size: var(--text-sm);
+}
+.pause-confirm button:focus-visible {
+  outline: 3px solid #ffe14a;
+  outline-offset: 3px;
+}
+.pause-confirm.is-open {
+  position: static;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+html[data-confirm-open] .pause-menu {
+  min-inline-size: min(62cqi, 22rem);
+  padding: 0;
+}
+html[data-confirm-open] .pause-menu-body {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+html[data-confirm-open] .pause-confirm {
+  position: static;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pause-menu-body,
+  .pause-confirm {
+    transition: opacity 0.2s ease;
+  }
+}
+@media (forced-colors: active) {
+  .pause-menu {
+    border: 1px solid CanvasText;
+    box-shadow: none;
+    background: Canvas;
+    color: CanvasText;
+  }
+}
