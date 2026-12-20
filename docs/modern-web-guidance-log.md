@@ -953,3 +953,12 @@ Append one entry per consultation. Be honest about misses: "returned nothing rel
 - **What it changed**: the four pause menu options act as a single Tab stop (roving `tabindex`), so `ArrowUp`/`ArrowDown` move through Continue, Restart, Start Over, and Give Daniel an A without wrapping, `Space`/`Enter` activate natively on `<button>`, and `Tab` leaves the list for the theme picker ("Use the menu pattern only for a composite widget with one tab stop and arrow-key navigation"). Native `focusgroup="menu nomemory"` was not used because it is Limited availability (Chrome/Edge only) and the pause menu is a `<dialog>` rather than a `popover` popup menu.
 - **Would I have done this anyway?**: yes. The roving-tabindex single-Tab-stop design matched the player's request ("Tab moves to the theme picker") directly; `menu` confirmed the single-Tab-stop model.
 - **Verdict**: neutral
+
+### 2026-12-20: Theme switchers move focus on arrow keys instead of selecting
+
+- **Context**: 1.0.0 polish, cabinet theme switcher and pause-menu swatches, branch `feat/improvements`
+- **Queries**: `radio group keyboard focus` → tabs, accessibility, forms, app-menus, menu, toolbar, …
+- **Retrieved**: `toolbar` (`menu` already in session)
+- **What it changed**: nothing guide-backed. Neither guide covers native radios that move focus without checking; `toolbar` only points radio groups at `menu`, whose `menuitemradio` model doesn't fit a `<fieldset>` of radios. I kept the native radios and cancelled the arrow-key default on `keydown` (which is what auto-checks a radio), moved focus to the neighbouring radio without wrapping, applied the theme on `Enter`, and left `Space` to check the radio natively.
+- **Would I have done this anyway?**: yes.
+- **Verdict**: miss

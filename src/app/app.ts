@@ -43,6 +43,13 @@ const THEMES: readonly { id: Theme; name: string }[] = [
   { id: 'lagoon', name: 'Lagoon' },
 ];
 
+const THEME_KEY_STEPS: Partial<Record<string, 1 | -1>> = {
+  ArrowLeft: -1,
+  ArrowUp: -1,
+  ArrowRight: 1,
+  ArrowDown: 1,
+};
+
 const FAVICON_BY_THEME: Record<Theme, string> = {
   cherry: 'favicon-cherry.ico',
   bubble: 'favicon-bubble.ico',
@@ -336,6 +343,29 @@ export class App {
     this.theme.set(theme);
     this.writeDataset('theme', theme);
     this.syncFavicon(theme);
+  }
+
+  onThemeKey(event: KeyboardEvent): void {
+    const radio = event.target;
+    if (!(radio instanceof HTMLInputElement)) {
+      return;
+    }
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      radio.checked = true;
+      this.setTheme(radio.value as Theme);
+      return;
+    }
+    const step = THEME_KEY_STEPS[event.key];
+    if (!step) {
+      return;
+    }
+    event.preventDefault();
+    const radios = [
+      ...(radio.closest('fieldset')?.querySelectorAll<HTMLInputElement>('input[type="radio"]') ??
+        []),
+    ];
+    radios[radios.indexOf(radio) + step]?.focus();
   }
 
   onPad(dir: Direction): void {

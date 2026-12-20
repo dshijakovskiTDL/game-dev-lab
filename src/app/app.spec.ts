@@ -211,6 +211,61 @@ describe('screen wiring', () => {
     expect(lagoon?.checked).toBe(true);
   });
 
+  function keyOn(target: Element | null | undefined, key: string): KeyboardEvent {
+    const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
+    target?.dispatchEvent(event);
+    return event;
+  }
+
+  it('arrow keys move focus across theme swatches without selecting, Enter selects', async () => {
+    const { fixture, run, root } = await setup();
+    fixture.componentInstance.layout.set('small');
+    run.dispatch({ type: 'start' });
+    run.dispatch({ type: 'tick', ms: INTRO_MS });
+    run.dispatch({ type: 'pause' });
+    fixture.detectChanges();
+    const radios = [
+      ...root.querySelectorAll<HTMLInputElement>('dialog fieldset input[type="radio"]'),
+    ];
+    radios[0]?.focus();
+
+    const right = keyOn(radios[0], 'ArrowRight');
+    fixture.detectChanges();
+    expect(right.defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(radios[1]);
+    expect(fixture.componentInstance.theme()).toBe('cherry');
+
+    keyOn(radios[1], 'ArrowDown');
+    keyOn(radios[2], 'ArrowRight');
+    expect(document.activeElement).toBe(radios[2]);
+
+    keyOn(radios[2], 'ArrowLeft');
+    keyOn(radios[1], 'ArrowUp');
+    keyOn(radios[0], 'ArrowLeft');
+    expect(document.activeElement).toBe(radios[0]);
+    expect(fixture.componentInstance.theme()).toBe('cherry');
+
+    keyOn(radios[0], 'ArrowRight');
+    const enter = keyOn(radios[1], 'Enter');
+    fixture.detectChanges();
+    expect(enter.defaultPrevented).toBe(true);
+    expect(fixture.componentInstance.theme()).toBe('bubble');
+    expect(radios[1]?.checked).toBe(true);
+  });
+
+  it('arrow keys on the cabinet theme switcher move focus without selecting', async () => {
+    const { fixture, root } = await setup();
+    const radios = [...root.querySelectorAll<HTMLInputElement>('.d-themes input[type="radio"]')];
+    radios[0]?.focus();
+    keyOn(radios[0], 'ArrowRight');
+    fixture.detectChanges();
+    expect(document.activeElement).toBe(radios[1]);
+    expect(fixture.componentInstance.theme()).toBe('cherry');
+    keyOn(radios[1], 'Enter');
+    fixture.detectChanges();
+    expect(fixture.componentInstance.theme()).toBe('bubble');
+  });
+
   it('the pause menu in the cabinet leaves theme to the cabinet switcher', async () => {
     const { fixture, run, root } = await setup();
     fixture.componentInstance.layout.set('cabinet');

@@ -18,6 +18,7 @@ and this project uses [Semantic Versioning](https://semver.org/).
 - The page favicon follows the cabinet theme, starting with Cherry.
 - On small screens, the pause menu has a row of Cherry, Bubble, and Lagoon swatches for switching the theme.
 - Arrow keys move up and down through the four pause menu options without wrapping, Space or Enter selects the focused option, and Tab moves to the theme picker.
+- Arrow keys on the theme switcher (on the cabinet and in the pause menu) only move focus between colors; Space or Enter applies the focused theme.
 - Small screens fill the viewport with the screen, and Snake shows a d-pad during play.
 - On phones, the first tap goes fullscreen and hides the browser toolbar before the run starts, and GameDevLab can be added to the home screen to open fullscreen in landscape.
 - In the cabinet, the screen takes keyboard focus on load and goes on standby whenever focus leaves it: play and the level intro countdown freeze under a darkened "Click the screen or Tab back in" line on every screen but the cutoff screen, so players can Tab out to the theme switcher or play/pause switch mid-run.

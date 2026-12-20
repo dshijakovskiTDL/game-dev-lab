@@ -74,6 +74,7 @@
             value="cherry"
             [checked]="theme() === 'cherry'"
             (change)="setTheme('cherry')"
+            (keydown)="onThemeKey($event)"
           />
           <span class="visually-hidden">Cherry</span>
         </label>
@@ -84,6 +85,7 @@
             value="bubble"
             [checked]="theme() === 'bubble'"
             (change)="setTheme('bubble')"
+            (keydown)="onThemeKey($event)"
           />
           <span class="visually-hidden">Bubble</span>
         </label>
@@ -94,6 +96,7 @@
             value="lagoon"
             [checked]="theme() === 'lagoon'"
             (change)="setTheme('lagoon')"
+            (keydown)="onThemeKey($event)"
           />
           <span class="visually-hidden">Lagoon</span>
         </label>
@@ -441,6 +444,7 @@
                   [value]="option.id"
                   [checked]="theme() === option.id"
                   (change)="setTheme(option.id)"
+                  (keydown)="onThemeKey($event)"
                 />
                 <span class="visually-hidden">{{ option.name }}</span>
               </label>
