@@ -18,10 +18,6 @@ Before building or deciding anything in UI, CSS, layout, animation, input or acc
 
 Design decisions live on the wayfinder map, [issue #1](https://github.com/dshijakovskiTDL/game-dev-lab/issues/1). A closed ticket's resolution comment is the spec for its area.
 
-## Building a milestone
-
-When asked to implement a milestone, follow the **implement-milestone** skill.
-
 ## Git hooks
 
 Never use `--no-verify`. If a hook fails, fix the cause.
