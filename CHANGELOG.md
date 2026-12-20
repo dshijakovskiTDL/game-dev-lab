@@ -9,6 +9,7 @@ and this project uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Junior level: playable Snake minigame on a square-cell grid that fills the screen behind the screen chrome, with wrapping walls, a 2-step turn queue, apples kept off the screen chrome and d-pad, 5-apple level goal with a brief win celebration, swipe-and-tap d-pad controls on small screens, grid lines that sit on the screen's scanlines, and level Restart on layout change.
 - The cabinet, screen, and control panel open a run on the start screen.
 - A run moves through the level intro, play, pause menu, level-complete screen, loss, passed screen, and cutoff screen.
 - Cherry, Bubble, and Lagoon themes restyle the cabinet.
@@ -18,6 +19,7 @@ and this project uses [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- The loss screen restarts via the "Press ENTER / ANYWHERE to Restart" prompt without a separate Restart button.
 - The portrait prompt reads "Tap to rotate the screen and play".
 
 ### Fixed

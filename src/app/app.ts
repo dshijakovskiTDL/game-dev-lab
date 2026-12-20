@@ -22,9 +22,12 @@ import {
   START_HOOK,
   START_TITLE,
 } from './copy/copy';
-import { mapKey } from './input/input';
+import { DpadGesture } from './input/dpad-gesture';
+import { mapKey, type Direction } from './input/input';
 import { resolveLayout, type LayoutKind } from './layout/layout';
 import { PlaceholderMinigame } from './minigame/placeholder-minigame';
+import { scanlineOffset } from './minigame/snake/snake';
+import { SnakeMinigame, type SnakeGrid } from './minigame/snake/snake-minigame';
 import { RunStore } from './run/run-store';
 
 type Theme = 'cherry' | 'bubble' | 'lagoon';
@@ -36,7 +39,7 @@ const FAVICON_BY_THEME: Record<Theme, string> = {
 };
 
 @Component({
-  imports: [NgOptimizedImage, PlaceholderMinigame],
+  imports: [NgOptimizedImage, PlaceholderMinigame, SnakeMinigame],
   selector: 'app-root',
   templateUrl: './app.html',
   styleUrl: './app.css',
@@ -56,6 +59,19 @@ export class App {
   readonly confirmFailed = signal(false);
   readonly driftOn = signal(true);
   readonly faceDown = signal<'A' | 'B' | null>(null);
+  readonly snakeCelebrating = signal(false);
+  private readonly snakeScan = signal<{ period: number; offset: number } | null>(null);
+  private readonly activeSnakeScan = computed(() =>
+    this.snakeOnScreen() ? this.snakeScan() : null,
+  );
+  readonly scanPeriod = computed(() => {
+    const scan = this.activeSnakeScan();
+    return scan ? `${String(scan.period)}px` : null;
+  });
+  readonly scanOffset = computed(() => {
+    const scan = this.activeSnakeScan();
+    return scan ? `${String(scan.offset)}px` : null;
+  });
   readonly startTitle = START_TITLE;
   readonly startHook = START_HOOK;
   readonly cutoffHeading = CUTOFF_HEADING;
@@ -66,13 +82,14 @@ export class App {
 
   private readonly pauseDialog = viewChild<ElementRef<HTMLDialogElement>>('pauseDialog');
   private readonly screenWell = viewChild<ElementRef<HTMLElement>>('screenWell');
+  private readonly snakeGame = viewChild<SnakeMinigame>('snakeGame');
   private readonly heading = viewChild<ElementRef<HTMLElement>>('screenHeading');
   private readonly continueButton = viewChild<ElementRef<HTMLButtonElement>>('continueButton');
   private readonly confirmButton = viewChild<ElementRef<HTMLButtonElement>>('confirmButton');
-  private readonly restartButton = viewChild<ElementRef<HTMLButtonElement>>('restartButton');
   private lastPhase = this.run.phase();
   private lastConfirmOpen = false;
   private startTapWentFullscreen = false;
+  private readonly dpad = new DpadGesture();
   private idleTimer = 0;
   private tickTimer = 0;
 
@@ -92,6 +109,9 @@ export class App {
     const phase = this.run.phase();
     return phase === 'play' || phase === 'pause';
   });
+  private readonly snakeOnScreen = computed(
+    () => this.showPlay() && this.run.minigame() === 'snake',
+  );
 
   constructor() {
     afterNextRender(() => {
@@ -156,9 +176,7 @@ export class App {
       if (phase !== this.lastPhase) {
         this.lastPhase = phase;
         queueMicrotask(() => {
-          if (phase === 'loss') {
-            this.restartButton()?.nativeElement.focus();
-          } else if (phase !== 'pause' && phase !== 'play') {
+          if (phase !== 'pause' && phase !== 'play') {
             this.heading()?.nativeElement.focus();
           }
         });
@@ -222,8 +240,81 @@ export class App {
     this.driftOn.update((on) => !on);
   }
 
-  onPad(dir: string): void {
+  onPad(dir: Direction): void {
     this.stickDir.set(dir);
+    this.snakeGame()?.queueDirection(dir);
+  }
+
+  onPadKeyClick(dir: Direction, event: MouseEvent): void {
+    if (event.detail !== 0 || !this.run.playing()) {
+      return;
+    }
+    this.onPad(dir);
+    this.schedulePadClear(180);
+  }
+
+  onPadPointerDown(event: PointerEvent): void {
+    if (!this.run.playing()) {
+      return;
+    }
+    this.dpad.start(event);
+  }
+
+  onPadPointerMove(event: PointerEvent): void {
+    if (!this.run.playing()) {
+      return;
+    }
+    const dir = this.dpad.move(event, this.stickDir());
+    if (dir) {
+      this.onPad(dir);
+    }
+  }
+
+  onPadPointerEnd(event: PointerEvent): void {
+    const { active, tappedDir } = this.dpad.end(event, this.run.playing());
+    if (!active) {
+      return;
+    }
+    if (tappedDir) {
+      this.onPad(tappedDir);
+      this.schedulePadClear(120);
+    } else {
+      this.clearPad();
+    }
+  }
+
+  private schedulePadClear(ms: number): void {
+    this.document.defaultView?.clearTimeout(this.idleTimer);
+    const timer = this.document.defaultView?.setTimeout(() => {
+      this.clearPad();
+    }, ms);
+    this.idleTimer = timer ?? 0;
+  }
+
+  onMinigameProgress(value: number): void {
+    this.run.dispatch({ type: 'progress', value });
+  }
+
+  onSnakeGrid(grid: SnakeGrid): void {
+    const screen = this.screenWell()?.nativeElement;
+    if (!screen) {
+      return;
+    }
+    const screenTop = screen.getBoundingClientRect().top + screen.clientTop;
+    this.snakeScan.set({
+      period: grid.period,
+      offset: scanlineOffset(grid.top - screenTop, grid.line, grid.period),
+    });
+  }
+
+  onMinigameWon(): void {
+    this.snakeCelebrating.set(false);
+    this.run.dispatch({ type: 'goal' });
+  }
+
+  onMinigameLost(lossLine: string): void {
+    this.snakeCelebrating.set(false);
+    this.run.dispatch({ type: 'lost' }, { lossLine });
   }
 
   clearPad(): void {
@@ -285,6 +376,7 @@ export class App {
     } else if (mapped.kind === 'direction') {
       event.preventDefault();
       this.stickDir.set(mapped.dir);
+      this.snakeGame()?.queueDirection(mapped.dir);
     } else {
       event.preventDefault();
       this.faceDown.set(Math.random() < 0.5 ? 'A' : 'B');

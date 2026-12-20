@@ -1,6 +1,6 @@
 export const START_TITLE = 'GameDevLab';
 export const START_HOOK =
-  "Daniel couldn't decide on a game, so he chose not to decide at all. Games are fun, so why not play them all.";
+  "Daniel couldn't decide on a game, so he chose not to decide at all. Games are fun, so why not play as many as possible.";
 
 export const LEVEL_GOALS = {
   snake: 'Eat 5 apples to survive',

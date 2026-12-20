@@ -1,6 +1,6 @@
 # GameDevLab
 
-A browser-only arcade game made of three minigames played back to back. Daniel couldn't decide on a game, so he chose not to decide at all: games are fun, so why not play them all.
+A browser-only arcade game made of three minigames played back to back. Daniel couldn't decide on a game, so he chose not to decide at all: games are fun, so why not play as many as possible.
 
 ## Progression
 

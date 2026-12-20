@@ -70,10 +70,30 @@
 
   <div class="b-body wrap">
     <div class="bezel wrap">
-      <section class="screen b-screen d-screen" aria-label="Screen" #screenWell>
+      <section
+        class="screen b-screen d-screen"
+        [class.is-celebrating]="snakeCelebrating()"
+        [style.--scan-period]="scanPeriod()"
+        [style.--scan-offset]="scanOffset()"
+        aria-label="Screen"
+        #screenWell
+      >
         <div class="playfield" [class.is-hidden]="!showPlay()">
           @if (showPlay()) {
-            <app-placeholder-minigame [minigame]="run.minigame()" [frozen]="!run.playing()" />
+            @if (run.minigame() === 'snake') {
+              <app-snake-minigame
+                #snakeGame
+                [layout]="layout()"
+                [frozen]="!run.playing()"
+                (progressChange)="onMinigameProgress($event)"
+                (won)="onMinigameWon()"
+                (lost)="onMinigameLost($event)"
+                (celebratingChange)="snakeCelebrating.set($event)"
+                (gridChange)="onSnakeGrid($event)"
+              />
+            } @else {
+              <app-placeholder-minigame [minigame]="run.minigame()" [frozen]="!run.playing()" />
+            }
           }
         </div>
 
@@ -124,6 +144,10 @@
               role="group"
               aria-label="Snake directions"
               [attr.data-dir]="stickDir()"
+              (pointerdown)="onPadPointerDown($event)"
+              (pointermove)="onPadPointerMove($event)"
+              (pointerup)="onPadPointerEnd($event)"
+              (pointercancel)="onPadPointerEnd($event)"
             >
               <span class="knob" aria-hidden="true"></span>
               <button
@@ -131,8 +155,7 @@
                 data-dir="up"
                 aria-label="Up"
                 [class.is-down]="stickDir() === 'up'"
-                (pointerdown)="onPad('up')"
-                (pointerup)="clearPad()"
+                (click)="onPadKeyClick('up', $event)"
               >
                 ↑
               </button>
@@ -141,8 +164,7 @@
                 data-dir="left"
                 aria-label="Left"
                 [class.is-down]="stickDir() === 'left'"
-                (pointerdown)="onPad('left')"
-                (pointerup)="clearPad()"
+                (click)="onPadKeyClick('left', $event)"
               >
                 ←
               </button>
@@ -151,8 +173,7 @@
                 data-dir="right"
                 aria-label="Right"
                 [class.is-down]="stickDir() === 'right'"
-                (pointerdown)="onPad('right')"
-                (pointerup)="clearPad()"
+                (click)="onPadKeyClick('right', $event)"
               >
                 →
               </button>
@@ -161,8 +182,7 @@
                 data-dir="down"
                 aria-label="Down"
                 [class.is-down]="stickDir() === 'down'"
-                (pointerdown)="onPad('down')"
-                (pointerup)="clearPad()"
+                (click)="onPadKeyClick('down', $event)"
               >
                 ↓
               </button>
@@ -232,14 +252,6 @@
               @case ('loss') {
                 <div class="story-copy">
                   <h1 tabindex="-1" #screenHeading>{{ lossHeading() }}</h1>
-                  <button
-                    type="button"
-                    class="story-restart"
-                    #restartButton
-                    (click)="restart(); $event.stopPropagation()"
-                  >
-                    Restart
-                  </button>
                 </div>
               }
               @case ('passed') {
