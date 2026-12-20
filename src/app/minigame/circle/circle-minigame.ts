@@ -48,7 +48,6 @@ import { pickMissLine, scoreStroke, type Point } from './circle';
 })
 export class CircleMinigame {
   readonly frozen = input(true);
-  readonly theme = input('cherry');
 
   readonly attempt = output<{ accuracy: number; missLine: string }>();
   readonly invalidStroke = output<string>();
@@ -97,6 +96,9 @@ export class CircleMinigame {
   private readonly runtime = new MinigameRuntime({
     canvas: () => this.canvas().nativeElement,
     frozen: () => this.frozen(),
+    draw: () => {
+      this.draw();
+    },
     resized: (_host, size) => {
       this.cssW = size.width;
       this.cssH = size.height;
@@ -108,13 +110,6 @@ export class CircleMinigame {
   });
 
   constructor() {
-    effect(() => {
-      this.theme();
-      if (this.runtime.ready) {
-        this.draw();
-      }
-    });
-
     effect(() => {
       if (this.frozen() && this.drawing()) {
         this.cancelStroke();

@@ -5,6 +5,7 @@ import { CUTOFF_HOLD_MS, INTRO_MS } from './run/run';
 import { RunStore } from './run/run-store';
 
 async function setup() {
+  localStorage.clear();
   await TestBed.configureTestingModule({
     imports: [App],
   }).compileComponents();
@@ -170,28 +171,6 @@ describe('screen wiring', () => {
     keyOn(radios[1], 'Enter');
     fixture.detectChanges();
     expect(fixture.componentInstance.theme()).toBe('bubble');
-  });
-
-  it('uses the Cherry favicon by default and swaps it with the theme', async () => {
-    const link = document.createElement('link');
-    link.setAttribute('rel', 'icon');
-    link.setAttribute('href', 'favicon-cherry.ico');
-    document.head.append(link);
-    const { fixture } = await setup();
-    expect(document.querySelector('link[rel="icon"]')?.getAttribute('href')).toBe(
-      'favicon-cherry.ico',
-    );
-    fixture.componentInstance.setTheme('bubble');
-    fixture.detectChanges();
-    expect(document.querySelector('link[rel="icon"]')?.getAttribute('href')).toBe(
-      'favicon-bubble.ico',
-    );
-    fixture.componentInstance.setTheme('lagoon');
-    fixture.detectChanges();
-    expect(document.querySelector('link[rel="icon"]')?.getAttribute('href')).toBe(
-      'favicon-lagoon.ico',
-    );
-    link.remove();
   });
 
   const realMatchMedia = Object.getOwnPropertyDescriptor(window, 'matchMedia');

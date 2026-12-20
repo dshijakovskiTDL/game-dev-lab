@@ -56,22 +56,7 @@
           </li>
         </ul>
         @if (layout() === 'small') {
-          <fieldset class="pause-themes">
-            <legend>Theme</legend>
-            @for (option of themes; track option.id) {
-              <label class="pause-swatch" [attr.data-swatch]="option.id">
-                <input
-                  type="radio"
-                  name="pause-theme"
-                  [value]="option.id"
-                  [checked]="theme() === option.id"
-                  (change)="themeChange.emit(option.id)"
-                  (keydown)="onThemeKey($event)"
-                />
-                <span class="visually-hidden">{{ option.name }}</span>
-              </label>
-            }
-          </fieldset>
+          <app-theme-picker variant="pause" />
         }
       </div>
     } @else {

@@ -1,5 +1,6 @@
 import { DOCUMENT } from '@angular/common';
-import { afterNextRender, DestroyRef, effect, inject } from '@angular/core';
+import { afterNextRender, DestroyRef, effect, inject, untracked } from '@angular/core';
+import { ThemeStore } from '../theme/theme-store';
 import { LossHold, prefersReducedMotion } from './loss-hold';
 
 /** Caps one frame's step so a backgrounded tab does not jump the minigame forward. */
@@ -19,6 +20,8 @@ export interface MinigameRuntimeOptions {
   frozen: () => boolean;
   /** Advances the minigame by `dt` ms. Return 'stop' after a win or loss. */
   step?: (dt: number) => FrameResult;
+  /** Redraws the current frame; the runtime calls it when the theme changes. */
+  draw?: () => void;
   /** Measures the canvas parent; defaults to its client size. */
   measure?: (host: HTMLElement) => CanvasSize;
   /** Runs after the canvas backing store matches the measured size. */
@@ -32,6 +35,7 @@ export interface MinigameRuntimeOptions {
  */
 export class MinigameRuntime {
   private readonly view = inject(DOCUMENT).defaultView;
+  private readonly theme = inject(ThemeStore).theme;
   private readonly lossHold = new LossHold(this.view);
   private observer: ResizeObserver | null = null;
   private frame = 0;
@@ -59,6 +63,13 @@ export class MinigameRuntime {
         this.pause();
       } else {
         this.start();
+      }
+    });
+
+    effect(() => {
+      this.theme();
+      if (this.ready) {
+        untracked(() => this.options.draw?.());
       }
     });
 

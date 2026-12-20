@@ -1,7 +1,6 @@
 import { DOCUMENT, NgOptimizedImage } from '@angular/common';
 import {
   afterNextRender,
-  ApplicationRef,
   Component,
   computed,
   DestroyRef,
@@ -34,17 +33,18 @@ import { SnakeMinigame, type SnakeGrid } from './minigame/snake/snake-minigame';
 import { PauseMenu } from './pause-menu/pause-menu';
 import type { LevelNumber } from './run/run';
 import { RunStore } from './run/run-store';
-import { type Theme } from './theme/theme';
-import { handleThemeRadioKey } from './theme/theme-radio-keys';
-
-const FAVICON_BY_THEME: Record<Theme, string> = {
-  cherry: 'favicon-cherry.ico',
-  bubble: 'favicon-bubble.ico',
-  lagoon: 'favicon-lagoon.ico',
-};
+import { ThemePicker } from './theme/theme-picker';
+import { ThemeStore } from './theme/theme-store';
 
 @Component({
-  imports: [CircleMinigame, FlappyMinigame, NgOptimizedImage, PauseMenu, SnakeMinigame],
+  imports: [
+    CircleMinigame,
+    FlappyMinigame,
+    NgOptimizedImage,
+    PauseMenu,
+    SnakeMinigame,
+    ThemePicker,
+  ],
   selector: 'app-root',
   templateUrl: './app.html',
   styleUrl: './app.css',
@@ -56,11 +56,10 @@ const FAVICON_BY_THEME: Record<Theme, string> = {
 })
 export class App {
   private readonly document = inject(DOCUMENT);
-  private readonly appRef = inject(ApplicationRef);
   private readonly destroyRef = inject(DestroyRef);
   readonly run = inject(RunStore);
   readonly layout = signal<LayoutKind>('cabinet');
-  readonly theme = signal<Theme>('cherry');
+  readonly theme = inject(ThemeStore).theme;
   readonly devMode = isDevMode();
   readonly devStartLevel = signal<LevelNumber>(1);
   readonly devToolbarHidden = signal(false);
@@ -139,8 +138,6 @@ export class App {
 
     effect(() => {
       const phase = this.run.phase();
-      this.writeDataset('theme', this.theme());
-      this.syncFavicon(this.theme());
       this.writeDataset('phase', this.run.playing() ? 'play' : 'idle');
       this.writeDataset('minigame', this.run.minigame());
       this.writeDataset('screen', this.run.phase());
@@ -247,35 +244,6 @@ export class App {
 
   startOver(): void {
     this.run.dispatch({ type: 'startOver' });
-  }
-
-  setTheme(theme: Theme): void {
-    const apply = (): void => {
-      this.theme.set(theme);
-      this.writeDataset('theme', theme);
-      this.syncFavicon(theme);
-    };
-    if (theme === this.theme() || !this.crossfadeAllowed()) {
-      apply();
-      return;
-    }
-    this.document.startViewTransition(() => {
-      apply();
-      this.appRef.tick();
-    });
-  }
-
-  private crossfadeAllowed(): boolean {
-    return (
-      typeof this.document.startViewTransition === 'function' &&
-      this.matchesMedia('(prefers-reduced-motion: no-preference)')
-    );
-  }
-
-  onThemeKey(event: KeyboardEvent): void {
-    handleThemeRadioKey(event, (theme) => {
-      this.setTheme(theme);
-    });
   }
 
   onPad(dir: Direction): void {
@@ -462,12 +430,6 @@ export class App {
     this.document.documentElement.setAttribute(`data-${key}`, value);
   }
 
-  private syncFavicon(theme: Theme): void {
-    const icon = this.document.querySelector('link[rel="icon"]');
-    icon?.setAttribute('href', FAVICON_BY_THEME[theme]);
-    icon?.setAttribute('type', 'image/x-icon');
-  }
-
   onTap(event?: PointerEvent): void {
     if (event?.target instanceof Element && event.target.closest('.dev-level-override')) {
       return;
@@ -518,7 +480,6 @@ export class App {
     const previous = this.layout();
     this.layout.set(next);
     this.writeDataset('layout', next);
-    this.writeDataset('theme', this.theme());
     this.writeDataset('phase', this.run.playing() ? 'play' : 'idle');
     this.writeDataset('minigame', this.run.minigame());
     if (previous !== next && (this.run.playing() || this.run.paused())) {

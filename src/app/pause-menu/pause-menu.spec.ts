@@ -1,15 +1,13 @@
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { CLIPBOARD_MESSAGE, COPY_SUCCESS } from '../copy/copy';
 import type { LayoutKind } from '../layout/layout';
-import type { Theme } from '../theme/theme';
 import { PauseMenu } from './pause-menu';
 
-async function setup(options: { open?: boolean; layout?: LayoutKind; theme?: Theme } = {}) {
+async function setup(options: { open?: boolean; layout?: LayoutKind } = {}) {
   await TestBed.configureTestingModule({ imports: [PauseMenu] }).compileComponents();
   const fixture: ComponentFixture<PauseMenu> = TestBed.createComponent(PauseMenu);
   fixture.componentRef.setInput('open', options.open ?? true);
   fixture.componentRef.setInput('layout', options.layout ?? 'cabinet');
-  fixture.componentRef.setInput('theme', options.theme ?? 'cherry');
   await settle(fixture);
   return { fixture, root: fixture.nativeElement as HTMLElement };
 }
@@ -24,12 +22,6 @@ function press(key: string): void {
   document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
 }
 
-function keyOn(target: Element | null | undefined, key: string): KeyboardEvent {
-  const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
-  target?.dispatchEvent(event);
-  return event;
-}
-
 function optionButtons(root: HTMLElement): HTMLButtonElement[] {
   return [...root.querySelectorAll<HTMLButtonElement>('dialog ul button')];
 }
@@ -40,10 +32,6 @@ function optionNamed(root: HTMLElement, label: string): HTMLButtonElement {
     throw new Error(`${label} missing`);
   }
   return button;
-}
-
-function swatches(root: HTMLElement): HTMLInputElement[] {
-  return [...root.querySelectorAll<HTMLInputElement>('dialog fieldset input[type="radio"]')];
 }
 
 describe('PauseMenu', () => {
@@ -147,44 +135,11 @@ describe('PauseMenu', () => {
     expect(root.textContent).not.toContain('Copied');
   });
 
-  it('on a small screen the swatches emit themeChange when chosen', async () => {
-    const { fixture, root } = await setup({ layout: 'small' });
-    const themeChange = vi.fn();
-    fixture.componentInstance.themeChange.subscribe(themeChange);
-    const picker = root.querySelector('dialog fieldset');
+  it('on a small screen it shows the theme swatches', async () => {
+    const { root } = await setup({ layout: 'small' });
+    const picker = root.querySelector('dialog fieldset.pause-themes');
     expect(picker?.textContent).toContain('Theme');
-    swatches(root)
-      .find((input) => input.value === 'lagoon')
-      ?.click();
-    expect(themeChange).toHaveBeenCalledWith('lagoon');
-  });
-
-  it('arrow keys move focus across swatches without selecting, Enter selects', async () => {
-    const { fixture, root } = await setup({ layout: 'small' });
-    const themeChange = vi.fn();
-    fixture.componentInstance.themeChange.subscribe(themeChange);
-    const radios = swatches(root);
-    radios[0]?.focus();
-
-    const right = keyOn(radios[0], 'ArrowRight');
-    expect(right.defaultPrevented).toBe(true);
-    expect(document.activeElement).toBe(radios[1]);
-
-    keyOn(radios[1], 'ArrowDown');
-    keyOn(radios[2], 'ArrowRight');
-    expect(document.activeElement).toBe(radios[2]);
-
-    keyOn(radios[2], 'ArrowLeft');
-    keyOn(radios[1], 'ArrowUp');
-    keyOn(radios[0], 'ArrowLeft');
-    expect(document.activeElement).toBe(radios[0]);
-    expect(themeChange).not.toHaveBeenCalled();
-
-    keyOn(radios[0], 'ArrowRight');
-    const enter = keyOn(radios[1], 'Enter');
-    expect(enter.defaultPrevented).toBe(true);
-    expect(themeChange).toHaveBeenCalledTimes(1);
-    expect(themeChange).toHaveBeenCalledWith('bubble');
+    expect(picker?.querySelectorAll('input[type="radio"]')).toHaveLength(3);
   });
 
   it('in the cabinet it shows no swatches, leaving theme to the cabinet switcher', async () => {

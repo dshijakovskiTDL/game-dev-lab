@@ -1028,3 +1028,13 @@ Append one entry per consultation. Be honest about misses: "returned nothing rel
   - Not in the guide: `anchor-size()` is accepted in `width`/`height` but not in `border-radius` in Chrome, so the first scrim rounding attempt rendered square corners. Fixed with a child scrim that is its own size container (`100cqi` resolves to the screen width). Verified: scrim radius 105.47px matches the screen.
 - **Would I have done this anyway?**: partially. The `@supports` gating and the no-polyfill choice came from the guide; the Firefox fallback and the scrim fix did not.
 - **Verdict**: misleading. The Firefox claim was wrong, and the guide gave no way to tell it was stale.
+
+### 2026-12-20: Theme module, shared theme picker, and remembering the last theme
+
+- **Context**: Architecture review candidate 5 (theme module) on PR #22, plus the player-facing ask to remember the last theme, branch `feat/improvements`
+- **Queries**: `persist theme preference` → `dark-mode-toggle`, `dark-mode`, `browser-ui-theming`, …; `view transition theme switch` → `same-document-transitions`, `motion`, …; `radio group keyboard` → `tabs`, `forms`, `accessibility`, `brand-consistent-forms`, …
+- **Retrieved**: `dark-mode-toggle`, `same-document-transitions`
+- **What it changed**: GameDevLab's themes are not light/dark color schemes, so the `<meta name="color-scheme">` half of `dark-mode-toggle` did not apply, but its persistence rules did. `ThemeStore` saves the choice in `localStorage`, and a small inline (not module, not deferred) script in `index.html` sets `data-theme` and the favicon before first paint, per "To avoid a flash of the wrong scheme, apply the stored value in an inline script (NOT `type=module`, NOT `defer`)". Storage reads and writes sit in `try`/`catch` so blocked site data still switches the theme ("Ensure the theme is still applied to the page, even if it cannot be persisted"), and a `storage` listener follows a theme picked in another tab ("handle `window`'s `storage` event to stay in sync"). `same-document-transitions` confirmed the existing crossfade: feature-detect `startViewTransition` and fall back to an instant update, and respect reduced motion.
+- **Misses**: the radio-group search returned nothing about arrow-key behavior inside a native radio group, so the existing "arrows move focus, Enter selects" handler carried over unchanged. Verified in the dev server: Lagoon picked, page reloaded, cabinet, chip and favicon came back as Lagoon, and the served `index.html` carries the boot script before `<body>`.
+- **Would I have done this anyway?**: partially. `localStorage` was the plan; the inline pre-paint script, the `try`/`catch` and the cross-tab `storage` sync came from `dark-mode-toggle`.
+- **Verdict**: helped

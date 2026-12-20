@@ -12,8 +12,7 @@ import {
 } from '@angular/core';
 import { CLIPBOARD_MESSAGE, COPY_FAIL, COPY_SUCCESS } from '../copy/copy';
 import type { LayoutKind } from '../layout/layout';
-import { THEMES, type Theme } from '../theme/theme';
-import { handleThemeRadioKey } from '../theme/theme-radio-keys';
+import { ThemePicker } from '../theme/theme-picker';
 
 /**
  * The pause menu: a non-modal dialog over the screen. It owns its dialog, roving focus,
@@ -21,6 +20,7 @@ import { handleThemeRadioKey } from '../theme/theme-radio-keys';
  */
 @Component({
   selector: 'app-pause-menu',
+  imports: [ThemePicker],
   templateUrl: './pause-menu.html',
   styles: ':host { display: contents; }',
 })
@@ -28,14 +28,11 @@ export class PauseMenu {
   private readonly document = inject(DOCUMENT);
   readonly open = input.required<boolean>();
   readonly layout = input.required<LayoutKind>();
-  readonly theme = input.required<Theme>();
 
   readonly continued = output();
   readonly restarted = output();
   readonly startedOver = output();
-  readonly themeChange = output<Theme>();
 
-  readonly themes = THEMES;
   readonly copySuccess = COPY_SUCCESS;
   readonly copyFail = COPY_FAIL;
   readonly clipboardMessage = CLIPBOARD_MESSAGE;
@@ -110,12 +107,6 @@ export class PauseMenu {
     }
     this.pauseIndex.set(next);
     options[next]?.nativeElement.focus();
-  }
-
-  onThemeKey(event: KeyboardEvent): void {
-    handleThemeRadioKey(event, (theme) => {
-      this.themeChange.emit(theme);
-    });
   }
 
   private syncDialog(dialog: HTMLDialogElement, open: boolean, confirm: boolean): void {

@@ -18,6 +18,7 @@ and this project uses [Semantic Versioning](https://semver.org/).
 - A run moves through the level intro, play, pause menu, level-complete screen, loss, passed screen, and cutoff screen.
 - Cherry, Bubble, and Lagoon themes restyle the cabinet.
 - The page favicon follows the cabinet theme, starting with Cherry.
+- GameDevLab remembers the last theme picked on this device and opens on it next time, favicon included, without flashing Cherry first.
 - On small screens, the pause menu has a row of Cherry, Bubble, and Lagoon swatches for switching the theme.
 - Arrow keys move up and down through the four pause menu options without wrapping, Space or Enter selects the focused option, and Tab moves to the theme picker.
 - Arrow keys on the theme switcher (on the cabinet and in the pause menu) only move focus between colors; Space or Enter applies the focused theme.
@@ -63,3 +64,4 @@ and this project uses [Semantic Versioning](https://semver.org/).
 - Text, screen chrome, and d-pad on landscape phones scale with the screen height instead of overflowing the screen.
 - Clicking in a small browser window on a computer no longer forces fullscreen; only touch screens go fullscreen on the first tap.
 - Switching themes crossfades cleanly instead of flickering, and the vertical lines of the neon floor grid no longer disappear on wide displays.
+- Picking a theme from the pause menu recolors the paused Snake or Flappy Potato play area right away instead of on Continue.

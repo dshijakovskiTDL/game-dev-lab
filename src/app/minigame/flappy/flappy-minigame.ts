@@ -74,6 +74,9 @@ export class FlappyMinigame {
     canvas: () => this.canvas().nativeElement,
     frozen: () => this.frozen(),
     step: (dt) => this.step(dt),
+    draw: () => {
+      this.draw();
+    },
     resized: (_host, size) => {
       this.resized(size);
     },

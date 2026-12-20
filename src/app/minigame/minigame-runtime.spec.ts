@@ -1,5 +1,6 @@
 import { Component, ElementRef, signal, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { ThemeStore } from '../theme/theme-store';
 import { CELEBRATE_MS, MAX_FRAME_MS, MinigameRuntime, type FrameResult } from './minigame-runtime';
 
 @Component({
@@ -9,6 +10,7 @@ class RuntimeHost {
   readonly frozen = signal(true);
   readonly steps: number[] = [];
   readonly celebrating: boolean[] = [];
+  draws = 0;
   result: FrameResult = 'continue';
   private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
   readonly runtime = new MinigameRuntime({
@@ -17,6 +19,9 @@ class RuntimeHost {
     step: (dt) => {
       this.steps.push(dt);
       return this.result;
+    },
+    draw: () => {
+      this.draws += 1;
     },
     resized: () => undefined,
     celebratingChange: (celebrating) => {
@@ -112,6 +117,16 @@ describe('MinigameRuntime', () => {
     vi.advanceTimersByTime(1);
     expect(host.celebrating).toEqual([true, false]);
     expect(done).toHaveBeenCalledOnce();
+  });
+
+  it('redraws a frozen minigame when the theme changes', async () => {
+    const { host, settle } = await setup();
+    const before = host.draws;
+    TestBed.inject(ThemeStore).set('lagoon');
+    await settle();
+    expect(host.draws).toBe(before + 1);
+    expect(host.steps).toEqual([]);
+    localStorage.clear();
   });
 
   it('drops a pending celebration when the minigame is destroyed', async () => {

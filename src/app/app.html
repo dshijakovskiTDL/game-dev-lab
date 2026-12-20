@@ -65,42 +65,7 @@
           </svg>
         </button>
       </div>
-      <fieldset class="d-themes">
-        <legend>Theme</legend>
-        <label class="d-chip d-chip-a">
-          <input
-            type="radio"
-            name="cabinet-theme"
-            value="cherry"
-            [checked]="theme() === 'cherry'"
-            (change)="setTheme('cherry')"
-            (keydown)="onThemeKey($event)"
-          />
-          <span class="visually-hidden">Cherry</span>
-        </label>
-        <label class="d-chip d-chip-b">
-          <input
-            type="radio"
-            name="cabinet-theme"
-            value="bubble"
-            [checked]="theme() === 'bubble'"
-            (change)="setTheme('bubble')"
-            (keydown)="onThemeKey($event)"
-          />
-          <span class="visually-hidden">Bubble</span>
-        </label>
-        <label class="d-chip d-chip-c">
-          <input
-            type="radio"
-            name="cabinet-theme"
-            value="lagoon"
-            [checked]="theme() === 'lagoon'"
-            (change)="setTheme('lagoon')"
-            (keydown)="onThemeKey($event)"
-          />
-          <span class="visually-hidden">Lagoon</span>
-        </label>
-      </fieldset>
+      <app-theme-picker variant="cabinet" />
     </div>
     <span class="sub">insert coin</span>
   </header>
@@ -145,7 +110,6 @@
             } @else {
               <app-circle-minigame
                 [frozen]="frozen()"
-                [theme]="theme()"
                 (attempt)="onCircleAttempt($event)"
                 (invalidStroke)="onCircleInvalid($event)"
                 (strokeStart)="onCircleStrokeStart()"
@@ -381,9 +345,7 @@
 <app-pause-menu
   [open]="run.paused()"
   [layout]="layout()"
-  [theme]="theme()"
   (continued)="resume()"
   (restarted)="restart()"
   (startedOver)="startOver()"
-  (themeChange)="setTheme($event)"
 />
