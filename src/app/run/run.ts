@@ -18,7 +18,7 @@ export interface RunState {
 }
 
 export type RunEvent =
-  | { type: 'start' }
+  | { type: 'start'; level?: LevelNumber }
   | { type: 'tick'; ms: number }
   | { type: 'pause' }
   | { type: 'continue' }
@@ -77,7 +77,7 @@ export function reduceRun(state: RunState, event: RunEvent): RunState {
   switch (event.type) {
     case 'start':
       if (state.phase === 'start') {
-        return intro(1);
+        return intro(event.level ?? 1);
       }
       if (state.phase === 'intro') {
         return play(state);

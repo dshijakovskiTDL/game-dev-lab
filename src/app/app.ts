@@ -6,6 +6,7 @@ import {
   effect,
   ElementRef,
   inject,
+  isDevMode,
   signal,
   viewChild,
 } from '@angular/core';
@@ -29,6 +30,7 @@ import { FlappyMinigame } from './minigame/flappy/flappy-minigame';
 import { PlaceholderMinigame } from './minigame/placeholder-minigame';
 import { scanlineOffset } from './minigame/snake/snake';
 import { SnakeMinigame, type SnakeGrid } from './minigame/snake/snake-minigame';
+import type { LevelNumber } from './run/run';
 import { RunStore } from './run/run-store';
 
 type Theme = 'cherry' | 'bubble' | 'lagoon';
@@ -55,6 +57,8 @@ export class App {
   readonly run = inject(RunStore);
   readonly layout = signal<LayoutKind>('cabinet');
   readonly theme = signal<Theme>('cherry');
+  readonly devMode = isDevMode();
+  readonly devStartLevel = signal<LevelNumber>(1);
   readonly stickDir = signal<string | null>(null);
   readonly confirmOpen = signal(false);
   readonly confirmFailed = signal(false);
@@ -117,6 +121,9 @@ export class App {
 
   constructor() {
     afterNextRender(() => {
+      if (this.devMode) {
+        this.readDevLevelParam();
+      }
       this.syncLayout();
       this.document.documentElement.removeAttribute('data-boot');
       this.document.defaultView?.addEventListener('resize', () => {
@@ -200,7 +207,32 @@ export class App {
       this.run.dispatch({ type: 'startOver' });
       return;
     }
-    this.run.dispatch({ type: 'start' });
+    this.run.dispatch({
+      type: 'start',
+      level: phase === 'start' && this.devMode ? this.devStartLevel() : undefined,
+    });
+  }
+
+  setDevStartLevel(level: LevelNumber): void {
+    if (!this.devMode) {
+      return;
+    }
+    this.devStartLevel.set(level);
+  }
+
+  private readDevLevelParam(): void {
+    const search = this.document.defaultView?.location.search;
+    if (!search) {
+      return;
+    }
+    const raw = new URLSearchParams(search).get('level')?.toLowerCase();
+    if (raw === '1' || raw === 'snake') {
+      this.devStartLevel.set(1);
+    } else if (raw === '2' || raw === 'flappy') {
+      this.devStartLevel.set(2);
+    } else if (raw === '3' || raw === 'circle') {
+      this.devStartLevel.set(3);
+    }
   }
 
   pause(): void {

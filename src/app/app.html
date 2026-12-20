@@ -2,6 +2,20 @@
 <button type="button" class="drift-toggle" (click)="toggleDrift()">
   {{ driftOn() ? 'Pause background' : 'Play background' }}
 </button>
+@if (devMode) {
+  <div class="dev-level-override" role="group" aria-label="Dev start level">
+    <span class="dev-level-label">Dev start:</span>
+    <button type="button" [attr.aria-pressed]="devStartLevel() === 1" (click)="setDevStartLevel(1)">
+      L1 Snake
+    </button>
+    <button type="button" [attr.aria-pressed]="devStartLevel() === 2" (click)="setDevStartLevel(2)">
+      L2 Flappy
+    </button>
+    <button type="button" [attr.aria-pressed]="devStartLevel() === 3" (click)="setDevStartLevel(3)">
+      L3 Circle
+    </button>
+  </div>
+}
 
 <div class="cab b-cab" [attr.data-theme]="theme()">
   <header class="b-marquee deco">
