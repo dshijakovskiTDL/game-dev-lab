@@ -513,13 +513,9 @@ body {
   --menu-hi-bg: #ffe14a;
   --menu-hi-fg: #2a0610;
   font-family: 'VT323', monospace;
-  transition-property:
-    --shell-top, --shell-mid, --shell-bottom, --ink, --btn, --btn-ink, --btn-down, --well,
-    --stick-well, --speaker, --glass-rim, --glass-hi, --glass-mid, --glass-lo, --hud-accent, --bar,
-    --bar-track, --menu-bg, --menu-fg, --menu-hi-bg, --menu-hi-fg, --scene-fg, --scene-accent,
-    --scene-accent-2, --scene-text, --scene-hole;
-  transition-duration: 0.45s;
-  transition-timing-function: ease;
+}
+::view-transition-group(root) {
+  animation-duration: 0.3s;
 }
 html[data-theme='bubble'] body {
   --shell-top: #3a5ad8;
@@ -1510,15 +1506,15 @@ html[data-overlay-open] .touch {
   filter: drop-shadow(0 0 3px color-mix(in oklab, var(--grid) 60%, transparent));
 }
 .arcade-bg-grid {
-  --cell: 120px;
+  --cell: 30px;
   position: absolute;
-  inset: 0 -750% auto;
-  block-size: 960px;
+  inset: 0 -150% auto;
+  block-size: 240px;
   transform-origin: 50% 0;
-  transform: rotateX(70deg) scale(0.25);
-  background: linear-gradient(to right, var(--grid) 0 2.4px, transparent 0) center 0 / var(--cell)
+  transform: rotateX(70deg);
+  background: linear-gradient(to right, var(--grid) 0 1px, transparent 0) center 0 / var(--cell)
     100%;
-  filter: drop-shadow(0 0 6px color-mix(in oklab, var(--grid) 45%, transparent));
+  filter: drop-shadow(0 0 3px color-mix(in oklab, var(--grid) 55%, transparent));
 }
 .arcade-bg-horizon {
   position: absolute;

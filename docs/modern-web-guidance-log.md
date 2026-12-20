@@ -962,3 +962,12 @@ Append one entry per consultation. Be honest about misses: "returned nothing rel
 - **What it changed**: nothing guide-backed. Neither guide covers native radios that move focus without checking; `toolbar` only points radio groups at `menu`, whose `menuitemradio` model doesn't fit a `<fieldset>` of radios. I kept the native radios and cancelled the arrow-key default on `keydown` (which is what auto-checks a radio), moved focus to the neighbouring radio without wrapping, applied the theme on `Enter`, and left `Space` to check the radio natively.
 - **Would I have done this anyway?**: yes.
 - **Verdict**: miss
+
+### 2026-12-20: Smooth theme crossfade and GPU-safe floor grid
+
+- **Context**: 1.0.0 polish, theme-change flicker and missing vertical grid lines on wide displays, branch `feat/improvements`
+- **Queries**: `crossfade theme change view transition` → same-document-transitions, motion, …; `animate custom property performance` → motion, …
+- **Retrieved**: `motion`
+- **What it changed**: replaced the 0.45s custom-property `transition` on `body` (which repainted the blurred floor grid on every frame) with `document.startViewTransition` gated on `prefers-reduced-motion: no-preference`, per "Use **View Transitions** to animate between complex layout states seamlessly" and "Prefer to animate `opacity` and `transform` … to ensure animations stay on the compositor thread". Separately, removed `scale(0.25)` and shrank `.arcade-bg-grid` from `1600%`×`960px` to `400%`×`240px` so its `drop-shadow` layer stays under Chrome's GPU texture limit on wide screens.
+- **Would I have done this anyway?**: partially. View Transitions for a compositor-only crossfade came from `motion`; the GPU texture-limit fix came from inspecting the element's dimensions.
+- **Verdict**: helped

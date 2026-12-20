@@ -52,3 +52,4 @@ and this project uses [Semantic Versioning](https://semver.org/).
 - The level progress bar is 30% wider and a little taller so it reads at a glance.
 - Text, HUD, and d-pad on landscape phones scale with the screen height instead of overflowing the screen.
 - Clicking in a small browser window on a computer no longer forces fullscreen; only touch screens go fullscreen on the first tap.
+- Switching themes crossfades cleanly instead of flickering, and the vertical lines of the neon floor grid no longer disappear on wide displays.

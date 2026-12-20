@@ -1,6 +1,7 @@
 import { DOCUMENT, NgOptimizedImage } from '@angular/common';
 import {
   afterNextRender,
+  ApplicationRef,
   Component,
   computed,
   effect,
@@ -69,6 +70,7 @@ const FAVICON_BY_THEME: Record<Theme, string> = {
 })
 export class App {
   private readonly document = inject(DOCUMENT);
+  private readonly appRef = inject(ApplicationRef);
   readonly run = inject(RunStore);
   readonly layout = signal<LayoutKind>('cabinet');
   readonly theme = signal<Theme>('cherry');
@@ -340,9 +342,28 @@ export class App {
   }
 
   setTheme(theme: Theme): void {
-    this.theme.set(theme);
-    this.writeDataset('theme', theme);
-    this.syncFavicon(theme);
+    const apply = (): void => {
+      this.theme.set(theme);
+      this.writeDataset('theme', theme);
+      this.syncFavicon(theme);
+    };
+    if (theme === this.theme() || !this.crossfadeAllowed()) {
+      apply();
+      return;
+    }
+    this.document.startViewTransition(() => {
+      apply();
+      this.appRef.tick();
+    });
+  }
+
+  private crossfadeAllowed(): boolean {
+    const view = this.document.defaultView;
+    return (
+      typeof this.document.startViewTransition === 'function' &&
+      typeof view?.matchMedia === 'function' &&
+      view.matchMedia('(prefers-reduced-motion: no-preference)').matches
+    );
   }
 
   onThemeKey(event: KeyboardEvent): void {
