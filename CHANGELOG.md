@@ -1,0 +1,35 @@
+# Changelog
+
+All notable player-facing changes to GameDevLab are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project uses [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+### Added
+
+- The cabinet, screen, and control panel open a run on the start screen.
+- A run moves through the level intro, play, pause menu, level-complete screen, loss, passed screen, and cutoff screen.
+- Cherry, Bubble, and Lagoon themes restyle the cabinet.
+- The page favicon follows the cabinet theme, starting with Cherry.
+- Small screens fill the viewport with the screen, and Snake shows a d-pad during play.
+- On phones, the first tap goes fullscreen and hides the browser toolbar before the run starts, and GameDevLab can be added to the home screen to open fullscreen in landscape.
+
+### Changed
+
+- The portrait prompt reads "Tap to rotate the screen and play".
+
+### Fixed
+
+- The Snake d-pad on phones is smaller and semi-transparent so the grid shows through, and tapping it no longer flashes a highlight behind the buttons.
+- Screen icons (TDL logo, pause mark, arrow/WASD keys, and d-pad) preload on initial load so they do not jump in during screen changes.
+- Phones no longer scroll sideways from stray overflow, including on the portrait rotate prompt.
+- Removed the stray cabinet plastic bezel shadow from the edges of the mobile screen.
+- The pause menu covers the screen only, so the cabinet stays visible around it.
+- Give Daniel an A shows the smaller confirmation card from the pause menu.
+- Focused screen headings no longer draw an outline.
+- A pulsating scanline loading screen covers initial load until the layout is known, preventing a flash of the cabinet on phones.
+- The Snake d-pad shows its four arrows around the pad instead of stacked in a corner.
+- The level progress bar is 30% wider and a little taller so it reads at a glance.
+- Text, HUD, and d-pad on landscape phones scale with the screen height instead of overflowing the screen.

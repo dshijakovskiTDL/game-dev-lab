@@ -136,7 +136,6 @@ Append one entry per consultation. Be honest about misses: "returned nothing rel
 - **Would I have done this anyway?**: partially. Transparent play canvas, the wing frames, and keeping Show hitbox were the request. Reduced-motion wing/tilt handling, toolbar toggle semantics, and overlay contrast came from the guides.
 - **Verdict**: helped
 
-
 ### 2026-12-19: Include Flappy Potato pipe lips in the hitbox
 
 - **Context**: [Flappy Potato rules](https://github.com/dshijakovskiTDL/game-dev-lab/issues/10), branch `prototype/flappy-potato-rules`
@@ -268,7 +267,7 @@ Append one entry per consultation. Be honest about misses: "returned nothing rel
 - **Context**: [Combined prototype shell](https://github.com/dshijakovskiTDL/game-dev-lab/issues/17), branch `prototype/games-shell`
 - **Queries**: `css grid layout` → `css-layout`, `custom-select-picker-layouts`, `interactions-in-complex-layouts`, `reduce-style-repetition`, `drag-and-drop`, `content-based-styling`, `form-factor-adaptation`, `card`, `responsive-design`, `navigation-drawer`; `align items center` → `precise-text-alignment`, `css-layout`, `dynamic-sibling-styling`, `menu`, `drag-and-drop`, `scroll-snap-state-sync`, `card`, `context-menu`, `carousel-snap-highlights`, `custom-select-picker-layouts`.
 - **Retrieved**: `css-layout`
-- **What it changed**: The control panel now matches the screen width. The same `1fr auto 1fr` grid centers the joystick in the pocket between the screen's left edge and the speaker, and the A/B cluster in the pocket between the speaker and the screen's right edge. Control sizes stay on the previous panel scale so widening the row only changes spacing ("Don't confuse `justify-items`/`align-items` (aligns item content *within its track*) with `justify-content`/`align-content` (aligns the grid tracks *within the container*).").
+- **What it changed**: The control panel now matches the screen width. The same `1fr auto 1fr` grid centers the joystick in the pocket between the screen's left edge and the speaker, and the A/B cluster in the pocket between the speaker and the screen's right edge. Control sizes stay on the previous panel scale so widening the row only changes spacing ("Don't confuse `justify-items`/`align-items` (aligns item content _within its track_) with `justify-content`/`align-content` (aligns the grid tracks _within the container_).").
 - **Would I have done this anyway?**: partially. Spreading the controls into those pockets was the request. Keeping the grid tracks and centering each control in its pocket came from the layout guide.
 - **Verdict**: helped
 
@@ -322,7 +321,7 @@ Append one entry per consultation. Be honest about misses: "returned nothing rel
 - **Context**: [Story copy](https://github.com/dshijakovskiTDL/game-dev-lab/issues/8)
 - **Queries**: `fluid heading typography` first exited 137, retry → `respect-os-text-scale`, `typography`, `fluid-scaling`, `equal-width-text-lines`, `css-layout`, `responsive-design`, `improve-text-layout-and-legibility`, `accessibility`, `form-factor-adaptation`, `css`; `text line length` → `improve-text-layout-and-legibility`, `typography`, `equal-width-text-lines`, `custom-text-decorations`, `precise-text-alignment`, `single-line-overflow`, `teaser`, `respect-os-text-scale`, `skeleton`, `reduce-style-repetition`; `respect OS text scale` → `respect-os-text-scale`, `responsive-design`, `typography`, `fluid-scaling`, `equal-width-text-lines`, `individual-transform-properties`, `natural-interactions`, `visually-stable-font-fallbacks`, `form-factor-adaptation`, `physics-based-easing`.
 - **Retrieved**: `typography`, `improve-text-layout-and-legibility`, `fluid-scaling`, `respect-os-text-scale`, `form-factor-adaptation`
-- **What it changed**: Start title, hook, and prompt scale with the screen container in `clamp()` using `cqi` and `rem` bounds, with each max no more than 2.5 times its min ("keep the maximum no more than 2.5 times the minimum"). The start hook stays a wrapping paragraph with `text-wrap: pretty`. Small layout uses a slightly smaller start clamp so the larger lockup still fits a short landscape screen and does not collide with the prompt ("Ensure text and controls are never clipped, squished to zero dimensions, or overflowing"). Cutoff drops the 32rem / 80ch cap and uses 96cqi of the screen, because that line is a short heading, not a paragraph ("Cap paragraph blocks to a maximum of 80 characters width."). Cutoff uses `text-wrap: wrap` so the wider measure actually shows as a wider line; `balance` was evening the lines into a narrower-looking block ("`text-wrap: balance` does not change the container's width (`inline-size`). It only affects how text wraps *within* that width."). `<meta name="text-scale">` was not added: the cabinet is sized in container units, and that opt-in is still limited. `equal-width-text-lines` was not retrieved: the request is larger start type and a wider cutoff line, not poster-style equal line widths.
+- **What it changed**: Start title, hook, and prompt scale with the screen container in `clamp()` using `cqi` and `rem` bounds, with each max no more than 2.5 times its min ("keep the maximum no more than 2.5 times the minimum"). The start hook stays a wrapping paragraph with `text-wrap: pretty`. Small layout uses a slightly smaller start clamp so the larger lockup still fits a short landscape screen and does not collide with the prompt ("Ensure text and controls are never clipped, squished to zero dimensions, or overflowing"). Cutoff drops the 32rem / 80ch cap and uses 96cqi of the screen, because that line is a short heading, not a paragraph ("Cap paragraph blocks to a maximum of 80 characters width."). Cutoff uses `text-wrap: wrap` so the wider measure actually shows as a wider line; `balance` was evening the lines into a narrower-looking block ("`text-wrap: balance` does not change the container's width (`inline-size`). It only affects how text wraps _within_ that width."). `<meta name="text-scale">` was not added: the cabinet is sized in container units, and that opt-in is still limited. `equal-width-text-lines` was not retrieved: the request is larger start type and a wider cutoff line, not poster-style equal line widths.
 - **Would I have done this anyway?**: partially. Bigger start type and a wider cutoff line were the request. The clamp bounds, container units, keeping the 80ch cap off the cutoff heading, and leaving text-scale off came from the guides.
 - **Verdict**: helped
 
@@ -631,3 +630,120 @@ Append one entry per consultation. Be honest about misses: "returned nothing rel
 - **What it changed**: Screen changes stay instant cuts, with no wipe and no View Transition. That matches the default static view ("Consider defaulting to static states and allowing users to opt in to motion.") and avoids a morph the run does not need. Focus still moves to the new heading after the cut ("Shift focus programmatically to an updated page heading or view container"). Pause still fades, as already settled.
 - **Would I have done this anyway?**: yes. Dropping transitions was Daniel's decision. The guides did not argue for adding a wipe back.
 - **Verdict**: neutral
+
+### 2026-12-20: Build the milestone 1 cabinet shell
+
+- **Context**: milestone 1, Shell + tooling, branch `feat/shell-tooling`
+- **Queries**: `confirmation modal dialog` → dialog, declarative-dialog-popover-control, platform-controls-dismiss-dialog, html, prevent-page-scroll-under-modal-dialog, light-dismiss-a-dialog, accessibility, persistent-top-layer-ui, navigation-drawer, persistent-toast-notifications; `reduced motion animation` → motion, animate-element-entry-exit, animate-to-from-top-layer, directional-navigation-transitions, spinner; `form factor adaptation` → form-factor-adaptation, usage-aware-component-variations, card; `keyboard accessibility controls` → accessibility, html, natural-interactions, form-factor-adaptation; `copy to clipboard` → copy-button, html, js; `container query layout` → size-aware-styling, form-factor-adaptation, css-layout, fluid-scaling, responsive-design; `canvas game rendering` → expose-canvas-content-to-browser-features, large-scene-rendering, performance; `decorative image alt` → accessibility, html, icons, optimize-image-priority; `prevent page scroll modal` → prevent-page-scroll-under-modal-dialog, dialog; `focus heading view change` → accessibility, html, same-document-transitions; `theme switcher colors` → color, contrast-color, dark-mode-toggle; `progress indicator bar` → progress, progress-ring
+- **Retrieved**: `dialog`, `platform-controls-dismiss-dialog`, `prevent-page-scroll-under-modal-dialog`, `html`, `accessibility`, `motion`, `form-factor-adaptation`, `copy-button`, `css-layout`, `progress`, `color`, `natural-interactions`, `contrast-color`, `icons`, `fluid-scaling`, `responsive-design`
+- **What it changed**: The pause menu is a native modal `<dialog>` opened with `showModal()`, named by its heading, dismissed with Esc, and not light-dismissed ("DON'T add `role="dialog"`, `aria-modal`, a focus trap, `inert` toggling or an `Esc` handler."). Scroll chaining is contained with `overscroll-behavior` on the dialog and backdrop. Screen chrome uses a native `<progress>` bar. Images keep `alt`, width, and height. Decorative play/pause SVGs are `aria-hidden`. Cabinet sizes stay in container query units ("Use container query units (`cqi`, `cqb`, etc.) to set sizes relative to the container's dimensions."). Touch targets stay at least 24×24, and 44×44 on a coarse pointer. Reduced motion leaves stick tilt, blink, and drift still unless opted in. A Pause background control was added because auto-running drift lasts more than five seconds ("Any moving, blinking, or scrolling content that starts automatically, lasts more than five seconds, and is shown alongside other content needs a visible control to pause, stop, or hide it"). Focus moves to the new screen heading, Restart on a loss, and Continue on the pause menu. Modern Web Guidance gated `expose-canvas-content-to-browser-features` as a volatile canvas-html guide, so the play canvas stays a 2D bitmap with HTML chrome. `copy-button` invoker commands were not used: Give Daniel an A writes a settled clipboard string, then a confirmation card.
+- **Would I have done this anyway?**: partially. Native dialog, progress, and cabinet look were already settled. The drift pause control, dialog scroll containment, and canvas-html gate came from the guides.
+- **Verdict**: helped
+
+### 2026-12-20: Theme favicons
+
+- **Context**: milestone 1 follow-up, branch `feat/shell-tooling`
+- **Queries**: `page favicon icon` → icons, install-web-app, swipe-to-remove, accordion, resolution-optimized-pseudo-elements, rating, precise-text-alignment, checkbox, navigation-drawer, dark-mode-toggle; `theme color favicon` → dark-mode, dark-mode-toggle, component-specific-light-dark-theme, brand-consistent-forms, color, skeleton, browser-ui-theming, icons, contrast-color, visual-effects; `optimize content images` → optimize-image-priority, optimize-preload-priority, performance, optimize-script-priority, resolution-optimized-pseudo-elements, deliver-optimized-decorative-images, html, defer-rendering-heavy-content, consistent-cross-document-transitions, accessibility; `link rel icon` → install-web-app, consistent-cross-document-transitions, icons, secure-external-subresources, optimize-preload-priority, breadcrumbs, accordion, forms, card, navbar
+- **Retrieved**: `html`, `icons`, `optimize-image-priority`
+- **What it changed**: The page favicon is a WebP `<link rel="icon">` that starts as Cherry and swaps with the cabinet theme. Favicon is not an LCP image, so `fetchpriority` stays omitted ("If an image should have normal loading priority, omit the `fetchpriority` attribute entirely."). The CSS icon engine did not apply: a favicon is a document icon, not an in-page glyph. No retrieved guide prescribed theme-swapped favicons.
+- **Would I have done this anyway?**: yes. Theme-colored TDL favicons were the request. Omitting fetchpriority came from the image-priority guide.
+- **Verdict**: neutral
+
+### 2026-12-20: Switch theme favicons to ICO
+
+- **Context**: milestone 1 follow-up, branch `feat/shell-tooling`
+- **Queries**: `link rel icon` → install-web-app, consistent-cross-document-transitions, icons, secure-external-subresources, optimize-preload-priority, breadcrumbs, accordion, forms, card, navbar
+- **Retrieved**: none. The results did not cover document favicons, so I did not retrieve unrelated guides.
+- **What it changed**: nothing. The theme favicons moved from WebP to the supplied ICO files; the `<link rel="icon">` swap stayed the same.
+- **Would I have done this anyway?**: yes. Using the new ICO files was the request.
+- **Verdict**: neutral
+
+### 2026-12-20: Screen-only pause overlay, confirm card, and heading focus
+
+- **Context**: milestone 1 follow-up, branch `feat/shell-tooling`
+- **Queries**: `modal dialog backdrop` → light-dismiss-a-dialog, prevent-page-scroll-under-modal-dialog, navigation-drawer, dialog, platform-controls-dismiss-dialog, animate-to-from-top-layer, html, declarative-dialog-popover-control, persistent-top-layer-ui, accessibility; `focus visible outline` → accessibility, natural-interactions, forms, switch, toolbar, slider, card, autofill-highlight-inputs, custom-text-decorations, menu; `confirmation modal dialog` → dialog, declarative-dialog-popover-control, platform-controls-dismiss-dialog, html, prevent-page-scroll-under-modal-dialog, light-dismiss-a-dialog, accessibility, persistent-top-layer-ui, navigation-drawer, persistent-toast-notifications; `container query layout` → size-aware-styling, form-factor-adaptation, css-layout, fluid-scaling, usage-aware-component-variations, responsive-design, content-based-styling, state-aware-sticky-headers, card, styling-web-components; `programmatic heading focus` → accessibility, html, persistent-app-tours, scroll-completion-effects, stack-drill-down, form-factor-adaptation, menu, spatial-navigation, dialog, tabs
+- **Retrieved**: `dialog`, `prevent-page-scroll-under-modal-dialog`, `html`, `accessibility`, `platform-controls-dismiss-dialog`, `natural-interactions`, `css-layout`, `fluid-scaling`, `responsive-design`
+- **What it changed**: The pause menu stays a native modal opened with `showModal()`, with no extra inert layer or Esc handler ("DON'T add `role="dialog"`, `aria-modal`, a focus trap, `inert` toggling or an `Esc` handler."). The visible dim stays on the screen-sized dialog because `::backdrop` covers the viewport. Scroll containment stays on the dialog and backdrop ("::backdrop is not a scroll container by default, so it would ignore overscroll-behavior"). Pause-menu `cqi` still falls back to the small viewport while the dialog sits outside the screen container ("Don't rely on container query units inside descendants of a non-qualifying ancestor; they fall back to the small viewport."). Screen headings stay `h1` with `tabindex="-1"` and still receive focus on a screen change ("Shift focus programmatically to an updated page heading or view container"). Their outline is hidden to match the prototype; the accessibility guide's replacement-ring rule is for keyboard-operable controls, and these headings are not in the tab order.
+- **Would I have done this anyway?**: partially. Pinning the overlay to the screen, shrinking the confirm card, and hiding the heading outline were the request. Keeping the native modal, backdrop scroll rules, and `h1` screen headings came from the guides.
+- **Verdict**: helped
+
+### 2026-12-20: Start-screen prompt size and blink
+
+- **Context**: milestone 1 follow-up, [PR #18](https://github.com/dshijakovskiTDL/game-dev-lab/pull/18), branch `feat/shell-tooling`
+- **Queries**: `reduced motion blink animation` → motion, directional-navigation-transitions, animate-element-entry-exit, animate-to-from-top-layer, anchor-positioning-tab-underline, dynamic-sibling-animations, physics-based-easing, spinner, parallax-scroll-effects, same-document-transitions
+- **Retrieved**: `motion`
+- **What it changed**: Nested `<p class="blink">` inside `<div class="story-prompts">` so the existing `.story-prompts .blink` size and blink rules match. The blink stays inside `@media (prefers-reduced-motion: no-preference)` so reduced motion keeps a static prompt ("Use `@media (prefers-reduced-motion: no-preference)` when the reduced-motion strategy is to not have the animation at all") and stays below the 3-flashes-per-second limit at 1.2s.
+- **Would I have done this anyway?**: yes. The CSS was already written for `.story-prompts .blink`; only the HTML nesting was missing.
+- **Verdict**: neutral
+
+### 2026-12-20: Larger A/B button labels and joystick knob
+
+- **Context**: milestone 1 follow-up, [PR #18](https://github.com/dshijakovskiTDL/game-dev-lab/pull/18), branch `feat/shell-tooling`
+- **Queries**: `fluid button text sizing` → respect-os-text-scale, fluid-scaling, typography, form-factor-adaptation, css-layout, size-aware-styling, navbar, accessibility, form-fields-automatically-fit-contents, card
+- **Retrieved**: `fluid-scaling` (already retrieved in this session)
+- **What it changed**: Bumped `.d-btn` font size to `clamp(1.1rem, calc(6.2 * var(--ctrl)), 1.55rem)` and `.d-stick .knob` inline-size from `58%` to `72%`. Kept `clamp()` with `rem` bounds and a max/min ratio well under 2.5 ("the maximum size must not be more than 2.5 times the minimum size").
+- **Would I have done this anyway?**: yes. Larger A/B letters and a bigger joystick knob were the request.
+- **Verdict**: neutral
+
+### 2026-12-20: Landscape phone sizing, fullscreen on Start, and installable manifest
+
+- **Context**: milestone 1 follow-up, [PR #18](https://github.com/dshijakovskiTDL/game-dev-lab/pull/18), branch `feat/shell-tooling`, Xiaomi 14T Pro reference (about 905×407 CSS px landscape, about 905×351 with Chrome's toolbar)
+- **Queries**: `fullscreen web app` → persistent-top-layer-ui, install-web-app, html, …; `hide browser address bar` → content-first-noise-reduction, form-factor-adaptation, …; `dynamic viewport units mobile` → css-layout, responsive-design, form-factor-adaptation, fluid-scaling, …
+- **Retrieved**: `form-factor-adaptation`. `install-web-app` was gated as a volatile feature (`navigator.install`) and not unlocked.
+- **What it changed**: Small-layout sizes now use a `--su` unit of `min(1cqi, 1.45cqb)`, so text and HUD follow the screen height on a wide landscape phone ("Use container queries instead of viewport-width media queries for component layout"). Touch targets keep their 44px minimum on the d-pad buttons and pause button ("at least 44×44 on touch screens"). `viewport-fit=cover` and the safe-area insets on the d-pad stayed as they were. Fullscreen and the web app manifest came from the platform docs, not the guide; no `navigator.install` code was written.
+- **Would I have done this anyway?**: partially. Fullscreen and the manifest were the user's choice. Keeping the 44px touch minimum while shrinking the d-pad came from the guide.
+- **Verdict**: helped
+
+### 2026-12-20: Initial boot loading screen to prevent cabinet flash on phones
+
+- **Context**: milestone 1 follow-up, [PR #18](https://github.com/dshijakovskiTDL/game-dev-lab/pull/18), branch `feat/shell-tooling`
+- **Queries**: `loading screen initial load flash` → performance, out-of-order-html-streaming, lazy-load-video-and-audio, dark-mode, scroll-target-on-load, custom-elements, prerendering-custom-elements, stack-drill-down, consistent-cross-document-transitions, detect-initial-visibility-state; `splash screen perceived performance` → performance, consistent-cross-document-transitions, interaction-paint-timing, …
+- **Retrieved**: none (no guide specifically covered an HTML/CSS initial boot cover for SSR-to-client layout detection).
+- **What it changed**: nothing from the guides. Added `data-boot="loading"` on `<html>` and a `.boot-screen` (`role="status"`, `aria-live="polite"`) in `src/index.html` with a pixelated `VT323` "GameDevLab is starting..." label on `#24102a` (blinking only under `prefers-reduced-motion: no-preference`), hidden once `afterNextRender` resolves `data-layout`.
+- **Would I have done this anyway?**: yes.
+- **Verdict**: miss
+
+### 2026-12-20: Snake d-pad arrows stacked in a corner
+
+- **Context**: milestone 1 follow-up, [PR #18](https://github.com/dshijakovskiTDL/game-dev-lab/pull/18), branch `feat/shell-tooling`
+- **Queries**: none. This was a markup bug: the d-pad buttons lacked the `data-dir` attributes their positioning CSS selects on, so all four arrows stacked at the top-left.
+- **Retrieved**: none
+- **What it changed**: nothing from the guides. Added `data-dir` and the `is-down` pressed class to each d-pad button, matching the prototype. The buttons keep their 44px minimum and `aria-label`s.
+- **Would I have done this anyway?**: yes.
+- **Verdict**: miss
+
+### 2026-12-20: Wider and taller level progress bar
+
+- **Context**: milestone 1 follow-up, [PR #18](https://github.com/dshijakovskiTDL/game-dev-lab/pull/18), branch `feat/shell-tooling`
+- **Queries**: `progress bar sizing touch` → progress, progress-ring, spinner; `form-factor-adaptation` retrieved for size targets.
+- **Retrieved**: `form-factor-adaptation`, `progress` search result only.
+- **What it changed**: `.d-progress .bar` inline size 22 → 28.6 units of `--su` (30% wider), block size `0.45rem` → `0.6rem` (about 2.4px taller). The bar is decorative status, not a touch target, so no 44px minimum applies. It stays a native `<progress>` with its existing track and fill pseudo-elements.
+- **Would I have done this anyway?**: yes. The size was the request.
+- **Verdict**: neutral
+
+### 2026-12-20: Portrait prompt copy for fullscreen tap
+
+- **Context**: milestone 1 follow-up, [PR #18](https://github.com/dshijakovskiTDL/game-dev-lab/pull/18), branch `feat/shell-tooling`
+- **Queries**: `tap to enter fullscreen orientation lock prompt` → persistent-top-layer-ui, natural-interactions, web-components (no guide covered fullscreen copy or orientation-lock prompts).
+- **Retrieved**: none
+- **What it changed**: copy only. The portrait prompt in `src/app/app.html` now reads "Tap to rotate the screen and play". The tap runs `requestFullscreen` and then `screen.orientation.lock('landscape')`, which works on Android Chrome. iOS Safari supports neither, so the wording is wrong there.
+- **Would I have done this anyway?**: yes, the copy was the request.
+- **Verdict**: neutral
+
+### 2026-12-20: Body overflow clip on phones
+
+- **Context**: milestone 1 follow-up, [PR #18](https://github.com/dshijakovskiTDL/game-dev-lab/pull/18), branch `feat/shell-tooling`
+- **Queries**: none new. `form-factor-adaptation` (retrieved earlier this session) says "DO NOT set `overflow-x: hidden` or `clip` on `html` or `body` to stop the page scrolling sideways: content past the edge is cut off and users can't scroll to it."
+- **Retrieved**: `form-factor-adaptation` (already in session)
+- **What it changed**: added `overflow: clip` to `body` in `src/styles.css`, as the user requested. I could not reproduce the overflow: at 394×875, 320×568 and 1280×560 nothing extends past the viewport. The desktop cabinet only appears at 724px tall or more, so the clip cannot cut off the cabinet. In a probe at 394 wide, a 600px element no longer scrolls the page sideways (`scrollX` stayed at 0).
+- **Would I have done this anyway?**: no. The guide advises against it; I applied it because the user asked and the game is a fixed full-viewport app. The real overflow source is still unknown.
+- **Verdict**: miss
+
+### 2026-12-20: Smaller phone d-pad without tap highlight & preloaded screen icons
+
+- **Context**: milestone 1 follow-up, [PR #18](https://github.com/dshijakovskiTDL/game-dev-lab/pull/18), branch `feat/shell-tooling`
+- **Queries**: `tap highlight touch button press feedback` → natural-interactions, copy-button, form-factor-adaptation; `preload images link rel preload` → optimize-preload-priority, performance, html, optimize-image-priority, …
+- **Retrieved**: `natural-interactions`; `form-factor-adaptation` (already in session)
+- **What it changed**: Shrunk the small-layout d-pad to `clamp(6.5rem, 32cqb, 8rem)` with 44px buttons, removed `-webkit-tap-highlight-color` while keeping press feedback and `:focus-visible`, and added `touch-action: none` / `user-select: none`. Added `<link rel="preload" as="image">` in `src/index.html` for all five screen icons (`tdl-logo-pixelated.webp`, `tdl-logo-pause.png`, `arrow-keys-pixelated.svg`, `wasd-keys-pixelated.svg`, `circular-dpad-pixelated.svg`).
+- **Would I have done this anyway?**: partially. Keeping press feedback and the 44px touch target minimum came from `natural-interactions` and `form-factor-adaptation`.
+- **Verdict**: helped

@@ -1,0 +1,361 @@
+<div class="drift" [class.is-on]="driftOn()" aria-hidden="true"></div>
+<button type="button" class="drift-toggle" (click)="toggleDrift()">
+  {{ driftOn() ? 'Pause background' : 'Play background' }}
+</button>
+
+<div class="cab b-cab" [attr.data-theme]="theme()">
+  <header class="b-marquee deco">
+    <div class="b-brand">
+      <span class="title">GameDevLab</span>
+      <div class="d-switch d-transport" role="group" aria-label="Play and pause">
+        <button
+          type="button"
+          class="d-switch-btn"
+          aria-label="Play"
+          [attr.aria-pressed]="!run.paused()"
+          (click)="onPlaySwitch()"
+        >
+          <svg viewBox="0 0 12 12" aria-hidden="true">
+            <path d="M3.2 1.6v8.8L10.2 6z" fill="currentColor" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          class="d-switch-btn"
+          aria-label="Pause"
+          [attr.aria-pressed]="run.paused()"
+          (click)="pause()"
+        >
+          <svg viewBox="0 0 12 12" aria-hidden="true">
+            <path d="M2.2 1.6h2.6v8.8H2.2zm5 0h2.6v8.8H7.2z" fill="currentColor" />
+          </svg>
+        </button>
+      </div>
+      <fieldset class="d-themes">
+        <legend>Theme</legend>
+        <label class="d-chip d-chip-a">
+          <input
+            type="radio"
+            name="cabinet-theme"
+            value="cherry"
+            [checked]="theme() === 'cherry'"
+            (change)="setTheme('cherry')"
+          />
+          <span class="visually-hidden">Cherry</span>
+        </label>
+        <label class="d-chip d-chip-b">
+          <input
+            type="radio"
+            name="cabinet-theme"
+            value="bubble"
+            [checked]="theme() === 'bubble'"
+            (change)="setTheme('bubble')"
+          />
+          <span class="visually-hidden">Bubble</span>
+        </label>
+        <label class="d-chip d-chip-c">
+          <input
+            type="radio"
+            name="cabinet-theme"
+            value="lagoon"
+            [checked]="theme() === 'lagoon'"
+            (change)="setTheme('lagoon')"
+          />
+          <span class="visually-hidden">Lagoon</span>
+        </label>
+      </fieldset>
+    </div>
+    <span class="sub">insert coin</span>
+  </header>
+
+  <div class="b-body wrap">
+    <div class="bezel wrap">
+      <section class="screen b-screen d-screen" aria-label="Screen" #screenWell>
+        <div class="playfield" [class.is-hidden]="!showPlay()">
+          @if (showPlay()) {
+            <app-placeholder-minigame [minigame]="run.minigame()" [frozen]="!run.playing()" />
+          }
+        </div>
+
+        @if (showChrome()) {
+          <div class="d-hud">
+            <div class="d-col">
+              <p class="d-kicker">level {{ run.level() }}:</p>
+              <p class="d-game">{{ run.minigameName() }}</p>
+            </div>
+            <div class="d-col d-col-mid">
+              <p class="d-rank">{{ run.rank() }}</p>
+              <div class="d-progress">
+                <progress
+                  class="bar"
+                  max="1"
+                  [value]="run.progress()"
+                  [attr.aria-label]="'Progress toward the level goal'"
+                ></progress>
+              </div>
+            </div>
+            @if (layout() === 'small' && run.playing()) {
+              <button
+                type="button"
+                class="d-mark-btn"
+                aria-label="Pause"
+                (click)="pause(); $event.stopPropagation()"
+              >
+                <img ngSrc="tdl-logo-pause.png" alt="" width="177" height="177" class="d-mark" />
+              </button>
+            } @else {
+              <img
+                ngSrc="tdl-logo-pixelated.webp"
+                alt="TDL"
+                width="177"
+                height="177"
+                class="d-mark"
+              />
+            }
+          </div>
+        }
+
+        @if (
+          layout() === 'small' && run.minigame() === 'snake' && (run.playing() || run.paused())
+        ) {
+          <div class="touch" [attr.inert]="run.paused() ? '' : null">
+            <div
+              class="d-pad"
+              role="group"
+              aria-label="Snake directions"
+              [attr.data-dir]="stickDir()"
+            >
+              <span class="knob" aria-hidden="true"></span>
+              <button
+                type="button"
+                data-dir="up"
+                aria-label="Up"
+                [class.is-down]="stickDir() === 'up'"
+                (pointerdown)="onPad('up')"
+                (pointerup)="clearPad()"
+              >
+                ↑
+              </button>
+              <button
+                type="button"
+                data-dir="left"
+                aria-label="Left"
+                [class.is-down]="stickDir() === 'left'"
+                (pointerdown)="onPad('left')"
+                (pointerup)="clearPad()"
+              >
+                ←
+              </button>
+              <button
+                type="button"
+                data-dir="right"
+                aria-label="Right"
+                [class.is-down]="stickDir() === 'right'"
+                (pointerdown)="onPad('right')"
+                (pointerup)="clearPad()"
+              >
+                →
+              </button>
+              <button
+                type="button"
+                data-dir="down"
+                aria-label="Down"
+                [class.is-down]="stickDir() === 'down'"
+                (pointerdown)="onPad('down')"
+                (pointerup)="clearPad()"
+              >
+                ↓
+              </button>
+            </div>
+          </div>
+        }
+
+        @if (!showPlay()) {
+          <div class="story">
+            @switch (run.phase()) {
+              @case ('start') {
+                <div class="story-copy start-copy">
+                  <h1 tabindex="-1" #screenHeading>{{ startTitle }}</h1>
+                  <p>{{ startHook }}</p>
+                </div>
+              }
+              @case ('intro') {
+                <div class="story-copy">
+                  <h1 tabindex="-1" #screenHeading>{{ run.minigameName() }}</h1>
+                  <p>{{ goal() }}</p>
+                  <p class="count">{{ run.introCount() }}</p>
+                  @if (run.minigame() === 'snake' && layout() === 'cabinet') {
+                    <p class="hint">
+                      <img
+                        ngSrc="arrow-keys-pixelated.svg"
+                        alt="Arrow keys"
+                        width="140"
+                        height="92"
+                      />
+                      <span class="hint-text">or</span>
+                      <img
+                        ngSrc="wasd-keys-pixelated.svg"
+                        alt="WASD keys"
+                        width="140"
+                        height="92"
+                      />
+                      <span class="hint-text">to move</span>
+                    </p>
+                  } @else if (run.minigame() === 'snake') {
+                    <p class="hint">
+                      <img
+                        ngSrc="circular-dpad-pixelated.svg"
+                        alt="D-pad"
+                        width="104"
+                        height="104"
+                      />
+                      <span class="hint-text">to move</span>
+                    </p>
+                  } @else if (run.minigame() === 'flappy') {
+                    <p class="hint">
+                      <span class="hint-text">{{
+                        layout() === 'small' ? 'Press ANYWHERE to jump' : 'Press SPACE to jump'
+                      }}</span>
+                    </p>
+                  } @else {
+                    <p class="hint"><span class="hint-text">Draw on the screen</span></p>
+                  }
+                </div>
+              }
+              @case ('complete') {
+                <div class="story-copy">
+                  <h1 tabindex="-1" #screenHeading>
+                    {{ completeLines()[0] }}<br />{{ completeLines()[1] }}
+                  </h1>
+                </div>
+              }
+              @case ('loss') {
+                <div class="story-copy">
+                  <h1 tabindex="-1" #screenHeading>{{ lossHeading() }}</h1>
+                  <button
+                    type="button"
+                    class="story-restart"
+                    #restartButton
+                    (click)="restart(); $event.stopPropagation()"
+                  >
+                    Restart
+                  </button>
+                </div>
+              }
+              @case ('passed') {
+                <div class="story-copy">
+                  <h1 tabindex="-1" #screenHeading>{{ passedHeading }}</h1>
+                </div>
+              }
+              @case ('cutoff') {
+                <div class="story-copy cutoff-copy">
+                  <h1 tabindex="-1" #screenHeading>
+                    {{ cutoffHeading[0] }}<br />{{ cutoffHeading[1] }}
+                  </h1>
+                </div>
+              }
+            }
+            @if (run.phase() === 'intro' && layout() === 'small') {
+              <button
+                type="button"
+                class="story-hit"
+                aria-label="Skip"
+                (click)="confirm()"
+              ></button>
+            }
+            @if (prompt()) {
+              @if (layout() === 'small') {
+                <button
+                  type="button"
+                  class="story-hit"
+                  (click)="confirm(); $event.stopPropagation()"
+                >
+                  <span class="blink">{{ prompt() }}</span>
+                </button>
+              } @else {
+                <div class="story-prompts">
+                  <p class="blink">{{ prompt() }}</p>
+                </div>
+              }
+            }
+          </div>
+        } @else if (run.missLine() || run.invalidLine()) {
+          <div class="story miss-story">
+            <p class="miss-line">{{ run.invalidLine() || run.missLine() }}</p>
+          </div>
+        }
+      </section>
+    </div>
+  </div>
+
+  <div
+    class="panel d-panel deco"
+    [attr.aria-hidden]="run.playing() || run.paused() ? 'true' : null"
+  >
+    <button
+      type="button"
+      class="d-stick"
+      aria-label="Joystick"
+      [attr.data-dir]="stickDir()"
+      [disabled]="run.playing() || run.paused()"
+      (click)="idleStick()"
+    >
+      <span class="base"></span>
+      <span class="lever"><span class="shaft"></span><span class="knob"></span></span>
+    </button>
+    <div class="d-speaker" aria-hidden="true"><span></span><span></span><span></span></div>
+    <div class="d-actions">
+      <div class="buttons">
+        <button
+          type="button"
+          class="btn d-btn btn-2"
+          aria-label="B"
+          [class.is-down]="faceDown() === 'B'"
+          [disabled]="run.playing() || run.paused()"
+        >
+          B
+        </button>
+        <button
+          type="button"
+          class="btn d-btn btn-1"
+          aria-label="A"
+          [class.is-down]="faceDown() === 'A'"
+          [disabled]="run.playing() || run.paused()"
+        >
+          A
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="rotate-prompt" role="alert">
+  <div class="phone" aria-hidden="true"></div>
+  <p>Tap to rotate the screen and play</p>
+</div>
+
+<dialog #pauseDialog class="pause-dialog" aria-labelledby="pause-title" (close)="onDialogClose()">
+  <div class="pause-menu">
+    @if (!confirmOpen()) {
+      <div class="pause-menu-body">
+        <h1 id="pause-title">Paused</h1>
+        <ul>
+          <li><button type="button" #continueButton (click)="resume()">Continue</button></li>
+          <li><button type="button" (click)="restart()">Restart</button></li>
+          <li><button type="button" (click)="startOver()">Start Over</button></li>
+          <li><button type="button" (click)="giveA()">Give Daniel an A</button></li>
+        </ul>
+      </div>
+    } @else {
+      <div class="pause-confirm is-open">
+        <h1 id="pause-title">{{ confirmFailed() ? 'Oops' : 'Copied' }}</h1>
+        <p>{{ confirmFailed() ? copyFail : copySuccess }}</p>
+        <button type="button" #confirmButton (click)="closeConfirm()">
+          {{ confirmFailed() ? 'Go back' : 'Okay, I will' }}
+        </button>
+      </div>
+    }
+  </div>
+</dialog>
+
+<p class="visually-hidden">{{ clipboardMessage }}</p>
