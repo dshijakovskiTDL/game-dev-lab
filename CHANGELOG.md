@@ -9,7 +9,7 @@ and this project uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 
-- Junior level: playable Snake minigame with a square-cell board sized to the play area, wrapping walls, 2-step turn queue, 5-apple level goal with a brief win celebration, swipe-and-tap d-pad controls on small screens, grid lines that sit on the screen's scanlines, and level Restart on layout change.
+- Junior level: playable Snake minigame on a square-cell grid that fills the screen behind the screen chrome, with wrapping walls, a 2-step turn queue, apples kept off the HUD and d-pad, 5-apple level goal with a brief win celebration, swipe-and-tap d-pad controls on small screens, grid lines that sit on the screen's scanlines, and level Restart on layout change.
 - The cabinet, screen, and control panel open a run on the start screen.
 - A run moves through the level intro, play, pause menu, level-complete screen, loss, passed screen, and cutoff screen.
 - Cherry, Bubble, and Lagoon themes restyle the cabinet.
@@ -24,7 +24,6 @@ and this project uses [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
-- The Snake grid fills the whole visible screen, behind the screen chrome, so apples no longer spawn in hidden cells on phones, and phones use fewer, larger cells (12 rows).
 - The Snake d-pad on phones is smaller and semi-transparent so the grid shows through, and tapping it no longer flashes a highlight behind the buttons.
 - Screen icons (TDL logo, pause mark, arrow/WASD keys, and d-pad) preload on initial load so they do not jump in during screen changes.
 - Phones no longer scroll sideways from stray overflow, including on the portrait rotate prompt.
