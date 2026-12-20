@@ -145,6 +145,9 @@ export class App {
       this.writeDataset('minigame', this.run.minigame());
       this.writeDataset('screen', this.run.phase());
       this.document.documentElement.toggleAttribute('data-overlay-open', this.run.paused());
+      if (phase !== 'play' && phase !== 'pause') {
+        this.celebrating.set(false);
+      }
       this.cabinetFocus.onPhaseChange(phase);
     });
   }
