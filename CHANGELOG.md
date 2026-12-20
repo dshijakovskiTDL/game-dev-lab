@@ -48,3 +48,4 @@ and this project uses [Semantic Versioning](https://semver.org/).
 - The Snake d-pad shows its four arrows around the pad instead of stacked in a corner.
 - The level progress bar is 30% wider and a little taller so it reads at a glance.
 - Text, HUD, and d-pad on landscape phones scale with the screen height instead of overflowing the screen.
+- Clicking in a small browser window on a computer no longer forces fullscreen; only touch screens go fullscreen on the first tap.

@@ -556,6 +556,7 @@ export class App {
     const root = this.document.documentElement;
     if (
       this.layout() !== 'small' ||
+      !this.touchScreen() ||
       this.document.fullscreenElement ||
       typeof root.requestFullscreen !== 'function'
     ) {
@@ -566,6 +567,14 @@ export class App {
       .then(() => this.lockLandscape())
       .catch(() => undefined);
     return true;
+  }
+
+  private touchScreen(): boolean {
+    const view = this.document.defaultView;
+    if (typeof view?.matchMedia !== 'function') {
+      return false;
+    }
+    return view.matchMedia('(pointer: coarse)').matches;
   }
 
   private lockLandscape(): Promise<void> {

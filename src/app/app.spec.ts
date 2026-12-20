@@ -180,7 +180,28 @@ describe('screen wiring', () => {
     link.remove();
   });
 
-  it('the first tap on a small screen goes fullscreen before Start', async () => {
+  const realMatchMedia = Object.getOwnPropertyDescriptor(window, 'matchMedia');
+
+  function stubPointer(coarse: boolean): void {
+    Object.defineProperty(window, 'matchMedia', {
+      configurable: true,
+      value: (query: string) => ({
+        matches: query === '(pointer: coarse)' && coarse,
+        media: query,
+      }),
+    });
+  }
+
+  function restoreMatchMedia(): void {
+    if (realMatchMedia) {
+      Object.defineProperty(window, 'matchMedia', realMatchMedia);
+    } else {
+      Reflect.deleteProperty(window, 'matchMedia');
+    }
+  }
+
+  it('the first tap on a small touch screen goes fullscreen before Start', async () => {
+    stubPointer(true);
     const requestFullscreen = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(document.documentElement, 'requestFullscreen', {
       configurable: true,
@@ -194,6 +215,24 @@ describe('screen wiring', () => {
     fixture.componentInstance.confirm();
     expect(run.phase()).toBe('intro');
     Reflect.deleteProperty(document.documentElement, 'requestFullscreen');
+    restoreMatchMedia();
+  });
+
+  it('never asks for fullscreen in a small window driven by a mouse', async () => {
+    stubPointer(false);
+    const requestFullscreen = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(document.documentElement, 'requestFullscreen', {
+      configurable: true,
+      value: requestFullscreen,
+    });
+    const { fixture, run } = await setup();
+    fixture.componentInstance.layout.set('small');
+    fixture.componentInstance.onTap();
+    fixture.componentInstance.confirm();
+    expect(requestFullscreen).not.toHaveBeenCalled();
+    expect(run.phase()).toBe('intro');
+    Reflect.deleteProperty(document.documentElement, 'requestFullscreen');
+    restoreMatchMedia();
   });
 
   it('never asks for fullscreen in the cabinet', async () => {

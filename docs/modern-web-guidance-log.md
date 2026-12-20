@@ -926,3 +926,12 @@ Append one entry per consultation. Be honest about misses: "returned nothing rel
 - **What it changed**: replaced `repeating-linear-gradient(to right, var(--grid) 0 2.4px, transparent 0 var(--cell))` on the `1600%`-wide `.arcade-bg-grid` with a tiled `linear-gradient(to right, var(--grid) 0 2.4px, transparent 0) center 0 / var(--cell) 100%`, matching the guide's vertical-stripe pattern (`background: linear-gradient(to right, var(--color-1) 50%, var(--color-2) 0) 0 / 2em;`). Tiling a `120px` tile avoids the single-gradient precision/rasterization dropout that made the line under the B button vanish.
 - **Would I have done this anyway?**: mostly yes. The guide's tiled `linear-gradient` stripe pattern confirmed the clean fix.
 - **Verdict**: helped
+
+### 2026-12-20: Fullscreen only on touch screens
+
+- **Context**: 1.0.0 polish, small-screen fullscreen request, branch `feat/improvements`
+- **Queries**: `detect touch input device` → form-factor-adaptation, drag, forms, …; `fullscreen api request` → persistent-top-layer-ui, full-session-analytics, … (no fullscreen guide)
+- **Retrieved**: `form-factor-adaptation`
+- **What it changed**: the fullscreen request now also requires `matchMedia('(pointer: coarse)')`, so a narrow desktop window that resolves to the small layout no longer goes fullscreen on click. The guide says to "Keep media queries for what a container can't know: the input device (such as `pointer: coarse` for touch screens)", which pointed me at the input device rather than a user-agent sniff. The `fullscreen api request` search was a miss.
+- **Would I have done this anyway?**: partially. Gating on the input device instead of size came from the guide's framing.
+- **Verdict**: helped
