@@ -75,7 +75,7 @@ describe('screen wiring', () => {
     const { fixture, run, root } = await setup();
     run.dispatch({ type: 'start' });
     run.dispatch({ type: 'tick', ms: INTRO_MS });
-    run.dispatch({ type: 'lost' }, { lossLine: SNAKE_LOSS });
+    run.dispatch({ type: 'lost', lossLine: SNAKE_LOSS });
     fixture.detectChanges();
     expect(text(root)).toContain(SNAKE_LOSS);
     expect(text(root)).toContain('Restart');
@@ -388,7 +388,7 @@ describe('screen focus on the cabinet', () => {
 
     // loss
     run.dispatch({ type: 'tick', ms: INTRO_MS });
-    run.dispatch({ type: 'lost' }, { lossLine: SNAKE_LOSS });
+    run.dispatch({ type: 'lost', lossLine: SNAKE_LOSS });
     fixture.detectChanges();
     await fixture.whenStable();
     theme?.focus();

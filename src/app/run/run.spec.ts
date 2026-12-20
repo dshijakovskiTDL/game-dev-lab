@@ -164,4 +164,53 @@ describe('run phase machine', () => {
     expect(restarted.phase).toBe('intro');
     expect(restarted.level).toBe(1);
   });
+
+  describe('loss, miss and invalid lines', () => {
+    function circlePlay(): RunState {
+      let state = playThroughIntro();
+      for (let level = 1; level < 3; level += 1) {
+        state = reduceRun(state, { type: 'goal' });
+        state = reduceRun(state, { type: 'start' });
+        state = reduceRun(state, { type: 'tick', ms: INTRO_MS });
+      }
+      return state;
+    }
+
+    it('keeps the loss line on the loss screen and drops it on Restart', () => {
+      const lost = reduceRun(playThroughIntro(), { type: 'lost', lossLine: 'Ate yourself.' });
+      expect(lost.lossLine).toBe('Ate yourself.');
+      expect(reduceRun(lost, { type: 'restart' }).lossLine).toBe('');
+    });
+
+    it('shows the miss line after an attempt and clears it on a perfect circle', () => {
+      let state = reduceRun(circlePlay(), { type: 'attempt', accuracy: 40, missLine: 'Lumpy.' });
+      expect(state.missLine).toBe('Lumpy.');
+      state = reduceRun(state, { type: 'attempt', accuracy: 60 });
+      expect(state.missLine).toBe('Lumpy.');
+      state = reduceRun(state, { type: 'attempt', accuracy: 100 });
+      expect(state.missLine).toBe('');
+    });
+
+    it('replaces the miss line with the invalid line, and an attempt clears the invalid line', () => {
+      let state = reduceRun(circlePlay(), { type: 'attempt', accuracy: 40, missLine: 'Lumpy.' });
+      state = reduceRun(state, { type: 'invalidStroke', invalidLine: 'Too short.' });
+      expect(state.invalidLine).toBe('Too short.');
+      state = reduceRun(state, { type: 'attempt', accuracy: 50, missLine: 'Closer.' });
+      expect(state.invalidLine).toBe('');
+      expect(state.missLine).toBe('Closer.');
+    });
+
+    it('clears the miss and invalid lines when a stroke starts', () => {
+      let state = reduceRun(circlePlay(), { type: 'attempt', accuracy: 40, missLine: 'Lumpy.' });
+      state = reduceRun(state, { type: 'invalidStroke', invalidLine: 'Too short.' });
+      state = reduceRun(state, { type: 'strokeStart' });
+      expect(state.missLine).toBe('');
+      expect(state.invalidLine).toBe('');
+    });
+
+    it('ignores an invalid line outside play', () => {
+      const state = reduceRun(createRun(), { type: 'invalidStroke', invalidLine: 'Too short.' });
+      expect(state.invalidLine).toBe('');
+    });
+  });
 });

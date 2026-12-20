@@ -14,6 +14,9 @@ export interface RunState {
   attempts: number;
   bestAccuracy: number;
   progress: number;
+  lossLine: string;
+  missLine: string;
+  invalidLine: string;
 }
 
 export type RunEvent =
@@ -24,9 +27,10 @@ export type RunEvent =
   | { type: 'restart' }
   | { type: 'startOver' }
   | { type: 'goal' }
-  | { type: 'lost' }
-  | { type: 'attempt'; accuracy: number }
-  | { type: 'invalidStroke' }
+  | { type: 'lost'; lossLine?: string }
+  | { type: 'attempt'; accuracy: number; missLine?: string }
+  | { type: 'invalidStroke'; invalidLine?: string }
+  | { type: 'strokeStart' }
   | { type: 'layoutChange' }
   | { type: 'progress'; value: number };
 
@@ -47,18 +51,18 @@ export function createRun(): RunState {
     attempts: 0,
     bestAccuracy: 0,
     progress: 0,
+    lossLine: '',
+    missLine: '',
+    invalidLine: '',
   };
 }
 
 function intro(level: LevelNumber): RunState {
-  return {
-    phase: 'intro',
-    level,
-    remainingMs: INTRO_MS,
-    attempts: 0,
-    bestAccuracy: 0,
-    progress: 0,
-  };
+  return { ...createRun(), phase: 'intro', level, remainingMs: INTRO_MS };
+}
+
+function clearCircleLines(state: RunState): RunState {
+  return state.missLine || state.invalidLine ? { ...state, missLine: '', invalidLine: '' } : state;
 }
 
 function play(state: RunState): RunState {
@@ -79,9 +83,9 @@ export function reduceRun(state: RunState, event: RunEvent): RunState {
         return intro(event.level ?? 1);
       }
       if (state.phase === 'complete') {
-        return afterComplete(state);
+        return clearCircleLines(afterComplete(state));
       }
-      return state;
+      return clearCircleLines(state);
     case 'tick': {
       if (state.phase !== 'intro' && !(state.phase === 'play' && state.remainingMs > 0)) {
         return state;
@@ -105,12 +109,12 @@ export function reduceRun(state: RunState, event: RunEvent): RunState {
       if (state.phase === 'pause' || state.phase === 'loss') {
         return intro(state.level);
       }
-      return state;
+      return clearCircleLines(state);
     case 'startOver':
       if (state.phase === 'pause' || state.phase === 'passed') {
         return createRun();
       }
-      return state;
+      return clearCircleLines(state);
     case 'goal':
       if (state.phase !== 'play' || LEVELS[state.level].minigame === 'circle') {
         return state;
@@ -120,7 +124,7 @@ export function reduceRun(state: RunState, event: RunEvent): RunState {
       if (state.phase !== 'play' || LEVELS[state.level].minigame === 'circle') {
         return state;
       }
-      return { ...state, phase: 'loss', remainingMs: 0 };
+      return { ...state, phase: 'loss', remainingMs: 0, lossLine: event.lossLine ?? '' };
     case 'attempt': {
       if (
         state.phase !== 'play' ||
@@ -139,23 +143,37 @@ export function reduceRun(state: RunState, event: RunEvent): RunState {
           attempts,
           bestAccuracy: 100,
           progress: 1,
+          missLine: '',
+          invalidLine: '',
         };
       }
+      const lines = {
+        missLine: event.missLine ?? state.missLine,
+        invalidLine: '',
+      };
       if (attempts >= CIRCLE_ATTEMPTS) {
         return {
           ...state,
+          ...lines,
           attempts,
           bestAccuracy,
           progress: bestAccuracy / 100,
           remainingMs: CUTOFF_HOLD_MS,
         };
       }
-      return { ...state, attempts, bestAccuracy, progress: bestAccuracy / 100 };
+      return { ...state, ...lines, attempts, bestAccuracy, progress: bestAccuracy / 100 };
     }
     case 'invalidStroke':
-      return state;
+      if (state.phase !== 'play' || !event.invalidLine) {
+        return state;
+      }
+      return { ...state, invalidLine: event.invalidLine };
+    case 'strokeStart':
+      return clearCircleLines(state);
     case 'layoutChange':
-      return state.phase === 'play' || state.phase === 'pause' ? intro(state.level) : state;
+      return state.phase === 'play' || state.phase === 'pause'
+        ? intro(state.level)
+        : clearCircleLines(state);
     case 'progress':
       return state.phase === 'play' ? { ...state, progress: event.value } : state;
     default:

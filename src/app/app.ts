@@ -4,6 +4,7 @@ import {
   ApplicationRef,
   Component,
   computed,
+  DestroyRef,
   effect,
   ElementRef,
   inject,
@@ -56,6 +57,7 @@ const FAVICON_BY_THEME: Record<Theme, string> = {
 export class App {
   private readonly document = inject(DOCUMENT);
   private readonly appRef = inject(ApplicationRef);
+  private readonly destroyRef = inject(DestroyRef);
   readonly run = inject(RunStore);
   readonly layout = signal<LayoutKind>('cabinet');
   readonly theme = signal<Theme>('cherry');
@@ -99,7 +101,6 @@ export class App {
   private startTapWentFullscreen = false;
   private readonly dpad = new DpadGesture();
   private idleTimer = 0;
-  private tickTimer = 0;
 
   readonly prompt = computed(() => {
     const phase = this.run.phase();
@@ -132,17 +133,8 @@ export class App {
       this.document.defaultView?.addEventListener('resize', () => {
         this.syncLayout();
       });
-      const tick = this.document.defaultView?.setInterval(() => {
-        if (this.standby()) {
-          return;
-        }
-        const phase = this.run.phase();
-        const remaining = this.run.state().remainingMs;
-        if (phase === 'intro' || (phase === 'play' && remaining > 0)) {
-          this.run.dispatch({ type: 'tick', ms: 100 });
-        }
-      }, 100);
-      this.tickTimer = tick ?? 0;
+      const stopClock = this.run.startClock(() => this.standby());
+      this.destroyRef.onDestroy(stopClock);
     });
 
     effect(() => {
@@ -357,20 +349,20 @@ export class App {
 
   onMinigameLost(lossLine: string): void {
     this.celebrating.set(false);
-    this.run.dispatch({ type: 'lost' }, { lossLine });
+    this.run.dispatch({ type: 'lost', lossLine });
   }
 
   onCircleAttempt(event: { accuracy: number; missLine: string }): void {
     this.celebrating.set(false);
-    this.run.dispatch({ type: 'attempt', accuracy: event.accuracy }, { missLine: event.missLine });
+    this.run.dispatch({ type: 'attempt', accuracy: event.accuracy, missLine: event.missLine });
   }
 
   onCircleInvalid(invalidLine: string): void {
-    this.run.dispatch({ type: 'invalidStroke' }, { invalidLine });
+    this.run.dispatch({ type: 'invalidStroke', invalidLine });
   }
 
   onCircleStrokeStart(): void {
-    this.run.clearCircleLines();
+    this.run.dispatch({ type: 'strokeStart' });
   }
 
   onScreenPointerDown(event: PointerEvent): void {
