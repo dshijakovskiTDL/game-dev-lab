@@ -22,6 +22,7 @@ import {
   START_HOOK,
   START_TITLE,
 } from './copy/copy';
+import { CabinetFocus } from './focus/cabinet-focus';
 import { DpadGesture } from './input/dpad-gesture';
 import { mapKey, type Direction } from './input/input';
 import { resolveLayout, type LayoutKind } from './layout/layout';
@@ -81,18 +82,20 @@ export class App {
   readonly cutoffHeading = CUTOFF_HEADING;
   readonly passedHeading = PASSED_HEADING;
   readonly standbyLine = STANDBY_LINE;
-  private readonly screenFocused = signal(false);
-  readonly standby = computed(
-    () => this.layout() === 'cabinet' && this.run.phase() === 'play' && !this.screenFocused(),
-  );
-  readonly frozen = computed(() => !this.run.playing() || this.standby());
 
   private readonly screenWell = viewChild<ElementRef<HTMLElement>>('screenWell');
   private readonly snakeGame = viewChild<SnakeMinigame>('snakeGame');
   private readonly flappyGame = viewChild<FlappyMinigame>('flappyGame');
   private readonly heading = viewChild<ElementRef<HTMLElement>>('screenHeading');
-  private lastPhase = this.run.phase();
-  private skipScreenFocusOnResume = false;
+  private readonly cabinetFocus = new CabinetFocus({
+    document: this.document,
+    layout: this.layout,
+    phase: this.run.phase,
+    screen: () => this.screenWell()?.nativeElement,
+    heading: () => this.heading()?.nativeElement,
+  });
+  readonly standby = this.cabinetFocus.standby;
+  readonly frozen = computed(() => !this.run.playing() || this.standby());
   private startTapWentFullscreen = false;
   private readonly dpad = new DpadGesture();
   private idleTimer = 0;
@@ -125,11 +128,7 @@ export class App {
       }
       this.syncLayout();
       this.document.documentElement.removeAttribute('data-boot');
-      if (this.layout() === 'cabinet') {
-        this.screenWell()?.nativeElement.focus();
-      } else {
-        this.heading()?.nativeElement.focus();
-      }
+      this.cabinetFocus.focusInitial();
       this.document.defaultView?.addEventListener('resize', () => {
         this.syncLayout();
       });
@@ -154,20 +153,7 @@ export class App {
       this.writeDataset('minigame', this.run.minigame());
       this.writeDataset('screen', this.run.phase());
       this.document.documentElement.toggleAttribute('data-overlay-open', this.run.paused());
-      if (phase !== this.lastPhase) {
-        const refocusScreen =
-          phase === 'play' &&
-          ((this.lastPhase === 'pause' && !this.skipScreenFocusOnResume) || this.screenHasFocus());
-        this.skipScreenFocusOnResume = false;
-        this.lastPhase = phase;
-        queueMicrotask(() => {
-          if (phase !== 'pause' && phase !== 'play') {
-            this.heading()?.nativeElement.focus();
-          } else if (refocusScreen && this.layout() === 'cabinet') {
-            this.screenWell()?.nativeElement.focus();
-          }
-        });
-      }
+      this.cabinetFocus.onPhaseChange(phase);
     });
   }
 
@@ -228,10 +214,8 @@ export class App {
     this.run.dispatch({ type: 'pause' });
   }
 
-  resume(): void {
-    if (this.layout() === 'cabinet' && !this.skipScreenFocusOnResume) {
-      this.screenWell()?.nativeElement.focus();
-    }
+  resume(focusScreen = true): void {
+    this.cabinetFocus.prepareResume(focusScreen);
     this.run.dispatch({ type: 'continue' });
   }
 
@@ -250,8 +234,7 @@ export class App {
   onPauseSwitch(event: MouseEvent): void {
     this.focusSwitch(event);
     if (this.run.paused()) {
-      this.skipScreenFocusOnResume = true;
-      this.resume();
+      this.resume(false);
       return;
     }
     this.pause();
@@ -418,24 +401,15 @@ export class App {
   }
 
   onScreenFocusIn(): void {
-    this.screenFocused.set(true);
+    this.cabinetFocus.onScreenFocusIn();
   }
 
   onScreenFocusOut(event: FocusEvent): void {
-    const next = event.relatedTarget;
-    if (next instanceof Node && this.screenWell()?.nativeElement.contains(next)) {
-      return;
-    }
-    this.screenFocused.set(false);
-  }
-
-  private screenHasFocus(): boolean {
-    const active = this.document.activeElement;
-    return !!active && !!this.screenWell()?.nativeElement.contains(active);
+    this.cabinetFocus.onScreenFocusOut(event);
   }
 
   onKey(event: KeyboardEvent): void {
-    if (this.layout() === 'cabinet' && !this.run.paused() && !this.screenHasFocus()) {
+    if (!this.cabinetFocus.acceptsKeys()) {
       return;
     }
     const mapped = mapKey(event.key, event.repeat, {
