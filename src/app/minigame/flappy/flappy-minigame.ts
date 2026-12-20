@@ -318,6 +318,37 @@ export class FlappyMinigame implements OnDestroy {
     return value || fallback;
   }
 
+  private drawPipeSegment(
+    ctx: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    fill: string,
+    ink: string,
+  ): void {
+    if (h <= 0 || w <= 0) {
+      return;
+    }
+    ctx.fillStyle = fill;
+    ctx.fillRect(x, y, w, h);
+
+    // Retro cylindrical pixel shading: left specular highlights + right shadow bands
+    ctx.fillStyle = 'rgb(255 255 255 / 0.28)';
+    ctx.fillRect(x + Math.round(w * 0.12), y, Math.max(3, Math.round(w * 0.16)), h);
+    ctx.fillStyle = 'rgb(255 255 255 / 0.14)';
+    ctx.fillRect(x + Math.round(w * 0.34), y, Math.max(2, Math.round(w * 0.06)), h);
+
+    ctx.fillStyle = 'rgb(0 0 0 / 0.14)';
+    ctx.fillRect(x + Math.round(w * 0.68), y, Math.max(3, Math.round(w * 0.12)), h);
+    ctx.fillStyle = 'rgb(0 0 0 / 0.26)';
+    ctx.fillRect(x + Math.round(w * 0.8), y, w - Math.round(w * 0.8), h);
+
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(x + 1, y + 1, Math.max(0, w - 2), Math.max(0, h - 2));
+  }
+
   private draw(): void {
     const view = this.document.defaultView;
     const canvas = this.canvas().nativeElement;
@@ -342,16 +373,15 @@ export class FlappyMinigame implements OnDestroy {
     for (const pipe of this.state.pipesOnScreen) {
       const topH = pipe.gapY - m.gap / 2;
       const botY = pipe.gapY + m.gap / 2;
-      ctx.fillStyle = fg;
-      ctx.fillRect(pipe.x, 0, m.pipeW, topH);
-      ctx.fillRect(pipe.x, botY, m.pipeW, m.playH - botY);
-      ctx.fillRect(
-        pipe.x - m.pipeLipOut,
-        topH - m.pipeLipH,
-        m.pipeW + m.pipeLipOut * 2,
-        m.pipeLipH,
-      );
-      ctx.fillRect(pipe.x - m.pipeLipOut, botY, m.pipeW + m.pipeLipOut * 2, m.pipeLipH);
+      const lipX = pipe.x - m.pipeLipOut;
+      const lipW = m.pipeW + m.pipeLipOut * 2;
+      this.drawPipeSegment(ctx, pipe.x, 0, m.pipeW, topH, fg, grassInk);
+      this.drawPipeSegment(ctx, pipe.x, botY, m.pipeW, m.playH - botY, fg, grassInk);
+      ctx.fillStyle = 'rgb(0 0 0 / 0.22)';
+      ctx.fillRect(pipe.x + 2, topH - m.pipeLipH - 4, m.pipeW - 4, 4);
+      ctx.fillRect(pipe.x + 2, botY + m.pipeLipH, m.pipeW - 4, 4);
+      this.drawPipeSegment(ctx, lipX, topH - m.pipeLipH, lipW, m.pipeLipH, fg, grassInk);
+      this.drawPipeSegment(ctx, lipX, botY, lipW, m.pipeLipH, fg, grassInk);
     }
 
     ctx.fillStyle = grass;

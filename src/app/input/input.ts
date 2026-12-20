@@ -59,7 +59,11 @@ export function mapKey(key: string, repeat: boolean, context: InputContext): Map
     return null;
   }
 
-  if ((key === 'Enter' || key === ' ') && CONFIRM_PHASES.has(context.phase)) {
+  if (key === 'Enter' && CONFIRM_PHASES.has(context.phase)) {
+    return { kind: 'confirm' };
+  }
+
+  if (key === ' ' && CONFIRM_PHASES.has(context.phase) && context.phase !== 'loss') {
     return { kind: 'confirm' };
   }
 
