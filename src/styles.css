@@ -171,22 +171,28 @@ html[data-boot='loading'] .boot-screen {
   position: fixed;
   inset: 0;
   z-index: 999;
-  display: grid;
-  place-items: center;
-  padding: 1.5rem;
-  background: #24102a;
-  color: #fff5f5;
-  font-family: 'VT323', monospace;
-  font-size: clamp(1.6rem, 6vmin, 2.6rem);
-  letter-spacing: 0.06em;
-  text-align: center;
-}
-html[data-boot='loading'] .boot-label {
-  margin: 0;
+  display: block;
+  background:
+    radial-gradient(120% 90% at 50% 42%, transparent 46%, rgb(0 0 0 / 0.42) 100%),
+    repeating-linear-gradient(to bottom, rgb(70 28 140 / 0.45) 0 2px, transparent 0 6px),
+    linear-gradient(165deg var(--in-oklab), var(--glass-hi), var(--glass-mid) 48%, var(--glass-lo));
 }
 @media (prefers-reduced-motion: no-preference) {
-  html[data-boot='loading'] .boot-label {
-    animation: story-blink 1.2s steps(1, end) infinite;
+  html[data-boot='loading'] .boot-screen::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgb(255 255 255 / 0.08);
+    animation: boot-pulse 1.4s ease-in-out infinite;
+  }
+}
+@keyframes boot-pulse {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
   }
 }
 html[data-boot='loading'] app-root {

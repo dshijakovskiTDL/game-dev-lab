@@ -28,7 +28,7 @@ and this project uses [Semantic Versioning](https://semver.org/).
 - The pause menu covers the screen only, so the cabinet stays visible around it.
 - Give Daniel an A shows the smaller confirmation card from the pause menu.
 - Focused screen headings no longer draw an outline.
-- A pixelated "GameDevLab is starting..." loading screen covers initial load until the layout is known, preventing a flash of the cabinet on phones.
+- A pulsating scanline loading screen covers initial load until the layout is known, preventing a flash of the cabinet on phones.
 - The Snake d-pad shows its four arrows around the pad instead of stacked in a corner.
 - The level progress bar is 30% wider and a little taller so it reads at a glance.
 - Text, HUD, and d-pad on landscape phones scale with the screen height instead of overflowing the screen.
