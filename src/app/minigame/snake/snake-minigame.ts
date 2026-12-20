@@ -25,6 +25,7 @@ import {
   snakeBoardMetrics,
   snakeProgress,
   stepSnake,
+  type SnakeBoardMetrics,
   type SnakeState,
 } from './snake';
 
@@ -36,7 +37,16 @@ export interface SnakeGrid {
   period: number;
   /** Scanline thickness, used only to centre a scanline on each grid line. */
   line: number;
+  /** Top grid line, in viewport CSS px. */
   top: number;
+}
+
+/** The part of the canvas the player can see, in canvas CSS px. */
+interface VisibleArea {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
 }
 
 @Component({
@@ -44,9 +54,9 @@ export interface SnakeGrid {
   template: `<canvas #canvas class="play-canvas" role="img" aria-label="Snake"></canvas>`,
   styles: `
     :host {
+      position: absolute;
+      inset: 0;
       display: block;
-      inline-size: 100%;
-      block-size: 100%;
     }
     canvas {
       display: block;
@@ -78,6 +88,10 @@ export class SnakeMinigame implements OnDestroy {
   private observer: ResizeObserver | null = null;
   private ready = false;
   private gridLine = 1;
+  private area: VisibleArea = { x: 0, y: 0, w: 0, h: 0 };
+  private readonly onViewportResize = (): void => {
+    this.resize();
+  };
 
   constructor() {
     afterNextRender(() => {
@@ -92,6 +106,7 @@ export class SnakeMinigame implements OnDestroy {
           this.observer.observe(host);
         }
       }
+      this.document.defaultView?.visualViewport?.addEventListener('resize', this.onViewportResize);
       if (!this.frozen()) {
         this.start();
       }
@@ -157,22 +172,17 @@ export class SnakeMinigame implements OnDestroy {
     this.clearCelebration();
     this.observer?.disconnect();
     this.observer = null;
+    this.document.defaultView?.visualViewport?.removeEventListener('resize', this.onViewportResize);
   }
 
   private ensureState(): void {
     if (this.state) {
       return;
     }
-    const canvas = this.canvas().nativeElement;
-    const host = canvas.parentElement;
-    const rect = host?.getBoundingClientRect();
-    const rawW = rect?.width ?? canvas.clientWidth;
-    const rawH = rect?.height ?? canvas.clientHeight;
-    const cssW = Math.max(1, rawW > 0 ? rawW : 300);
-    const cssH = Math.max(1, rawH > 0 ? rawH : 200);
-    const board = computeSnakeBoard(cssW, cssH, this.layout());
+    const w = this.area.w > 1 ? this.area.w : 300;
+    const h = this.area.h > 1 ? this.area.h : 200;
+    const board = computeSnakeBoard(w, h, this.layout());
     this.state = createSnakeState(board.cols, board.rows);
-    this.boardLocked = cssW > 1 && cssH > 1;
     this.setProgress(0);
   }
 
@@ -193,29 +203,43 @@ export class SnakeMinigame implements OnDestroy {
       canvas.width = width;
       canvas.height = height;
     }
-    if (!this.boardLocked && cssW > 1 && cssH > 1) {
-      const board = computeSnakeBoard(cssW, cssH, this.layout());
-      this.state = createSnakeState(board.cols, board.rows);
-      this.boardLocked = true;
-      this.setProgress(0);
+    this.area = visibleArea(rect, view);
+    if (!this.boardLocked && this.area.w > 1 && this.area.h > 1) {
+      const board = computeSnakeBoard(this.area.w, this.area.h, this.layout());
+      if (this.state?.cols !== board.cols || this.state.rows !== board.rows) {
+        this.state = createSnakeState(board.cols, board.rows);
+        this.setProgress(0);
+      }
     }
-    this.syncGrid(view, cssW, cssH);
+    this.syncGrid(view, rect.top);
     this.draw();
   }
 
-  private syncGrid(view: Window, cssW: number, cssH: number): void {
-    if (!this.state) {
+  private boardMetrics(): SnakeBoardMetrics | null {
+    if (!this.state || this.area.w <= 1 || this.area.h <= 1) {
+      return null;
+    }
+    const metrics = snakeBoardMetrics(this.area.w, this.area.h, this.state.cols, this.state.rows);
+    return {
+      ...metrics,
+      originX: this.area.x + metrics.originX,
+      originY: this.area.y + metrics.originY,
+    };
+  }
+
+  private syncGrid(view: Window, canvasTop: number): void {
+    const metrics = this.boardMetrics();
+    if (!metrics) {
       return;
     }
     const style = view.getComputedStyle(this.canvas().nativeElement);
     const line = Number.parseFloat(style.getPropertyValue('--scan-line'));
     const base = Number.parseFloat(style.getPropertyValue('--scan-base-period'));
     this.gridLine = Number.isFinite(line) && line > 0 ? line : 1;
-    const metrics = snakeBoardMetrics(cssW, cssH, this.state.cols, this.state.rows);
     this.gridChange.emit({
       period: scanlinePeriod(metrics.cellH, Number.isFinite(base) ? base : 0),
       line: this.gridLine,
-      top: metrics.originY,
+      top: canvasTop + metrics.originY,
     });
   }
 
@@ -248,6 +272,7 @@ export class SnakeMinigame implements OnDestroy {
     this.state.acc += dt;
     while (this.state.acc >= SNAKE_STEP_MS) {
       this.state.acc -= SNAKE_STEP_MS;
+      this.boardLocked = true;
       const result = stepSnake(this.state);
       if (result === 'loss') {
         this.draw();
@@ -345,12 +370,11 @@ export class SnakeMinigame implements OnDestroy {
     const cssH = canvas.height / dpr;
     ctx.clearRect(0, 0, cssW, cssH);
 
-    const { cols, rows, cellW, cellH, originX, originY } = snakeBoardMetrics(
-      cssW,
-      cssH,
-      this.state.cols,
-      this.state.rows,
-    );
+    const metrics = this.boardMetrics();
+    if (!metrics) {
+      return;
+    }
+    const { cols, rows, cellW, cellH, originX, originY } = metrics;
     const cell = Math.min(cellW, cellH);
     const fg = this.cssColor('--scene-fg', '#ff8a90');
     const accent = this.cssColor('--scene-accent', '#ffe14a');
@@ -427,4 +451,22 @@ export class SnakeMinigame implements OnDestroy {
       `Snake, ${String(this.state.apples)} of ${String(SNAKE_GOAL)} apples, heading ${this.state.dir}`,
     );
   }
+}
+
+function visibleArea(rect: DOMRect, view: Window): VisibleArea {
+  const viewport = view.visualViewport;
+  const left = viewport?.offsetLeft ?? 0;
+  const top = viewport?.offsetTop ?? 0;
+  const right = left + (viewport?.width ?? view.innerWidth);
+  const bottom = top + (viewport?.height ?? view.innerHeight);
+  const x0 = Math.max(rect.left, left);
+  const y0 = Math.max(rect.top, top);
+  const x1 = Math.min(rect.right, right);
+  const y1 = Math.min(rect.bottom, bottom);
+  return {
+    x: x0 - rect.left,
+    y: y0 - rect.top,
+    w: Math.max(0, x1 - x0),
+    h: Math.max(0, y1 - y0),
+  };
 }

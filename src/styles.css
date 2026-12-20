@@ -240,6 +240,7 @@ button {
   isolation: isolate;
 }
 .playfield {
+  position: relative;
   min-inline-size: 0;
   min-block-size: 0;
   display: grid;
@@ -1116,6 +1117,28 @@ html[data-minigame='flappy'] .playfield {
 }
 html[data-minigame='flappy'] .screen.is-jump .playfield {
   filter: brightness(1.12);
+}
+html[data-minigame='snake']:is([data-screen='play'], [data-screen='pause']) .d-screen {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+html[data-minigame='snake']:is([data-screen='play'], [data-screen='pause']) .d-hud {
+  grid-area: 1 / 1;
+  padding-block-end: calc(2.2 * var(--su));
+}
+html:not([data-layout='small'])[data-minigame='snake']:is(
+    [data-screen='play'],
+    [data-screen='pause']
+  )
+  .d-hud {
+  padding-block-end: calc(3.55 * var(--su));
+}
+html[data-minigame='snake']:is([data-screen='play'], [data-screen='pause']) .playfield {
+  grid-area: 2 / 1;
+  overflow: clip;
+}
+html[data-layout='small'] app-snake-minigame {
+  inset: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px)
+    env(safe-area-inset-left, 0px);
 }
 html[data-minigame='snake'] .screen.is-feast .playfield {
   filter: brightness(1.18);

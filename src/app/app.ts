@@ -79,7 +79,6 @@ export class App {
   private readonly pauseDialog = viewChild<ElementRef<HTMLDialogElement>>('pauseDialog');
   private readonly screenWell = viewChild<ElementRef<HTMLElement>>('screenWell');
   private readonly snakeGame = viewChild<SnakeMinigame>('snakeGame');
-  private readonly playfield = viewChild<ElementRef<HTMLElement>>('playfield');
   private readonly heading = viewChild<ElementRef<HTMLElement>>('screenHeading');
   private readonly continueButton = viewChild<ElementRef<HTMLButtonElement>>('continueButton');
   private readonly confirmButton = viewChild<ElementRef<HTMLButtonElement>>('confirmButton');
@@ -330,15 +329,13 @@ export class App {
 
   onSnakeGrid(grid: SnakeGrid): void {
     const screen = this.screenWell()?.nativeElement;
-    const field = this.playfield()?.nativeElement;
-    if (!screen || !field) {
+    if (!screen) {
       return;
     }
-    const fieldTop = field.getBoundingClientRect().top;
     const screenTop = screen.getBoundingClientRect().top + screen.clientTop;
     this.snakeScan.set({
       period: grid.period,
-      offset: scanlineOffset(fieldTop - screenTop + grid.top, grid.line, grid.period),
+      offset: scanlineOffset(grid.top - screenTop, grid.line, grid.period),
     });
   }
 

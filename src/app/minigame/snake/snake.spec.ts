@@ -14,8 +14,8 @@ import {
 } from './snake';
 
 describe('Snake rules', () => {
-  it('uses 16 rows on small screens and 11 rows on the cabinet', () => {
-    expect(boardRows('small')).toBe(16);
+  it('uses 12 rows on small screens and 11 rows on the cabinet', () => {
+    expect(boardRows('small')).toBe(12);
     expect(boardRows('cabinet')).toBe(11);
     expect(SNAKE_GOAL).toBe(5);
     expect(SNAKE_STEP_MS).toBe(200);
@@ -28,10 +28,10 @@ describe('Snake rules', () => {
     expect(cab.cell * cab.cols).toBeLessThanOrEqual(753 + 0.01);
     expect(cab.cell * cab.rows).toBeLessThanOrEqual(380 + 0.01);
 
-    const small = computeSnakeBoard(640, 320, 'small');
-    expect(small.rows).toBe(16);
-    expect(small.cols).toBe(32);
-    expect(small.cell).toBe(20);
+    const small = computeSnakeBoard(600, 300, 'small');
+    expect(small.rows).toBe(12);
+    expect(small.cols).toBe(24);
+    expect(small.cell).toBe(25);
 
     const metrics = snakeBoardMetrics(753, 380, cab.cols, cab.rows);
     expect(metrics.cellW).toBe(metrics.cellH);

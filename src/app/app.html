@@ -78,7 +78,7 @@
         aria-label="Screen"
         #screenWell
       >
-        <div class="playfield" [class.is-hidden]="!showPlay()" #playfield>
+        <div class="playfield" [class.is-hidden]="!showPlay()">
           @if (showPlay()) {
             @if (run.minigame() === 'snake') {
               <app-snake-minigame

@@ -783,3 +783,12 @@ Append one entry per consultation. Be honest about misses: "returned nothing rel
 - **What it changed**: the Snake grid draws at 1 CSS px again (`GRID_LINE_WIDTH` in `snake-minigame.ts`). The scanline period and offset alignment from the previous change stay, and the scanline thickness is still read only to centre each scanline on its grid line.
 - **Would I have done this anyway?**: yes.
 - **Verdict**: neutral
+
+### 2026-12-20: Snake board fits the visible play area
+
+- **Context**: milestone 2 follow-up (Junior level: Snake), branch `feat/snake`
+- **Queries**: none new. `form-factor-adaptation` (retrieved earlier this session) covers keeping content clear of system UI with `env(safe-area-inset-*)`.
+- **Retrieved**: `form-factor-adaptation` (already in session)
+- **What it changed**: the Snake canvas host is now `position: absolute; inset: 0` inside a `position: relative` play area, so the canvas backing store can no longer size its own grid row (it was 422px tall in a 317px area and hid about 3 rows). On small screens the host is inset by `env(safe-area-inset-left/right/bottom)` so edge cells are not under the notch or home indicator. During Snake play the chrome gets its own grid row with equal padding above and below the labels, as in the Snake rules prototype. The board is also clipped to `visualViewport` and can re-fit until the snake takes its first step.
+- **Would I have done this anyway?**: partially. The safe-area insets came from `form-factor-adaptation`; the canvas sizing loop was found by measuring in the browser.
+- **Verdict**: helped

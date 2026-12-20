@@ -4,8 +4,8 @@ import type { LayoutKind } from '../../layout/layout';
 export const SNAKE_GOAL = 5;
 export const SNAKE_STEP_MS = 200;
 export const SNAKE_START_LENGTH = 5;
-export const SNAKE_SMALL_ROWS = 16;
-export const SNAKE_CABINET_ROWS = Math.round(SNAKE_SMALL_ROWS * 0.7);
+export const SNAKE_SMALL_ROWS = 12;
+export const SNAKE_CABINET_ROWS = 11;
 export const SNAKE_QUEUE_LIMIT = 2;
 
 export const SNAKE_DELTA: Record<Direction, readonly [number, number]> = {
