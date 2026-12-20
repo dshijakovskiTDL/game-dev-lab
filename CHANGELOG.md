@@ -25,6 +25,7 @@ and this project uses [Semantic Versioning](https://semver.org/).
 - The Snake d-pad on phones is smaller and semi-transparent so the grid shows through, and tapping it no longer flashes a highlight behind the buttons.
 - Screen icons (TDL logo, pause mark, arrow/WASD keys, and d-pad) preload on initial load so they do not jump in during screen changes.
 - Phones no longer scroll sideways from stray overflow, including on the portrait rotate prompt.
+- Removed the stray cabinet plastic bezel shadow from the edges of the mobile screen.
 - The pause menu covers the screen only, so the cabinet stays visible around it.
 - Give Daniel an A shows the smaller confirmation card from the pause menu.
 - Focused screen headings no longer draw an outline.

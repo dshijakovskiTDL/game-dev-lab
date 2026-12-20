@@ -284,6 +284,9 @@ html[data-layout='small'] .b-cab {
   border-radius: 0;
   corner-shape: square;
 }
+html[data-layout='small'] .b-cab::after {
+  display: none;
+}
 html[data-layout='small'] .deco {
   display: none;
 }
