@@ -417,9 +417,20 @@ describe('screen focus on the cabinet', () => {
       fixture.detectChanges();
     }
 
+    it('pressing either switch button does not move focus off the screen', async () => {
+      const { root, play, pause } = await playing();
+      for (const button of [play, pause]) {
+        const press = new MouseEvent('mousedown', { bubbles: true, cancelable: true });
+        button.dispatchEvent(press);
+        expect(press.defaultPrevented).toBe(true);
+      }
+      expect(document.activeElement).toBe(screen(root));
+    });
+
     it('Pause while playing opens the pause menu and focuses Continue', async () => {
       const { fixture, run, root, pause } = await playing();
       pause.click();
+      expect(fixture.componentInstance.standby()).toBe(false);
       await settle(fixture);
       expect(run.phase()).toBe('pause');
       expect(root.querySelector('dialog')?.open).toBe(true);
@@ -431,6 +442,7 @@ describe('screen focus on the cabinet', () => {
       pause.click();
       await settle(fixture);
       play.click();
+      expect(fixture.componentInstance.standby()).toBe(false);
       await settle(fixture);
       expect(run.phase()).toBe('play');
       expect(root.querySelector('dialog')?.open).toBe(false);

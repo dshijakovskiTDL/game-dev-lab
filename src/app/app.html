@@ -44,6 +44,7 @@
           class="d-switch-btn"
           aria-label="Play"
           [attr.aria-pressed]="!run.paused()"
+          (mousedown)="$event.preventDefault()"
           (click)="onPlaySwitch($event)"
         >
           <svg viewBox="0 0 12 12" aria-hidden="true">
@@ -55,6 +56,7 @@
           class="d-switch-btn"
           aria-label="Pause"
           [attr.aria-pressed]="run.paused()"
+          (mousedown)="$event.preventDefault()"
           (click)="onPauseSwitch($event)"
         >
           <svg viewBox="0 0 12 12" aria-hidden="true">

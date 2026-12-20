@@ -281,6 +281,9 @@ export class App {
 
   resume(): void {
     this.confirmOpen.set(false);
+    if (this.layout() === 'cabinet' && !this.resumeOnStandby) {
+      this.screenWell()?.nativeElement.focus();
+    }
     this.run.dispatch({ type: 'continue' });
   }
 
