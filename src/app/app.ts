@@ -59,6 +59,7 @@ export class App {
   readonly theme = signal<Theme>('cherry');
   readonly devMode = isDevMode();
   readonly devStartLevel = signal<LevelNumber>(1);
+  readonly devToolbarHidden = signal(false);
   readonly stickDir = signal<string | null>(null);
   readonly confirmOpen = signal(false);
   readonly confirmFailed = signal(false);
@@ -225,6 +226,10 @@ export class App {
     const url = new URL(view.location.href);
     url.searchParams.set('level', String(level));
     view.history.replaceState(null, '', url);
+  }
+
+  toggleDevToolbar(): void {
+    this.devToolbarHidden.update((hidden) => !hidden);
   }
 
   private readDevLevelParam(): void {
