@@ -89,6 +89,8 @@ export class App {
   private startTapWentFullscreen = false;
   private padPointerId: number | null = null;
   private padOrigin: { x: number; y: number } | null = null;
+  private padPressedDir: Direction | null = null;
+  private padSwiped = false;
   private idleTimer = 0;
   private tickTimer = 0;
 
@@ -246,12 +248,35 @@ export class App {
     this.snakeGame()?.queueDirection(dir);
   }
 
+  onPadKeyClick(dir: Direction, event: MouseEvent): void {
+    if (event.detail !== 0 || !this.run.playing()) {
+      return;
+    }
+    this.onPad(dir);
+    this.document.defaultView?.clearTimeout(this.idleTimer);
+    const timer = this.document.defaultView?.setTimeout(() => {
+      this.clearPad();
+    }, 180);
+    this.idleTimer = timer ?? 0;
+  }
+
   onPadPointerDown(event: PointerEvent): void {
     if (!this.run.playing()) {
       return;
     }
     this.padPointerId = event.pointerId;
     this.padOrigin = { x: event.clientX, y: event.clientY };
+    this.padSwiped = false;
+    const button =
+      event.target instanceof HTMLElement ? event.target.closest<HTMLElement>('[data-dir]') : null;
+    const rawDir = button?.dataset['dir'];
+    this.padPressedDir =
+      rawDir === 'up' || rawDir === 'down' || rawDir === 'left' || rawDir === 'right'
+        ? rawDir
+        : null;
+    if (this.padPressedDir) {
+      this.stickDir.set(this.padPressedDir);
+    }
     const target = event.currentTarget;
     if (target instanceof HTMLElement && typeof target.setPointerCapture === 'function') {
       target.setPointerCapture(event.pointerId);
@@ -262,12 +287,18 @@ export class App {
     if (this.padPointerId !== event.pointerId || !this.padOrigin || !this.run.playing()) {
       return;
     }
-    const dir = swipeDirection(event.clientX - this.padOrigin.x, event.clientY - this.padOrigin.y);
+    const dir = swipeDirection(
+      event.clientX - this.padOrigin.x,
+      event.clientY - this.padOrigin.y,
+      18,
+    );
     if (!dir) {
       return;
     }
+    const firstSwipe = !this.padSwiped;
+    this.padSwiped = true;
     this.padOrigin = { x: event.clientX, y: event.clientY };
-    if (dir !== this.stickDir()) {
+    if (firstSwipe || dir !== this.stickDir()) {
       this.onPad(dir);
     }
   }
@@ -276,8 +307,13 @@ export class App {
     if (this.padPointerId !== event.pointerId) {
       return;
     }
+    if (!this.padSwiped && this.padPressedDir && this.run.playing()) {
+      this.onPad(this.padPressedDir);
+    }
     this.padPointerId = null;
     this.padOrigin = null;
+    this.padPressedDir = null;
+    this.padSwiped = false;
     this.clearPad();
   }
 

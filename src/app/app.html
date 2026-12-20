@@ -155,8 +155,7 @@
                 data-dir="up"
                 aria-label="Up"
                 [class.is-down]="stickDir() === 'up'"
-                (pointerdown)="onPad('up')"
-                (pointerup)="clearPad()"
+                (click)="onPadKeyClick('up', $event)"
               >
                 ↑
               </button>
@@ -165,8 +164,7 @@
                 data-dir="left"
                 aria-label="Left"
                 [class.is-down]="stickDir() === 'left'"
-                (pointerdown)="onPad('left')"
-                (pointerup)="clearPad()"
+                (click)="onPadKeyClick('left', $event)"
               >
                 ←
               </button>
@@ -175,8 +173,7 @@
                 data-dir="right"
                 aria-label="Right"
                 [class.is-down]="stickDir() === 'right'"
-                (pointerdown)="onPad('right')"
-                (pointerup)="clearPad()"
+                (click)="onPadKeyClick('right', $event)"
               >
                 →
               </button>
@@ -185,8 +182,7 @@
                 data-dir="down"
                 aria-label="Down"
                 [class.is-down]="stickDir() === 'down'"
-                (pointerdown)="onPad('down')"
-                (pointerup)="clearPad()"
+                (click)="onPadKeyClick('down', $event)"
               >
                 ↓
               </button>
