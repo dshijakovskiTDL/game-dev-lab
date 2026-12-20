@@ -223,6 +223,7 @@ button {
 .screen {
   inline-size: min(100cqi, 100cqb);
   aspect-ratio: 1;
+  anchor-name: --screen;
   container: screen / size;
   position: relative;
   overflow: hidden;
@@ -280,6 +281,9 @@ button {
 /* ---------- small viewports: the screen is the whole viewport ---------- */
 html {
   --su: 1cqi;
+  /* The screen's corner radius as a share of its width, read by the screen and the pause menu. */
+  --screen-radius-ratio: 0.14;
+  --screen-corner-shape: squircle;
   /* The only three text sizes inside the screen. */
   --text-sm: clamp(1.05rem, calc(3.8 * var(--su)), 1.5rem);
   --text-md: clamp(1.25rem, calc(5.2 * var(--su)), 2rem);
@@ -288,6 +292,8 @@ html {
 /* A landscape phone screen is far wider than tall; size its contents as if it were the cabinet's square screen. */
 html[data-layout='small'] {
   --su: min(1cqi, 1.45cqb);
+  --screen-radius-ratio: 0;
+  --screen-corner-shape: square;
 }
 html[data-layout='small'] .cab,
 html[data-layout='small'] .wrap {
@@ -952,8 +958,8 @@ html[data-layout='small'] .d-switch-btn {
   --scan-line: 0.28cqi;
   --scan-base-period: 0.85cqi;
   border: 1.35cqi solid var(--glass-rim);
-  border-radius: 14cqi;
-  corner-shape: squircle;
+  border-radius: calc(var(--screen-radius-ratio) * 100cqi);
+  corner-shape: var(--screen-corner-shape);
   background:
     radial-gradient(120% 90% at 50% 42%, transparent 46%, rgb(0 0 0 / 0.42) 100%),
     repeating-linear-gradient(
@@ -1841,6 +1847,44 @@ dialog.pause-dialog[open] {
     @starting-style {
       opacity: 0;
     }
+  }
+}
+/* The pause menu covers the screen. Anchor positioning tethers it to .screen and reads the same radius token;
+   without anchor positioning it covers the whole viewport. anchor-size() is not accepted in border-radius,
+   so the scrim is a child with its own container: 100cqi there is the screen's width. */
+@supports (anchor-name: --a) {
+  dialog.pause-dialog[open] {
+    position: fixed;
+    position-anchor: --screen;
+    inset: anchor(top) auto auto anchor(left);
+    width: anchor-size(width);
+    height: anchor-size(height);
+    background: transparent;
+  }
+  .pause-scrim {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    container: pause-scrim / size;
+  }
+  .pause-scrim::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--menu-scrim);
+    border-radius: calc(var(--screen-radius-ratio) * 100cqi);
+    corner-shape: var(--screen-corner-shape);
+  }
+}
+@supports not (anchor-name: --a) {
+  dialog.pause-dialog[open] {
+    position: fixed;
+    inset: 0;
+    width: auto;
+    height: auto;
+  }
+  .pause-scrim {
+    display: none;
   }
 }
 .pause-menu-body {

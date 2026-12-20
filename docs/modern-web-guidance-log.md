@@ -1016,3 +1016,15 @@ Append one entry per consultation. Be honest about misses: "returned nothing rel
 - **What it changed**: paused the prompt blink animation while on standby and centered the standby line.
 - **Would I have done this anyway?**: yes.
 - **Verdict**: miss
+
+### 2026-12-20: Pause menu as its own component, placed by CSS anchor positioning
+
+- **Context**: Architecture review candidate 1 (pause menu module) on PR #22, branch `feat/improvements`; keeps the non-modal pause menu from ticket #4's 1.0.0 amendment
+- **Queries**: `anchor position element over another` → `viewport-aware-dropdowns`, `position-aware-tooltips`, `anchor-positioning-tab-underline`, …; `non-modal dialog` → `dialog`, `light-dismiss-a-dialog`, `platform-controls-dismiss-dialog`, `persistent-app-tours`, …
+- **Retrieved**: `dialog`, `viewport-aware-dropdowns`, `persistent-app-tours`
+- **What it changed**: Placement moved from `placePauseDialog()` (JavaScript copying the screen's rect, radius and corner shape) to CSS: `inset: anchor(top) auto auto anchor(left)` with `position-anchor: --screen`, gated by `@supports (anchor-name: --a)`, plus a whole-viewport `@supports not` fallback as "Option 2" describes. No polyfill. The dialog stays a `show()` dialog, not `showModal()`, per "Use `<dialog popover>`… and `dialog.show()` when you do not want the top layer", because the menu must not block the screen.
+- **Misses**:
+  - The retrieved guide said anchor positioning is "Unsupported in: Firefox". That was stale: the skill copy was `2026_11_10`, and an update was available. MDN and Can I use show Firefox 147+ (January 2026) with it on by default. I took the guide's Firefox fallback at face value until the user corrected it.
+  - Not in the guide: `anchor-size()` is accepted in `width`/`height` but not in `border-radius` in Chrome, so the first scrim rounding attempt rendered square corners. Fixed with a child scrim that is its own size container (`100cqi` resolves to the screen width). Verified: scrim radius 105.47px matches the screen.
+- **Would I have done this anyway?**: partially. The `@supports` gating and the no-polyfill choice came from the guide; the Firefox fallback and the scrim fix did not.
+- **Verdict**: misleading. The Firefox claim was wrong, and the guide gave no way to tell it was stale.

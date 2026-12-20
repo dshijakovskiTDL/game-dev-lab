@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { App } from './app';
-import { CLIPBOARD_MESSAGE, COPY_SUCCESS, SNAKE_LOSS, STANDBY_LINE } from './copy/copy';
+import { SNAKE_LOSS, STANDBY_LINE } from './copy/copy';
 import { CUTOFF_HOLD_MS, INTRO_MS } from './run/run';
 import { RunStore } from './run/run-store';
 
@@ -71,43 +71,6 @@ describe('screen wiring', () => {
     expect(document.activeElement?.textContent).toContain('Continue');
   });
 
-  it('moves through pause menu options with ArrowDown and ArrowUp without wrapping', async () => {
-    const { fixture, run, root } = await setup();
-    run.dispatch({ type: 'start' });
-    run.dispatch({ type: 'tick', ms: INTRO_MS });
-    run.dispatch({ type: 'pause' });
-    fixture.detectChanges();
-    await fixture.whenStable();
-
-    const buttons = [...root.querySelectorAll<HTMLButtonElement>('dialog ul button')];
-    expect(buttons.map((b) => b.tabIndex)).toEqual([0, -1, -1, -1]);
-
-    press('ArrowUp');
-    fixture.detectChanges();
-    expect(document.activeElement).toBe(buttons[0]);
-
-    press('ArrowDown');
-    fixture.detectChanges();
-    expect(document.activeElement).toBe(buttons[1]);
-    expect(buttons.map((b) => b.tabIndex)).toEqual([-1, 0, -1, -1]);
-
-    press('ArrowDown');
-    fixture.detectChanges();
-    expect(document.activeElement).toBe(buttons[2]);
-
-    press('ArrowDown');
-    fixture.detectChanges();
-    expect(document.activeElement).toBe(buttons[3]);
-
-    press('ArrowDown');
-    fixture.detectChanges();
-    expect(document.activeElement).toBe(buttons[3]);
-
-    press('ArrowUp');
-    fixture.detectChanges();
-    expect(document.activeElement).toBe(buttons[2]);
-  });
-
   it('shows the loss screen with the heading focused and Restart prompt', async () => {
     const { fixture, run, root } = await setup();
     run.dispatch({ type: 'start' });
@@ -176,39 +139,18 @@ describe('screen wiring', () => {
     expect(run.phase()).toBe('cutoff');
   });
 
-  it('Give Daniel an A copies the settled message and shows the confirmation card', async () => {
-    const writeText = vi.fn().mockResolvedValue(undefined);
-    Object.defineProperty(navigator, 'clipboard', {
-      configurable: true,
-      value: { writeText },
-    });
-    const { fixture, run, root } = await setup();
-    run.dispatch({ type: 'start' });
-    run.dispatch({ type: 'tick', ms: INTRO_MS });
-    run.dispatch({ type: 'pause' });
-    fixture.detectChanges();
-    await fixture.componentInstance.giveA();
-    fixture.detectChanges();
-    expect(writeText).toHaveBeenCalledWith(CLIPBOARD_MESSAGE);
-    expect(text(root)).toContain('Copied');
-    expect(text(root)).toContain(COPY_SUCCESS);
-    expect(document.documentElement.hasAttribute('data-confirm-open')).toBe(true);
-  });
-
-  it('the pause menu on a small screen switches the theme', async () => {
+  it('a small-screen pause menu theme choice sets the theme for the whole app', async () => {
     const { fixture, run, root } = await setup();
     fixture.componentInstance.layout.set('small');
     run.dispatch({ type: 'start' });
     run.dispatch({ type: 'tick', ms: INTRO_MS });
     run.dispatch({ type: 'pause' });
     fixture.detectChanges();
-    const picker = root.querySelector('dialog fieldset');
-    expect(picker?.textContent).toContain('Theme');
-    const lagoon = picker?.querySelector<HTMLInputElement>('input[value="lagoon"]');
+    const lagoon = root.querySelector<HTMLInputElement>('dialog fieldset input[value="lagoon"]');
     lagoon?.click();
     fixture.detectChanges();
+    expect(fixture.componentInstance.theme()).toBe('lagoon');
     expect(document.documentElement.dataset['theme']).toBe('lagoon');
-    expect(lagoon?.checked).toBe(true);
   });
 
   function keyOn(target: Element | null | undefined, key: string): KeyboardEvent {
@@ -216,42 +158,6 @@ describe('screen wiring', () => {
     target?.dispatchEvent(event);
     return event;
   }
-
-  it('arrow keys move focus across theme swatches without selecting, Enter selects', async () => {
-    const { fixture, run, root } = await setup();
-    fixture.componentInstance.layout.set('small');
-    run.dispatch({ type: 'start' });
-    run.dispatch({ type: 'tick', ms: INTRO_MS });
-    run.dispatch({ type: 'pause' });
-    fixture.detectChanges();
-    const radios = [
-      ...root.querySelectorAll<HTMLInputElement>('dialog fieldset input[type="radio"]'),
-    ];
-    radios[0]?.focus();
-
-    const right = keyOn(radios[0], 'ArrowRight');
-    fixture.detectChanges();
-    expect(right.defaultPrevented).toBe(true);
-    expect(document.activeElement).toBe(radios[1]);
-    expect(fixture.componentInstance.theme()).toBe('cherry');
-
-    keyOn(radios[1], 'ArrowDown');
-    keyOn(radios[2], 'ArrowRight');
-    expect(document.activeElement).toBe(radios[2]);
-
-    keyOn(radios[2], 'ArrowLeft');
-    keyOn(radios[1], 'ArrowUp');
-    keyOn(radios[0], 'ArrowLeft');
-    expect(document.activeElement).toBe(radios[0]);
-    expect(fixture.componentInstance.theme()).toBe('cherry');
-
-    keyOn(radios[0], 'ArrowRight');
-    const enter = keyOn(radios[1], 'Enter');
-    fixture.detectChanges();
-    expect(enter.defaultPrevented).toBe(true);
-    expect(fixture.componentInstance.theme()).toBe('bubble');
-    expect(radios[1]?.checked).toBe(true);
-  });
 
   it('arrow keys on the cabinet theme switcher move focus without selecting', async () => {
     const { fixture, root } = await setup();
@@ -264,16 +170,6 @@ describe('screen wiring', () => {
     keyOn(radios[1], 'Enter');
     fixture.detectChanges();
     expect(fixture.componentInstance.theme()).toBe('bubble');
-  });
-
-  it('the pause menu in the cabinet leaves theme to the cabinet switcher', async () => {
-    const { fixture, run, root } = await setup();
-    fixture.componentInstance.layout.set('cabinet');
-    run.dispatch({ type: 'start' });
-    run.dispatch({ type: 'tick', ms: INTRO_MS });
-    run.dispatch({ type: 'pause' });
-    fixture.detectChanges();
-    expect(root.querySelector('dialog fieldset')).toBeNull();
   });
 
   it('uses the Cherry favicon by default and swaps it with the theme', async () => {

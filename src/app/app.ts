@@ -10,12 +10,8 @@ import {
   isDevMode,
   signal,
   viewChild,
-  viewChildren,
 } from '@angular/core';
 import {
-  CLIPBOARD_MESSAGE,
-  COPY_FAIL,
-  COPY_SUCCESS,
   CUTOFF_HEADING,
   LEVEL_COMPLETE,
   LEVEL_GOALS,
@@ -33,27 +29,11 @@ import { CircleMinigame } from './minigame/circle/circle-minigame';
 import { FlappyMinigame } from './minigame/flappy/flappy-minigame';
 import { scanlineOffset } from './minigame/snake/snake';
 import { SnakeMinigame, type SnakeGrid } from './minigame/snake/snake-minigame';
+import { PauseMenu } from './pause-menu/pause-menu';
 import type { LevelNumber } from './run/run';
 import { RunStore } from './run/run-store';
-
-type Theme = 'cherry' | 'bubble' | 'lagoon';
-
-const THEMES: readonly { id: Theme; name: string }[] = [
-  { id: 'cherry', name: 'Cherry' },
-  { id: 'bubble', name: 'Bubble' },
-  { id: 'lagoon', name: 'Lagoon' },
-];
-
-const ARROW_KEY_STEPS: Partial<Record<string, 1 | -1>> = {
-  ArrowLeft: -1,
-  ArrowUp: -1,
-  ArrowRight: 1,
-  ArrowDown: 1,
-};
-
-function isTheme(value: string): value is Theme {
-  return value === 'cherry' || value === 'bubble' || value === 'lagoon';
-}
+import { type Theme } from './theme/theme';
+import { handleThemeRadioKey } from './theme/theme-radio-keys';
 
 const FAVICON_BY_THEME: Record<Theme, string> = {
   cherry: 'favicon-cherry.ico',
@@ -62,7 +42,7 @@ const FAVICON_BY_THEME: Record<Theme, string> = {
 };
 
 @Component({
-  imports: [CircleMinigame, FlappyMinigame, NgOptimizedImage, SnakeMinigame],
+  imports: [CircleMinigame, FlappyMinigame, NgOptimizedImage, PauseMenu, SnakeMinigame],
   selector: 'app-root',
   templateUrl: './app.html',
   styleUrl: './app.css',
@@ -78,14 +58,10 @@ export class App {
   readonly run = inject(RunStore);
   readonly layout = signal<LayoutKind>('cabinet');
   readonly theme = signal<Theme>('cherry');
-  readonly themes = THEMES;
   readonly devMode = isDevMode();
   readonly devStartLevel = signal<LevelNumber>(1);
   readonly devToolbarHidden = signal(false);
   readonly stickDir = signal<string | null>(null);
-  readonly confirmOpen = signal(false);
-  readonly confirmFailed = signal(false);
-  readonly pauseIndex = signal(0);
   readonly faceDown = signal<'A' | 'B' | null>(null);
   readonly celebrating = signal(false);
   private readonly snakeScan = signal<{ period: number; offset: number } | null>(null);
@@ -104,9 +80,6 @@ export class App {
   readonly startHook = START_HOOK;
   readonly cutoffHeading = CUTOFF_HEADING;
   readonly passedHeading = PASSED_HEADING;
-  readonly clipboardMessage = CLIPBOARD_MESSAGE;
-  readonly copySuccess = COPY_SUCCESS;
-  readonly copyFail = COPY_FAIL;
   readonly standbyLine = STANDBY_LINE;
   private readonly screenFocused = signal(false);
   readonly standby = computed(
@@ -114,16 +87,11 @@ export class App {
   );
   readonly frozen = computed(() => !this.run.playing() || this.standby());
 
-  private readonly pauseDialog = viewChild<ElementRef<HTMLDialogElement>>('pauseDialog');
   private readonly screenWell = viewChild<ElementRef<HTMLElement>>('screenWell');
   private readonly snakeGame = viewChild<SnakeMinigame>('snakeGame');
   private readonly flappyGame = viewChild<FlappyMinigame>('flappyGame');
   private readonly heading = viewChild<ElementRef<HTMLElement>>('screenHeading');
-  private readonly continueButton = viewChild<ElementRef<HTMLButtonElement>>('continueButton');
-  private readonly pauseOptions = viewChildren<ElementRef<HTMLButtonElement>>('pauseOption');
-  private readonly confirmButton = viewChild<ElementRef<HTMLButtonElement>>('confirmButton');
   private lastPhase = this.run.phase();
-  private lastConfirmOpen = false;
   private skipScreenFocusOnResume = false;
   private startTapWentFullscreen = false;
   private readonly dpad = new DpadGesture();
@@ -164,7 +132,6 @@ export class App {
       }
       this.document.defaultView?.addEventListener('resize', () => {
         this.syncLayout();
-        this.placePauseDialog();
       });
       const tick = this.document.defaultView?.setInterval(() => {
         if (this.standby()) {
@@ -187,38 +154,6 @@ export class App {
       this.writeDataset('minigame', this.run.minigame());
       this.writeDataset('screen', this.run.phase());
       this.document.documentElement.toggleAttribute('data-overlay-open', this.run.paused());
-      this.document.documentElement.toggleAttribute(
-        'data-confirm-open',
-        this.run.paused() && this.confirmOpen(),
-      );
-      const dialog = this.pauseDialog()?.nativeElement;
-      if (dialog && this.document.defaultView) {
-        if (phase === 'pause' && !dialog.open) {
-          if (typeof dialog.show === 'function') {
-            dialog.show();
-          } else {
-            dialog.setAttribute('open', '');
-          }
-          this.pauseIndex.set(0);
-          this.placePauseDialog();
-          queueMicrotask(() => this.continueButton()?.nativeElement.focus());
-        } else if (phase !== 'pause' && dialog.open) {
-          if (typeof dialog.close === 'function') {
-            dialog.close();
-          } else {
-            dialog.removeAttribute('open');
-          }
-        } else if (phase === 'pause' && dialog.open) {
-          this.placePauseDialog();
-          if (this.confirmOpen()) {
-            queueMicrotask(() => this.confirmButton()?.nativeElement.focus());
-          } else if (this.lastConfirmOpen) {
-            this.pauseIndex.set(0);
-            queueMicrotask(() => this.continueButton()?.nativeElement.focus());
-          }
-        }
-      }
-      this.lastConfirmOpen = this.confirmOpen();
       if (phase !== this.lastPhase) {
         const refocusScreen =
           phase === 'play' &&
@@ -294,7 +229,6 @@ export class App {
   }
 
   resume(): void {
-    this.confirmOpen.set(false);
     if (this.layout() === 'cabinet' && !this.skipScreenFocusOnResume) {
       this.screenWell()?.nativeElement.focus();
     }
@@ -330,12 +264,10 @@ export class App {
   }
 
   restart(): void {
-    this.confirmOpen.set(false);
     this.run.dispatch({ type: 'restart' });
   }
 
   startOver(): void {
-    this.confirmOpen.set(false);
     this.run.dispatch({ type: 'startOver' });
   }
 
@@ -363,26 +295,9 @@ export class App {
   }
 
   onThemeKey(event: KeyboardEvent): void {
-    const radio = event.target;
-    if (!(radio instanceof HTMLInputElement)) {
-      return;
-    }
-    if (event.key === 'Enter' && isTheme(radio.value)) {
-      event.preventDefault();
-      radio.checked = true;
-      this.setTheme(radio.value);
-      return;
-    }
-    const step = ARROW_KEY_STEPS[event.key];
-    if (!step) {
-      return;
-    }
-    event.preventDefault();
-    const radios = [
-      ...(radio.closest('fieldset')?.querySelectorAll<HTMLInputElement>('input[type="radio"]') ??
-        []),
-    ];
-    radios[radios.indexOf(radio) + step]?.focus();
+    handleThemeRadioKey(event, (theme) => {
+      this.setTheme(theme);
+    });
   }
 
   onPad(dir: Direction): void {
@@ -500,48 +415,6 @@ export class App {
       this.stickDir.set(null);
     }, 220);
     this.idleTimer = timer ?? 0;
-  }
-
-  async giveA(): Promise<void> {
-    try {
-      await navigator.clipboard.writeText(CLIPBOARD_MESSAGE);
-      this.confirmFailed.set(false);
-    } catch {
-      this.confirmFailed.set(true);
-    }
-    this.confirmOpen.set(true);
-  }
-
-  closeConfirm(): void {
-    this.confirmOpen.set(false);
-  }
-
-  onDialogClose(): void {
-    if (this.run.paused()) {
-      this.resume();
-    }
-  }
-
-  onPauseMenuKey(event: KeyboardEvent): void {
-    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') {
-      return;
-    }
-    const step = ARROW_KEY_STEPS[event.key];
-    const options = this.pauseOptions();
-    if (!step || options.length === 0) {
-      return;
-    }
-    event.preventDefault();
-    const next = Math.max(0, Math.min(options.length - 1, this.pauseIndex() + step));
-    if (next === this.pauseIndex()) {
-      return;
-    }
-    this.pauseIndex.set(next);
-    options[next]?.nativeElement.focus();
-  }
-
-  onPauseOptionFocus(index: number): void {
-    this.pauseIndex.set(index);
   }
 
   onScreenFocusIn(): void {
@@ -665,25 +538,6 @@ export class App {
       return Promise.resolve();
     }
     return orientation.lock('landscape');
-  }
-
-  private placePauseDialog(): void {
-    const dialog = this.pauseDialog()?.nativeElement;
-    const screen = this.screenWell()?.nativeElement;
-    const view = this.document.defaultView;
-    if (!dialog?.open || !screen || !view) {
-      return;
-    }
-    const rect = screen.getBoundingClientRect();
-    const style = view.getComputedStyle(screen);
-    dialog.style.position = 'fixed';
-    dialog.style.inset = 'auto';
-    dialog.style.left = `${String(rect.left)}px`;
-    dialog.style.top = `${String(rect.top)}px`;
-    dialog.style.width = `${String(rect.width)}px`;
-    dialog.style.height = `${String(rect.height)}px`;
-    dialog.style.borderRadius = style.borderRadius;
-    dialog.style.setProperty('corner-shape', style.getPropertyValue('corner-shape'));
   }
 
   private syncLayout(): void {
