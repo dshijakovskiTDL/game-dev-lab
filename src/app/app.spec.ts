@@ -267,6 +267,44 @@ describe('screen wiring', () => {
     expect(document.documentElement.hasAttribute('data-boot')).toBe(false);
   });
 
+  it('wraps the cabinet and screen in a single main landmark', async () => {
+    const { root } = await setup();
+    const mains = root.querySelectorAll('main');
+    expect(mains.length).toBe(1);
+    expect(mains[0]?.classList.contains('cab')).toBe(true);
+    expect(mains[0]?.contains(screen(root))).toBe(true);
+  });
+
+  it('updates document.title per minigame and resets to GameDevLab on start and end screens', async () => {
+    const { fixture, run } = await setup();
+    expect(document.title).toBe('GameDevLab');
+
+    run.dispatch({ type: 'start', level: 1 });
+    fixture.detectChanges();
+    expect(document.title).toBe('Snake | GameDevLab');
+
+    run.dispatch({ type: 'tick', ms: INTRO_MS });
+    fixture.detectChanges();
+    expect(document.title).toBe('Snake | GameDevLab');
+
+    run.dispatch({ type: 'goal' });
+    run.dispatch({ type: 'start' });
+    fixture.detectChanges();
+    expect(document.title).toBe('Flappy Potato | GameDevLab');
+
+    run.dispatch({ type: 'tick', ms: INTRO_MS });
+    run.dispatch({ type: 'goal' });
+    run.dispatch({ type: 'start' });
+    fixture.detectChanges();
+    expect(document.title).toBe('Circle Drawer | GameDevLab');
+
+    run.dispatch({ type: 'tick', ms: INTRO_MS });
+    run.dispatch({ type: 'attempt', accuracy: 100 });
+    run.dispatch({ type: 'start' });
+    fixture.detectChanges();
+    expect(document.title).toBe('GameDevLab');
+  });
+
   it('opens a fresh start screen after remount', async () => {
     const first = await setup();
     first.run.dispatch({ type: 'start' });

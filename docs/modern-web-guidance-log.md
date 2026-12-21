@@ -1048,3 +1048,13 @@ Append one entry per consultation. Be honest about misses: "returned nothing rel
 - **Misses**: the guide also warns against global resets on `*`. `base.css` still sets `box-sizing` on `*`; that's out of scope for a move-only change.
 - **Would I have done this anyway?**: yes, for the split; the guide's `@layer` advice did not fit Angular's unlayered component styles.
 - **Verdict**: miss
+
+### 2026-12-21: Meta description, dynamic tab title, `<main>` landmark, and `document.fonts.ready` boot hold
+
+- **Context**: Pre-demo polish — adding `<meta name="description">`, dynamic `<title>` per minigame, `<main>` landmark wrapper around `.cab`, and holding `data-boot="loading"` until `document.fonts.ready` resolves. The fonts hold was reverted the same day: in the browser the boot screen never cleared, so the app never loaded.
+- **Queries**: `semantic main landmark` → `accessibility`, `html`, `navbar`, …; `web font loading flash` → `performance`, `visually-stable-font-fallbacks`, `visually-stable-mixed-fonts`, …
+- **Retrieved**: `accessibility`, `html`
+- **What it changed**: Replaced `<div class="cab b-cab">` with `<main class="cab b-cab">` (single `<main>` landmark per page wrapping the cabinet on large screens and the screen on small screens), added `<meta name="description">` in `index.html`, and updated `document.title` in `App`'s effect to `<Minigame> | GameDevLab` during a level and `GameDevLab` on start/passed/cutoff screens (front-loading the unique topic per `accessibility`). Briefly held `data-boot` until `document.fonts?.ready` settled; reverted because the boot screen never cleared.
+- **Misses**: `web font loading flash` returned font-metric fallback guides (`visually-stable-font-fallbacks`), not `document.fonts.ready` boot-screen gating.
+- **Would I have done this anyway?**: yes; `accessibility` confirmed front-loading the minigame name in `<title>` (`<Minigame> | GameDevLab`) and using a single `<main>` landmark.
+- **Verdict**: helped

@@ -7,6 +7,14 @@ and this project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-21
+
+### Added
+
+- The browser tab shows the minigame being played ("Snake | GameDevLab", "Flappy Potato | GameDevLab", "Circle Drawer | GameDevLab") and just "GameDevLab" on the start, passed, and cutoff screens.
+- The cabinet (or the full screen on small viewports) is the page's main landmark, so screen reader users can jump straight to it.
+- The page has a meta description for search results and link previews.
+
 ## [1.0.0] - 2026-12-20
 
 ### Added
