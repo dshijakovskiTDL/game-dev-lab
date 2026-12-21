@@ -34,6 +34,13 @@ export interface RectBox {
   bottom: number;
 }
 
+export interface SafeAreaInsets {
+  top: number;
+  right: number;
+  bottom: number;
+  left: number;
+}
+
 export interface SnakeBoard {
   cols: number;
   rows: number;
@@ -96,6 +103,43 @@ export function snakeBoardMetrics(
     originX: Math.max(0, (cssW - boardW) / 2),
     originY: Math.max(0, cssH - boardH),
   };
+}
+
+export function safeAreaRects(viewport: RectBox, insets: SafeAreaInsets): RectBox[] {
+  const rects: RectBox[] = [];
+  if (insets.top > 0) {
+    rects.push({
+      left: viewport.left,
+      top: viewport.top,
+      right: viewport.right,
+      bottom: Math.min(viewport.bottom, viewport.top + insets.top),
+    });
+  }
+  if (insets.bottom > 0) {
+    rects.push({
+      left: viewport.left,
+      top: Math.max(viewport.top, viewport.bottom - insets.bottom),
+      right: viewport.right,
+      bottom: viewport.bottom,
+    });
+  }
+  if (insets.left > 0) {
+    rects.push({
+      left: viewport.left,
+      top: viewport.top,
+      right: Math.min(viewport.right, viewport.left + insets.left),
+      bottom: viewport.bottom,
+    });
+  }
+  if (insets.right > 0) {
+    rects.push({
+      left: Math.max(viewport.left, viewport.right - insets.right),
+      top: viewport.top,
+      right: viewport.right,
+      bottom: viewport.bottom,
+    });
+  }
+  return rects;
 }
 
 export function cellsInRects(

@@ -9,6 +9,7 @@ import {
   computeSnakeBoard,
   createSnakeState,
   queueDirection,
+  safeAreaRects,
   SNAKE_DELTA,
   SNAKE_GOAL,
   SNAKE_STEP_MS,
@@ -41,6 +42,10 @@ interface VisibleArea {
       position: absolute;
       inset: 0;
       display: block;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
     }
     canvas {
       display: block;
@@ -146,17 +151,37 @@ export class SnakeMinigame extends Minigame {
 
   private blockedAppleCells(cols: number, rows: number): ReadonlySet<string> | undefined {
     const metrics = this.metricsFor(cols, rows);
-    const blockers = this.appleBlockers();
-    if (!metrics || blockers.length === 0) {
+    if (!metrics) {
       return undefined;
     }
-    const canvasRect = this.canvas().nativeElement.getBoundingClientRect();
+    const canvas = this.canvas().nativeElement;
+    const canvasRect = canvas.getBoundingClientRect();
     const obstacles: RectBox[] = [];
-    for (const el of blockers) {
+    for (const el of this.appleBlockers()) {
       const rect = el.getBoundingClientRect();
       if (rect.width > 0 && rect.height > 0) {
         obstacles.push({ left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom });
       }
+    }
+    const view = canvas.ownerDocument.defaultView;
+    if (view && this.layout() === 'small') {
+      const style = view.getComputedStyle(canvas);
+      const insets = {
+        top: Number.parseFloat(style.getPropertyValue('--safe-top')) || 0,
+        right: Number.parseFloat(style.getPropertyValue('--safe-right')) || 0,
+        bottom: Number.parseFloat(style.getPropertyValue('--safe-bottom')) || 0,
+        left: Number.parseFloat(style.getPropertyValue('--safe-left')) || 0,
+      };
+      const viewport = {
+        left: 0,
+        top: 0,
+        right: view.innerWidth,
+        bottom: view.innerHeight,
+      };
+      obstacles.push(...safeAreaRects(viewport, insets));
+    }
+    if (obstacles.length === 0) {
+      return undefined;
     }
     return cellsInRects(metrics, { left: canvasRect.left, top: canvasRect.top }, obstacles);
   }

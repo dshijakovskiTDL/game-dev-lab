@@ -5,6 +5,7 @@ import {
   computeSnakeBoard,
   createSnakeState,
   queueDirection,
+  safeAreaRects,
   scanlineOffset,
   scanlinePeriod,
   snakeBoardMetrics,
@@ -209,5 +210,18 @@ describe('Snake rules', () => {
     if (state.apple) {
       expect(blocked.has(cellKey(state.apple.x, state.apple.y))).toBe(false);
     }
+  });
+
+  it('blocks apples from spawning in safe-area notch insets', () => {
+    const metrics = snakeBoardMetrics(200, 100, 10, 5);
+    const rects = safeAreaRects(
+      { left: 0, top: 0, right: 200, bottom: 100 },
+      { top: 20, right: 0, bottom: 0, left: 20 },
+    );
+    const blocked = cellsInRects(metrics, { left: 0, top: 0 }, rects);
+    expect(blocked.has('0,0')).toBe(true);
+    expect(blocked.has('9,0')).toBe(true);
+    expect(blocked.has('0,4')).toBe(true);
+    expect(blocked.has('5,2')).toBe(false);
   });
 });

@@ -1068,3 +1068,13 @@ Append one entry per consultation. Be honest about misses: "returned nothing rel
 - **Misses**: `scoped-component-transitions` recommends `element.startViewTransition()`, which doesn't fit a full-page theme switch and is limited to Chrome/Edge 147+.
 - **Would I have done this anyway?**: partially; `pointer-events: none` was the plan, while `transition.ready.catch(() => {})` came from `scoped-component-transitions`.
 - **Verdict**: helped
+
+### 2026-12-21: Snake apple safe-area notch blockers
+
+- **Context**: On mobile phones with front camera notches / Dynamic Island, Snake apples could spawn under the notch area when `viewport-fit=cover` is active.
+- **Queries**: `safe area inset notch` → `form-factor-adaptation`, `shaped-cutouts`, `element-shape`, …
+- **Retrieved**: `form-factor-adaptation`
+- **What it changed**: `form-factor-adaptation` specifies keeping edge-to-edge UI clear of notches and system bars using `env(safe-area-inset-top, 0px)` (and `left`/`right`/`bottom`) with `viewport-fit=cover`. Exposed `--safe-top`/`--safe-right`/`--safe-bottom`/`--safe-left` via `env(safe-area-inset-*, 0px)` on `SnakeMinigame`'s `:host` and added `safeAreaRects()` in `snake.ts` so `blockedAppleCells()` appends the active safe-area strips as apple obstacles on `small` layout.
+- **Misses**: none — `form-factor-adaptation` directly covered `env(safe-area-inset-*)` with `0px` fallbacks.
+- **Would I have done this anyway?**: yes; confirmed using `env(safe-area-inset-*, 0px)` across all four edges so both top notches and landscape side notches are covered.
+- **Verdict**: helped
