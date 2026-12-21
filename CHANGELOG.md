@@ -7,6 +7,10 @@ and this project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- The theme picker lists colors in RGB order (Cherry, Lagoon, Bubble) instead of RBG.
+
 ## [1.0.2] - 2026-12-21
 
 ### Changed
