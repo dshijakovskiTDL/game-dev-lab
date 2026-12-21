@@ -43,7 +43,7 @@ describe('screen wiring', () => {
 
   it('Start opens the Junior level intro', async () => {
     const { fixture, run, root } = await setup();
-    run.dispatch({ type: 'start' });
+    run.dispatch({ type: 'confirm' });
     fixture.detectChanges();
     expect(run.phase()).toBe('intro');
     expect(text(root)).toContain('Snake');
@@ -52,23 +52,18 @@ describe('screen wiring', () => {
 
   it('lines the screen scanlines up with the Snake grid and passes Snake its apple blockers', async () => {
     const { fixture, run, root } = await setup();
-    run.dispatch({ type: 'start' });
+    run.dispatch({ type: 'confirm' });
     run.dispatch({ type: 'tick', ms: INTRO_MS });
     fixture.detectChanges();
     const snake = fixture.debugElement.query(By.directive(SnakeMinigame))
       .componentInstance as SnakeMinigame;
     expect(snake.scanlineHost()).toBe(screen(root));
     expect(snake.appleBlockers()).toContain(root.querySelector('.d-hud'));
-
-    snake.scanlineChange.emit({ period: 7.5, offset: 3 });
-    fixture.detectChanges();
-    expect(screen(root).style.getPropertyValue('--scan-period')).toBe('7.5px');
-    expect(screen(root).style.getPropertyValue('--scan-offset')).toBe('3px');
   });
 
   it('shows the loss screen with the heading focused and Restart prompt', async () => {
     const { fixture, run, root } = await setup();
-    run.dispatch({ type: 'start' });
+    run.dispatch({ type: 'confirm' });
     run.dispatch({ type: 'tick', ms: INTRO_MS });
     run.dispatch({ type: 'lost', lossLine: SNAKE_LOSS });
     fixture.detectChanges();
@@ -79,28 +74,28 @@ describe('screen wiring', () => {
 
   it('shows the level-complete screen, then the next level intro', async () => {
     const { fixture, run, root } = await setup();
-    run.dispatch({ type: 'start' });
+    run.dispatch({ type: 'confirm' });
     run.dispatch({ type: 'tick', ms: INTRO_MS });
     run.dispatch({ type: 'goal' });
     fixture.detectChanges();
     expect(text(root)).toContain('Snake complete!');
-    run.dispatch({ type: 'start' });
+    run.dispatch({ type: 'confirm' });
     fixture.detectChanges();
     expect(text(root)).toContain('Pass through 5 sets of pipes');
   });
 
   it('Start over on the passed screen returns to the start screen', async () => {
     const { fixture, run, root } = await setup();
-    run.dispatch({ type: 'start' });
+    run.dispatch({ type: 'confirm' });
     run.dispatch({ type: 'tick', ms: INTRO_MS });
     run.dispatch({ type: 'goal' });
-    run.dispatch({ type: 'start' });
+    run.dispatch({ type: 'confirm' });
     run.dispatch({ type: 'tick', ms: INTRO_MS });
     run.dispatch({ type: 'goal' });
-    run.dispatch({ type: 'start' });
+    run.dispatch({ type: 'confirm' });
     run.dispatch({ type: 'tick', ms: INTRO_MS });
     run.dispatch({ type: 'attempt', accuracy: 100 });
-    run.dispatch({ type: 'start' });
+    run.dispatch({ type: 'confirm' });
     fixture.detectChanges();
     expect(text(root)).toContain("That's all folks! GameDevLab out.");
     run.dispatch({ type: 'startOver' });
@@ -110,13 +105,13 @@ describe('screen wiring', () => {
 
   it('leaves the cutoff screen with no way out', async () => {
     const { fixture, run, root } = await setup();
-    run.dispatch({ type: 'start' });
+    run.dispatch({ type: 'confirm' });
     run.dispatch({ type: 'tick', ms: INTRO_MS });
     run.dispatch({ type: 'goal' });
-    run.dispatch({ type: 'start' });
+    run.dispatch({ type: 'confirm' });
     run.dispatch({ type: 'tick', ms: INTRO_MS });
     run.dispatch({ type: 'goal' });
-    run.dispatch({ type: 'start' });
+    run.dispatch({ type: 'confirm' });
     run.dispatch({ type: 'tick', ms: INTRO_MS });
     for (let i = 0; i < 5; i += 1) {
       run.dispatch({ type: 'attempt', accuracy: 40 });
@@ -131,7 +126,7 @@ describe('screen wiring', () => {
   it('a small-screen pause menu theme choice sets the theme for the whole app', async () => {
     const { fixture, run, root } = await setup();
     fixture.componentInstance.layout.set('small');
-    run.dispatch({ type: 'start' });
+    run.dispatch({ type: 'confirm' });
     run.dispatch({ type: 'tick', ms: INTRO_MS });
     run.dispatch({ type: 'pause' });
     fixture.detectChanges();
@@ -174,10 +169,10 @@ describe('screen wiring', () => {
       const requestFullscreen = stubDevice('coarse');
       const { fixture, run } = await setup();
       fixture.componentInstance.layout.set('small');
-      fixture.componentInstance.confirm();
+      fixture.componentInstance.commands.confirm();
       expect(requestFullscreen).toHaveBeenCalledWith({ navigationUI: 'hide' });
       expect(run.phase()).toBe('start');
-      fixture.componentInstance.confirm();
+      fixture.componentInstance.commands.confirm();
       expect(run.phase()).toBe('intro');
     });
 
@@ -186,7 +181,7 @@ describe('screen wiring', () => {
       const { fixture, run } = await setup();
       fixture.componentInstance.layout.set('small');
       fixture.componentInstance.onTap();
-      fixture.componentInstance.confirm();
+      fixture.componentInstance.commands.confirm();
       expect(requestFullscreen).not.toHaveBeenCalled();
       expect(run.phase()).toBe('intro');
     });
@@ -196,7 +191,7 @@ describe('screen wiring', () => {
       const { fixture, run } = await setup();
       fixture.componentInstance.layout.set('cabinet');
       fixture.componentInstance.onTap();
-      fixture.componentInstance.confirm();
+      fixture.componentInstance.commands.confirm();
       expect(requestFullscreen).not.toHaveBeenCalled();
       expect(run.phase()).toBe('intro');
     });
@@ -219,7 +214,7 @@ describe('screen wiring', () => {
     const { fixture, run } = await setup();
     expect(document.title).toBe('GameDevLab');
 
-    run.dispatch({ type: 'start', level: 1 });
+    run.dispatch({ type: 'confirm', level: 1 });
     fixture.detectChanges();
     expect(document.title).toBe('Snake | GameDevLab');
 
@@ -228,29 +223,29 @@ describe('screen wiring', () => {
     expect(document.title).toBe('Snake | GameDevLab');
 
     run.dispatch({ type: 'goal' });
-    run.dispatch({ type: 'start' });
+    run.dispatch({ type: 'confirm' });
     fixture.detectChanges();
     expect(document.title).toBe('Flappy Potato | GameDevLab');
 
     run.dispatch({ type: 'tick', ms: INTRO_MS });
     run.dispatch({ type: 'goal' });
-    run.dispatch({ type: 'start' });
+    run.dispatch({ type: 'confirm' });
     fixture.detectChanges();
     expect(document.title).toBe('Circle Drawer | GameDevLab');
 
     run.dispatch({ type: 'tick', ms: INTRO_MS });
     run.dispatch({ type: 'attempt', accuracy: 100 });
-    run.dispatch({ type: 'start' });
+    run.dispatch({ type: 'confirm' });
     fixture.detectChanges();
     expect(document.title).toBe('GameDevLab');
   });
 
   it('mounts Flappy Potato on Intermediate play and hides the jump prompt after Space', async () => {
     const { fixture, root, run } = await setup();
-    run.dispatch({ type: 'start' });
+    run.dispatch({ type: 'confirm' });
     run.dispatch({ type: 'tick', ms: INTRO_MS });
     run.dispatch({ type: 'goal' });
-    run.dispatch({ type: 'start' });
+    run.dispatch({ type: 'confirm' });
     run.dispatch({ type: 'tick', ms: INTRO_MS });
     await fixture.whenStable();
     screen(root).focus();
@@ -269,7 +264,7 @@ describe('screen wiring', () => {
 
   it('mounts Circle Drawer on Senior play and shows its invalid and miss lines and accuracy', async () => {
     const { fixture, root, run } = await setup();
-    run.dispatch({ type: 'start', level: 3 });
+    run.dispatch({ type: 'confirm', level: 3 });
     run.dispatch({ type: 'tick', ms: INTRO_MS });
     await fixture.whenStable();
     screen(root).focus();
@@ -279,11 +274,11 @@ describe('screen wiring', () => {
     const circle = fixture.debugElement.query(By.directive(CircleMinigame))
       .componentInstance as CircleMinigame;
 
-    circle.invalidStroke.emit('That stroke is too short.');
+    circle.event.emit({ type: 'invalidStroke', invalidLine: 'That stroke is too short.' });
     fixture.detectChanges();
     expect(root.querySelector('.miss-line')?.textContent.trim()).toBe('That stroke is too short.');
 
-    circle.attempt.emit({ accuracy: 74, missLine: 'Getting warmer. Still lumpy.' });
+    circle.event.emit({ type: 'attempt', accuracy: 74, missLine: 'Getting warmer. Still lumpy.' });
     fixture.detectChanges();
     expect(root.querySelector('progress')?.value).toBeCloseTo(0.74, 5);
     expect(root.querySelector('.miss-line')?.textContent.trim()).toBe(
@@ -310,19 +305,31 @@ describe('screen focus on the cabinet', () => {
     fixture.detectChanges();
     await fixture.whenStable();
     expect(document.activeElement).toBe(screen(root));
-    expect(fixture.componentInstance.frozen()).toBe(false);
+    expect(
+      (
+        fixture.debugElement.query(By.directive(SnakeMinigame)).componentInstance as SnakeMinigame
+      ).frozen(),
+    ).toBe(false);
     expect(root.querySelector('.standby-line')).toBeNull();
 
     root.querySelector<HTMLInputElement>('input[value="bubble"]')?.focus();
     fixture.detectChanges();
     expect(run.phase()).toBe('play');
-    expect(fixture.componentInstance.frozen()).toBe(true);
+    expect(
+      (
+        fixture.debugElement.query(By.directive(SnakeMinigame)).componentInstance as SnakeMinigame
+      ).frozen(),
+    ).toBe(true);
     expect(root.querySelector('.standby-line')?.textContent.trim()).toBe(STANDBY_LINE);
     expect(root.querySelector('dialog')?.open).toBe(false);
 
     screen(root).focus();
     fixture.detectChanges();
-    expect(fixture.componentInstance.frozen()).toBe(false);
+    expect(
+      (
+        fixture.debugElement.query(By.directive(SnakeMinigame)).componentInstance as SnakeMinigame
+      ).frozen(),
+    ).toBe(false);
     expect(root.querySelector('.standby-line')).toBeNull();
   });
 
@@ -337,7 +344,7 @@ describe('screen focus on the cabinet', () => {
     expect(root.querySelector('.standby-line')).toBeNull();
 
     // intro
-    run.dispatch({ type: 'start' });
+    run.dispatch({ type: 'confirm' });
     fixture.detectChanges();
     await fixture.whenStable();
     theme?.focus();
@@ -367,10 +374,10 @@ describe('screen focus on the cabinet', () => {
     expect(root.querySelector('.standby-line')).toBeNull();
 
     // cutoff
-    run.dispatch({ type: 'start' });
+    run.dispatch({ type: 'confirm' });
     run.dispatch({ type: 'tick', ms: INTRO_MS });
     run.dispatch({ type: 'goal' });
-    run.dispatch({ type: 'start' });
+    run.dispatch({ type: 'confirm' });
     run.dispatch({ type: 'tick', ms: INTRO_MS });
     for (let i = 0; i < 5; i += 1) {
       run.dispatch({ type: 'attempt', accuracy: 40 });
@@ -395,12 +402,12 @@ describe('screen focus on the cabinet', () => {
 
   it('returns focus to the screen on Continue', async () => {
     const { fixture, run, root } = await setup();
-    run.dispatch({ type: 'start' });
+    run.dispatch({ type: 'confirm' });
     run.dispatch({ type: 'tick', ms: INTRO_MS });
     run.dispatch({ type: 'pause' });
     fixture.detectChanges();
     await fixture.whenStable();
-    fixture.componentInstance.resume();
+    fixture.componentInstance.commands.resume();
     fixture.detectChanges();
     await fixture.whenStable();
     expect(document.activeElement).toBe(screen(root));
@@ -409,7 +416,7 @@ describe('screen focus on the cabinet', () => {
   describe('play/pause switch', () => {
     async function playing() {
       const ctx = await setup();
-      ctx.run.dispatch({ type: 'start' });
+      ctx.run.dispatch({ type: 'confirm' });
       ctx.run.dispatch({ type: 'tick', ms: INTRO_MS });
       ctx.fixture.detectChanges();
       await ctx.fixture.whenStable();

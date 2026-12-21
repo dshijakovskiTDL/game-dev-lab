@@ -1,11 +1,20 @@
-import { signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
 import type { LayoutKind } from '../layout/layout';
-import type { RunPhase } from '../run/run';
+import { LayoutStore } from '../layout/layout-store';
+import { INTRO_MS } from '../run/run';
+import { RunStore } from '../run/run-store';
 import { CabinetFocus } from './cabinet-focus';
 
-function makeHarness(initialLayout: LayoutKind = 'cabinet', initialRunPhase: RunPhase = 'start') {
-  const layout = signal<LayoutKind>(initialLayout);
-  const phase = signal<RunPhase>(initialRunPhase);
+function makeHarness(initialLayout: LayoutKind = 'cabinet', startPlaying = false) {
+  TestBed.resetTestingModule();
+  const layoutStore = TestBed.inject(LayoutStore);
+  const run = TestBed.inject(RunStore);
+  layoutStore.layout.set(initialLayout);
+  if (startPlaying) {
+    run.dispatch({ type: 'confirm' });
+    run.dispatch({ type: 'tick', ms: INTRO_MS });
+  }
+
   const root = document.createElement('div');
   const screen = document.createElement('div');
   screen.tabIndex = 0;
@@ -16,17 +25,13 @@ function makeHarness(initialLayout: LayoutKind = 'cabinet', initialRunPhase: Run
   root.append(screen, outside);
   document.body.append(root);
 
-  const focus = new CabinetFocus({
-    document,
-    layout,
-    phase,
-    screen: () => screen,
-    heading: () => heading,
-  });
+  const focus = TestBed.inject(CabinetFocus);
+  focus.registerScreen(() => screen);
+  focus.registerHeading(() => heading);
 
   return {
-    layout,
-    phase,
+    layout: layoutStore.layout,
+    run,
     screen,
     heading,
     outside,
@@ -51,7 +56,7 @@ describe('CabinetFocus', () => {
   });
 
   it('enters standby on cabinet play when the screen does not have focus', () => {
-    const h = makeHarness('cabinet', 'play');
+    const h = makeHarness('cabinet', true);
     expect(h.focus.standby()).toBe(true);
 
     h.focus.onScreenFocusIn();
@@ -69,7 +74,7 @@ describe('CabinetFocus', () => {
   });
 
   it('gates keyboard input to screen focus on cabinet except while paused', () => {
-    const h = makeHarness('cabinet', 'play');
+    const h = makeHarness('cabinet', true);
     h.outside.focus();
     expect(h.focus.acceptsKeys()).toBe(false);
 
@@ -77,10 +82,10 @@ describe('CabinetFocus', () => {
     expect(h.focus.acceptsKeys()).toBe(true);
 
     h.outside.focus();
-    h.phase.set('pause');
+    h.run.dispatch({ type: 'pause' });
     expect(h.focus.acceptsKeys()).toBe(true);
 
-    h.phase.set('play');
+    h.run.dispatch({ type: 'continue' });
     h.layout.set('small');
     expect(h.focus.acceptsKeys()).toBe(true);
     h.cleanup();

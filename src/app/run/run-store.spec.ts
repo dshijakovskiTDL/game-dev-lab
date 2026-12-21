@@ -16,7 +16,7 @@ describe('RunStore clock', () => {
 
   it('counts the intro down into play', () => {
     const stop = run.startClock();
-    run.dispatch({ type: 'start' });
+    run.dispatch({ type: 'confirm' });
     vi.advanceTimersByTime(INTRO_MS - TICK_MS);
     expect(run.phase()).toBe('intro');
     vi.advanceTimersByTime(TICK_MS);
@@ -27,20 +27,20 @@ describe('RunStore clock', () => {
   it('holds the countdown while hold is true', () => {
     let hold = true;
     const stop = run.startClock(() => hold);
-    run.dispatch({ type: 'start' });
+    run.dispatch({ type: 'confirm' });
     vi.advanceTimersByTime(INTRO_MS * 2);
-    expect(run.state().remainingMs).toBe(INTRO_MS);
+    expect(run.state()).toEqual({ phase: 'intro', level: 1, remainingMs: INTRO_MS });
     hold = false;
     vi.advanceTimersByTime(TICK_MS);
-    expect(run.state().remainingMs).toBe(INTRO_MS - TICK_MS);
+    expect(run.state()).toEqual({ phase: 'intro', level: 1, remainingMs: INTRO_MS - TICK_MS });
     stop();
   });
 
   it('stops ticking once stopped', () => {
     const stop = run.startClock();
-    run.dispatch({ type: 'start' });
+    run.dispatch({ type: 'confirm' });
     stop();
     vi.advanceTimersByTime(INTRO_MS);
-    expect(run.state().remainingMs).toBe(INTRO_MS);
+    expect(run.state()).toEqual({ phase: 'intro', level: 1, remainingMs: INTRO_MS });
   });
 });

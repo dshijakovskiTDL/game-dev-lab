@@ -1,40 +1,44 @@
-import { computed, signal, type Signal } from '@angular/core';
-import type { LayoutKind } from '../layout/layout';
+import { DOCUMENT } from '@angular/common';
+import { computed, inject, Injectable, signal } from '@angular/core';
+import { LayoutStore } from '../layout/layout-store';
 import type { RunPhase } from '../run/run';
+import { RunStore } from '../run/run-store';
 
-export interface CabinetFocusDeps {
-  document: Document;
-  layout: Signal<LayoutKind>;
-  phase: Signal<RunPhase>;
-  screen: () => HTMLElement | undefined;
-  heading: () => HTMLElement | undefined;
-}
-
+@Injectable({ providedIn: 'root' })
 export class CabinetFocus {
+  private readonly document = inject(DOCUMENT);
+  private readonly layout = inject(LayoutStore).layout;
+  private readonly phase = inject(RunStore).phase;
+  private screenGetter: () => HTMLElement | undefined = () => undefined;
+  private headingGetter: () => HTMLElement | undefined = () => undefined;
   private readonly screenFocused = signal(false);
-  private lastPhase: RunPhase;
+  private lastPhase: RunPhase = this.phase();
   private skipScreenFocusOnResume = false;
 
   readonly standby = computed(
-    () => this.deps.layout() === 'cabinet' && this.deps.phase() === 'play' && !this.screenFocused(),
+    () => this.layout() === 'cabinet' && this.phase() === 'play' && !this.screenFocused(),
   );
 
-  constructor(private readonly deps: CabinetFocusDeps) {
-    this.lastPhase = deps.phase();
+  registerScreen(getter: () => HTMLElement | undefined): void {
+    this.screenGetter = getter;
+  }
+
+  registerHeading(getter: () => HTMLElement | undefined): void {
+    this.headingGetter = getter;
   }
 
   acceptsKeys(): boolean {
-    if (this.deps.layout() !== 'cabinet' || this.deps.phase() === 'pause') {
+    if (this.layout() !== 'cabinet' || this.phase() === 'pause') {
       return true;
     }
     return this.screenHasFocus();
   }
 
   focusInitial(): void {
-    if (this.deps.layout() === 'cabinet') {
-      this.deps.screen()?.focus();
+    if (this.layout() === 'cabinet') {
+      this.screenGetter()?.focus();
     } else {
-      this.deps.heading()?.focus();
+      this.headingGetter()?.focus();
     }
   }
 
@@ -44,7 +48,7 @@ export class CabinetFocus {
 
   onScreenFocusOut(event: FocusEvent): void {
     const next = event.relatedTarget;
-    if (next instanceof Node && this.deps.screen()?.contains(next)) {
+    if (next instanceof Node && this.screenGetter()?.contains(next)) {
       return;
     }
     this.screenFocused.set(false);
@@ -55,8 +59,8 @@ export class CabinetFocus {
       this.skipScreenFocusOnResume = true;
       return;
     }
-    if (this.deps.layout() === 'cabinet') {
-      this.deps.screen()?.focus();
+    if (this.layout() === 'cabinet') {
+      this.screenGetter()?.focus();
     }
   }
 
@@ -70,16 +74,16 @@ export class CabinetFocus {
     this.skipScreenFocusOnResume = false;
     this.lastPhase = phase;
     queueMicrotask(() => {
-      if (phase !== 'pause' && phase !== 'play') {
-        this.deps.heading()?.focus();
-      } else if (refocusScreen && this.deps.layout() === 'cabinet') {
-        this.deps.screen()?.focus();
+      if (phase !== 'pause' && phase !== 'play' && phase !== 'cutoffHold') {
+        this.headingGetter()?.focus();
+      } else if (refocusScreen && this.layout() === 'cabinet') {
+        this.screenGetter()?.focus();
       }
     });
   }
 
   private screenHasFocus(): boolean {
-    const active = this.deps.document.activeElement;
-    return !!active && !!this.deps.screen()?.contains(active);
+    const active = this.document.activeElement;
+    return !!active && !!this.screenGetter()?.contains(active);
   }
 }

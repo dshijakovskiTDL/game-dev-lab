@@ -27,6 +27,10 @@ The on-screen indicator of how close the player is to the level goal.
 Crashing out of Snake or Flappy Potato before reaching the level goal. Circle Drawer has no losses, only attempts.
 _Avoid_: Game over, death
 
+**Loss hold**:
+The moment after a loss when the minigame stays on screen with the player's piece blinking, before the loss screen.
+_Avoid_: Death animation, game over pause
+
 **Restart**:
 Replaying the current level from zero progress. Labelled "Restart" in the pause menu and on the loss screen.
 _Avoid_: Retry, reset, Try again
@@ -60,6 +64,10 @@ _Avoid_: Score
 **Passed screen**:
 The end-of-run screen after a 100% attempt. It offers Start Over.
 _Avoid_: Win screen, victory
+
+**Cutoff hold**:
+The moment after a 5th attempt short of 100% accuracy when the attempt and its miss line stay on screen, before the cutoff screen.
+_Avoid_: Final attempt pause
 
 **Cutoff screen**:
 The end-of-run screen after a 5th attempt short of 100% accuracy. It has no way out.

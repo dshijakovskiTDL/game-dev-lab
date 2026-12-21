@@ -7,6 +7,12 @@ and this project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-12-21
+
+### Changed
+
+- Modeled the run, minigame lifecycle, Circle Drawer stroke, and pause menu as explicit state machines and reducers, unified the three minigames behind a shared `Minigame` seam, and split the cabinet and screen template into focused components.
+
 ## [1.0.1] - 2026-12-21
 
 ### Added

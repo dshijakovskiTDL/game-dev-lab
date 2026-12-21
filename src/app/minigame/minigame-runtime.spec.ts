@@ -9,7 +9,6 @@ import { CELEBRATE_MS, MAX_FRAME_MS, MinigameRuntime, type FrameResult } from '.
 class RuntimeHost {
   readonly frozen = signal(true);
   readonly steps: number[] = [];
-  readonly celebrating: boolean[] = [];
   draws = 0;
   result: FrameResult = 'continue';
   private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
@@ -24,9 +23,6 @@ class RuntimeHost {
       this.draws += 1;
     },
     resized: () => undefined,
-    celebratingChange: (celebrating) => {
-      this.celebrating.push(celebrating);
-    },
   });
 }
 
@@ -109,13 +105,13 @@ describe('MinigameRuntime', () => {
     vi.useFakeTimers();
     const done = vi.fn();
     host.runtime.celebrate(done);
-    expect(host.celebrating).toEqual([true]);
+    expect(host.runtime.lifecycle()).toBe('celebrating');
     expect(host.runtime.celebrating).toBe(true);
 
     vi.advanceTimersByTime(CELEBRATE_MS - 1);
     expect(done).not.toHaveBeenCalled();
     vi.advanceTimersByTime(1);
-    expect(host.celebrating).toEqual([true, false]);
+    expect(host.runtime.lifecycle()).toBe('over');
     expect(done).toHaveBeenCalledOnce();
   });
 

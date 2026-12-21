@@ -1,51 +1,30 @@
-import { DOCUMENT, NgOptimizedImage } from '@angular/common';
+import { DOCUMENT } from '@angular/common';
 import {
   afterNextRender,
   Component,
   computed,
   DestroyRef,
   effect,
-  ElementRef,
   inject,
-  isDevMode,
-  signal,
   viewChild,
 } from '@angular/core';
+import { PlayPauseSwitch } from './cabinet/play-pause-switch';
 import { ControlEcho } from './control-panel/control-echo';
-import {
-  CUTOFF_HEADING,
-  LEVEL_COMPLETE,
-  LEVEL_GOALS,
-  PASSED_HEADING,
-  promptLine,
-  SNAKE_LOSS,
-  STANDBY_LINE,
-  START_HOOK,
-  START_TITLE,
-} from './copy/copy';
+import { ControlPanel } from './control-panel/control-panel';
+import { DevToolbar } from './dev-toolbar/dev-toolbar';
 import { CabinetFocus } from './focus/cabinet-focus';
-import { DpadGesture } from './input/dpad-gesture';
-import { mapKey, mapKeyUp, type Direction } from './input/input';
-import { resolveLayout, type LayoutKind } from './layout/layout';
-import { CircleMinigame } from './minigame/circle/circle-minigame';
-import { FlappyMinigame } from './minigame/flappy/flappy-minigame';
-import type { SnakeScanline } from './minigame/snake/snake';
-import { SnakeMinigame } from './minigame/snake/snake-minigame';
+import { mapKey, mapKeyUp } from './input/input';
+import { LayoutStore } from './layout/layout-store';
 import { PauseMenu } from './pause-menu/pause-menu';
-import type { LevelNumber } from './run/run';
+import { PlayerCommands } from './run/player-commands';
+import { runScreen } from './run/run';
 import { RunStore } from './run/run-store';
+import { Screen } from './screen/screen';
 import { ThemePicker } from './theme/theme-picker';
 import { ThemeStore } from './theme/theme-store';
 
 @Component({
-  imports: [
-    CircleMinigame,
-    FlappyMinigame,
-    NgOptimizedImage,
-    PauseMenu,
-    SnakeMinigame,
-    ThemePicker,
-  ],
+  imports: [ControlPanel, DevToolbar, PauseMenu, PlayPauseSwitch, Screen, ThemePicker],
   selector: 'app-root',
   templateUrl: './app.html',
   styleUrl: './app.css',
@@ -58,290 +37,39 @@ import { ThemeStore } from './theme/theme-store';
 export class App {
   private readonly document = inject(DOCUMENT);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly layoutStore = inject(LayoutStore);
+  private readonly cabinetFocus = inject(CabinetFocus);
+  private readonly echo = inject(ControlEcho);
+  readonly commands = inject(PlayerCommands);
   readonly run = inject(RunStore);
-  readonly layout = signal<LayoutKind>('cabinet');
+  readonly layout = this.layoutStore.layout;
   readonly theme = inject(ThemeStore).theme;
-  readonly devMode = isDevMode();
-  readonly devStartLevel = signal<LevelNumber>(1);
-  readonly devToolbarHidden = signal(false);
-  readonly echo = new ControlEcho({
-    canWiggle: () => !this.run.playing() && !this.run.paused(),
-  });
-  readonly celebrating = signal(false);
-  readonly snakeScan = signal<SnakeScanline | null>(null);
-  private readonly activeSnakeScan = computed(() =>
-    this.snakeOnScreen() ? this.snakeScan() : null,
-  );
-  readonly scanPeriod = computed(() => {
-    const scan = this.activeSnakeScan();
-    return scan ? `${String(scan.period)}px` : null;
-  });
-  readonly scanOffset = computed(() => {
-    const scan = this.activeSnakeScan();
-    return scan ? `${String(scan.offset)}px` : null;
-  });
-  readonly startTitle = START_TITLE;
-  readonly startHook = START_HOOK;
-  readonly cutoffHeading = CUTOFF_HEADING;
-  readonly passedHeading = PASSED_HEADING;
-  readonly standbyLine = STANDBY_LINE;
 
-  private readonly screenWell = viewChild<ElementRef<HTMLElement>>('screenWell');
-  private readonly snakeGame = viewChild<SnakeMinigame>('snakeGame');
-  private readonly flappyGame = viewChild<FlappyMinigame>('flappyGame');
-  private readonly heading = viewChild<ElementRef<HTMLElement>>('screenHeading');
-  private readonly screenChrome = viewChild<ElementRef<HTMLElement>>('screenChrome');
-  private readonly dpadPad = viewChild<ElementRef<HTMLElement>>('dpad');
-  readonly appleBlockers = computed(() =>
-    [this.screenChrome(), this.dpadPad()]
-      .filter((ref) => ref !== undefined)
-      .map((ref) => ref.nativeElement),
-  );
-  private readonly cabinetFocus = new CabinetFocus({
-    document: this.document,
-    layout: this.layout,
-    phase: this.run.phase,
-    screen: () => this.screenWell()?.nativeElement,
-    heading: () => this.heading()?.nativeElement,
-  });
-  readonly standby = this.cabinetFocus.standby;
-  readonly frozen = computed(() => !this.run.playing() || this.standby());
-  private startTapWentFullscreen = false;
-  private readonly dpad = new DpadGesture();
-
-  readonly prompt = computed(() => {
-    const phase = this.run.phase();
-    if (phase === 'start' || phase === 'complete' || phase === 'loss' || phase === 'passed') {
-      return promptLine(phase, this.layout());
-    }
-    return '';
-  });
-
-  readonly goal = computed(() => LEVEL_GOALS[this.run.minigame()]);
-  readonly completeLines = computed(() => LEVEL_COMPLETE[this.run.minigame()]);
-  readonly lossHeading = computed(() => this.run.lossLine() || SNAKE_LOSS);
-  readonly showChrome = computed(() => this.run.phase() !== 'start');
-  readonly showPlay = computed(() => {
-    const phase = this.run.phase();
-    return phase === 'play' || phase === 'pause';
-  });
-  private readonly snakeOnScreen = computed(
-    () => this.showPlay() && this.run.minigame() === 'snake',
-  );
+  private readonly screenComponent = viewChild<Screen>('screen');
+  private readonly screenView = computed(() => runScreen(this.run.state(), this.layout()));
 
   constructor() {
     afterNextRender(() => {
-      if (this.devMode) {
-        this.readDevLevelParam();
-      }
-      this.syncLayout();
+      this.commands.readDevLevelParam();
+      const stopResize = this.layoutStore.start();
       this.document.documentElement.removeAttribute('data-boot');
       this.cabinetFocus.focusInitial();
-      this.document.defaultView?.addEventListener('resize', () => {
-        this.syncLayout();
+      const stopClock = this.run.startClock(() => this.cabinetFocus.standby());
+      this.destroyRef.onDestroy(() => {
+        stopResize();
+        stopClock();
       });
-      const stopClock = this.run.startClock(() => this.standby());
-      this.destroyRef.onDestroy(stopClock);
     });
 
     effect(() => {
       const phase = this.run.phase();
       this.writeDataset('phase', this.run.playing() ? 'play' : 'idle');
       this.writeDataset('minigame', this.run.minigame());
-      this.writeDataset('screen', this.run.phase());
-      this.document.title =
-        phase === 'start' || phase === 'passed' || phase === 'cutoff'
-          ? 'GameDevLab'
-          : `${this.run.minigameName()} | GameDevLab`;
+      this.writeDataset('screen', phase === 'cutoffHold' ? 'play' : phase);
+      this.document.title = this.screenView().title;
       this.document.documentElement.toggleAttribute('data-overlay-open', this.run.paused());
-      if (phase !== 'play' && phase !== 'pause') {
-        this.celebrating.set(false);
-      }
       this.cabinetFocus.onPhaseChange(phase);
     });
-  }
-
-  confirm(): void {
-    const phase = this.run.phase();
-    if (phase === 'start' && !this.startTapWentFullscreen && this.enterFullscreen()) {
-      this.startTapWentFullscreen = true;
-      return;
-    }
-    if (phase === 'loss') {
-      this.run.dispatch({ type: 'restart' });
-      return;
-    }
-    if (phase === 'passed') {
-      this.run.dispatch({ type: 'startOver' });
-      return;
-    }
-    this.run.dispatch({
-      type: 'start',
-      level: phase === 'start' && this.devMode ? this.devStartLevel() : undefined,
-    });
-  }
-
-  setDevStartLevel(level: LevelNumber): void {
-    if (!this.devMode) {
-      return;
-    }
-    this.devStartLevel.set(level);
-    const view = this.document.defaultView;
-    if (!view) {
-      return;
-    }
-    const url = new URL(view.location.href);
-    url.searchParams.set('level', String(level));
-    view.history.replaceState(null, '', url);
-  }
-
-  toggleDevToolbar(): void {
-    this.devToolbarHidden.update((hidden) => !hidden);
-  }
-
-  private readDevLevelParam(): void {
-    const search = this.document.defaultView?.location.search;
-    if (!search) {
-      return;
-    }
-    const raw = new URLSearchParams(search).get('level')?.toLowerCase();
-    if (raw === '1' || raw === 'snake') {
-      this.devStartLevel.set(1);
-    } else if (raw === '2' || raw === 'flappy') {
-      this.devStartLevel.set(2);
-    } else if (raw === '3' || raw === 'circle') {
-      this.devStartLevel.set(3);
-    }
-  }
-
-  pause(): void {
-    this.run.dispatch({ type: 'pause' });
-  }
-
-  resume(focusScreen = true): void {
-    this.cabinetFocus.prepareResume(focusScreen);
-    this.run.dispatch({ type: 'continue' });
-  }
-
-  onPlaySwitch(event: MouseEvent): void {
-    if (this.run.paused()) {
-      this.resume();
-      return;
-    }
-    if (this.run.phase() === 'start') {
-      this.confirm();
-      return;
-    }
-    this.focusSwitch(event);
-  }
-
-  onPauseSwitch(event: MouseEvent): void {
-    this.focusSwitch(event);
-    if (this.run.paused()) {
-      this.resume(false);
-      return;
-    }
-    this.pause();
-  }
-
-  private focusSwitch(event: MouseEvent): void {
-    if (event.currentTarget instanceof HTMLElement) {
-      event.currentTarget.focus();
-    }
-  }
-
-  restart(): void {
-    this.run.dispatch({ type: 'restart' });
-  }
-
-  startOver(): void {
-    this.run.dispatch({ type: 'startOver' });
-  }
-
-  onPad(dir: Direction, holdMs?: number): void {
-    this.echo.pressDir(dir, holdMs);
-    this.snakeGame()?.queueDirection(dir);
-  }
-
-  onPadKeyClick(dir: Direction, event: MouseEvent): void {
-    if (event.detail !== 0 || !this.run.playing()) {
-      return;
-    }
-    this.onPad(dir, 180);
-  }
-
-  onPadPointerDown(event: PointerEvent): void {
-    if (!this.run.playing()) {
-      return;
-    }
-    this.dpad.start(event);
-  }
-
-  onPadPointerMove(event: PointerEvent): void {
-    if (!this.run.playing()) {
-      return;
-    }
-    const dir = this.dpad.move(event);
-    if (dir) {
-      this.onPad(dir);
-    }
-  }
-
-  onPadPointerEnd(event: PointerEvent): void {
-    const { active, tappedDir } = this.dpad.end(event, this.run.playing());
-    if (!active) {
-      return;
-    }
-    if (tappedDir) {
-      this.onPad(tappedDir, 120);
-    } else {
-      this.echo.releaseDir();
-    }
-  }
-
-  onMinigameProgress(value: number): void {
-    this.run.dispatch({ type: 'progress', value });
-  }
-
-  onMinigameWon(): void {
-    this.celebrating.set(false);
-    this.run.dispatch({ type: 'goal' });
-  }
-
-  onMinigameLost(lossLine: string): void {
-    this.celebrating.set(false);
-    this.run.dispatch({ type: 'lost', lossLine });
-  }
-
-  onCircleAttempt(event: { accuracy: number; missLine: string }): void {
-    this.celebrating.set(false);
-    this.run.dispatch({ type: 'attempt', accuracy: event.accuracy, missLine: event.missLine });
-  }
-
-  onCircleInvalid(invalidLine: string): void {
-    this.run.dispatch({ type: 'invalidStroke', invalidLine });
-  }
-
-  onCircleStrokeStart(): void {
-    this.run.dispatch({ type: 'strokeStart' });
-  }
-
-  onScreenPointerDown(event: PointerEvent): void {
-    if (this.layout() !== 'small' || this.run.minigame() !== 'flappy' || !this.run.playing()) {
-      return;
-    }
-    if (event.target instanceof Element && event.target.closest('.d-mark-btn')) {
-      return;
-    }
-    this.flappyGame()?.flap();
-  }
-
-  onScreenFocusIn(): void {
-    this.cabinetFocus.onScreenFocusIn();
-  }
-
-  onScreenFocusOut(event: FocusEvent): void {
-    this.cabinetFocus.onScreenFocusOut(event);
   }
 
   onKey(event: KeyboardEvent): void {
@@ -359,21 +87,21 @@ export class App {
     }
     if (mapped.kind === 'confirm') {
       event.preventDefault();
-      this.confirm();
+      this.commands.confirm();
     } else if (mapped.kind === 'pause') {
       event.preventDefault();
-      this.pause();
+      this.commands.pause();
     } else if (mapped.kind === 'continue') {
       event.preventDefault();
-      this.resume();
+      this.commands.resume();
     } else if (mapped.kind === 'direction') {
       event.preventDefault();
       this.echo.pressDir(mapped.dir);
-      this.snakeGame()?.queueDirection(mapped.dir);
+      this.screenComponent()?.handleInput({ kind: 'direction', dir: mapped.dir });
     } else {
       event.preventDefault();
       this.echo.pressFace();
-      this.flappyGame()?.flap();
+      this.screenComponent()?.handleInput({ kind: 'action' });
     }
   }
 
@@ -386,64 +114,14 @@ export class App {
     }
   }
 
-  private writeDataset(key: string, value: string): void {
-    this.document.documentElement.setAttribute(`data-${key}`, value);
-  }
-
   onTap(event?: PointerEvent): void {
     if (event?.target instanceof Element && event.target.closest('.dev-level-override')) {
       return;
     }
-    this.enterFullscreen();
+    this.commands.enterFullscreen();
   }
 
-  private enterFullscreen(): boolean {
-    const root = this.document.documentElement;
-    if (
-      this.layout() !== 'small' ||
-      !this.touchScreen() ||
-      this.document.fullscreenElement ||
-      typeof root.requestFullscreen !== 'function'
-    ) {
-      return false;
-    }
-    root
-      .requestFullscreen({ navigationUI: 'hide' })
-      .then(() => this.lockLandscape())
-      .catch(() => undefined);
-    return true;
-  }
-
-  private touchScreen(): boolean {
-    return this.matchesMedia('(pointer: coarse)');
-  }
-
-  private matchesMedia(query: string): boolean {
-    const view = this.document.defaultView;
-    return typeof view?.matchMedia === 'function' && view.matchMedia(query).matches;
-  }
-
-  private lockLandscape(): Promise<void> {
-    const orientation = this.document.defaultView?.screen.orientation;
-    if (typeof orientation?.lock !== 'function') {
-      return Promise.resolve();
-    }
-    return orientation.lock('landscape');
-  }
-
-  private syncLayout(): void {
-    const view = this.document.defaultView;
-    if (!view) {
-      return;
-    }
-    const next = resolveLayout(view.innerWidth, view.innerHeight);
-    const previous = this.layout();
-    this.layout.set(next);
-    this.writeDataset('layout', next);
-    this.writeDataset('phase', this.run.playing() ? 'play' : 'idle');
-    this.writeDataset('minigame', this.run.minigame());
-    if (previous !== next && (this.run.playing() || this.run.paused())) {
-      this.run.dispatch({ type: 'layoutChange' });
-    }
+  private writeDataset(key: string, value: string): void {
+    this.document.documentElement.setAttribute(`data-${key}`, value);
   }
 }
