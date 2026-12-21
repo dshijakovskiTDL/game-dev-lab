@@ -1,6 +1,7 @@
-import { Directive, output } from '@angular/core';
+import { Directive, output, type Signal } from '@angular/core';
 import type { Direction } from '../input/input';
 import type { RunEvent } from '../run/run';
+import type { LifecyclePhase } from './minigame-lifecycle';
 
 export type MinigameInput =
   | { readonly kind: 'direction'; readonly dir: Direction }
@@ -14,6 +15,7 @@ export type MinigameRunEvent = Extract<
 
 @Directive()
 export abstract class Minigame {
+  abstract readonly lifecycle: Signal<LifecyclePhase>;
   readonly event = output<MinigameRunEvent>();
 
   abstract handle(input: MinigameInput): void;

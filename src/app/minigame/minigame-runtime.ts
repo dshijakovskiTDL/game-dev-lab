@@ -1,12 +1,27 @@
 import { DOCUMENT } from '@angular/common';
-import { afterNextRender, DestroyRef, effect, inject, untracked } from '@angular/core';
+import {
+  afterNextRender,
+  computed,
+  DestroyRef,
+  effect,
+  inject,
+  signal,
+  untracked,
+} from '@angular/core';
 import { ThemeStore } from '../theme/theme-store';
-import { LossHold, prefersReducedMotion } from './loss-hold';
+import {
+  createLifecycle,
+  HOLD_TICK_MS,
+  pieceShown,
+  prefersReducedMotion,
+  reduceLifecycle,
+  type LifecycleEvent,
+  type LifecycleState,
+} from './minigame-lifecycle';
 
 /** Caps one frame's step so a backgrounded tab does not jump the minigame forward. */
 export const MAX_FRAME_MS = 48;
-export const CELEBRATE_MS = 700;
-export const CELEBRATE_REDUCED_MS = 200;
+export { CELEBRATE_MS, CELEBRATE_REDUCED_MS } from './minigame-lifecycle';
 
 export type FrameResult = 'continue' | 'stop';
 
@@ -26,7 +41,6 @@ export interface MinigameRuntimeOptions {
   measure?: (host: HTMLElement) => CanvasSize;
   /** Runs after the canvas backing store matches the measured size. */
   resized: (host: HTMLElement, size: CanvasSize) => void;
-  celebratingChange: (celebrating: boolean) => void;
 }
 
 /**
@@ -36,18 +50,16 @@ export interface MinigameRuntimeOptions {
 export class MinigameRuntime {
   private readonly view = inject(DOCUMENT).defaultView;
   private readonly theme = inject(ThemeStore).theme;
-  private readonly lossHold = new LossHold(this.view);
+  private readonly lifecycleState = signal<LifecycleState>(createLifecycle());
   private observer: ResizeObserver | null = null;
   private frame = 0;
   private lastTs = 0;
-  private running = false;
-  private celebrateTimer = 0;
+  private holdTimer = 0;
   private readonly onViewportResize = (): void => {
     this.resize();
   };
 
-  ready = false;
-  celebrating = false;
+  readonly lifecycle = computed(() => this.lifecycleState().phase);
 
   constructor(private readonly options: MinigameRuntimeOptions) {
     afterNextRender(() => {
@@ -56,19 +68,22 @@ export class MinigameRuntime {
 
     effect(() => {
       const frozen = this.options.frozen();
-      if (!this.ready || this.celebrating || this.lossHold.active) {
+      const phase = untracked(() => this.lifecycleState().phase);
+      if (phase !== 'running' && phase !== 'frozen') {
         return;
       }
       if (frozen) {
-        this.pause();
+        this.transition({ type: 'freeze' });
+        this.stopFrames();
       } else {
-        this.start();
+        this.transition({ type: 'unfreeze' });
+        this.startFrames();
       }
     });
 
     effect(() => {
       this.theme();
-      if (this.ready) {
+      if (untracked(() => this.lifecycleState().phase) !== 'detached') {
         untracked(() => this.options.draw?.());
       }
     });
@@ -80,12 +95,17 @@ export class MinigameRuntime {
 
   /** False while the lost piece blinks off during the loss hold. */
   get pieceShown(): boolean {
-    return this.lossHold.shown;
+    return pieceShown(this.lifecycleState());
+  }
+
+  /** True while the win celebration is holding on screen. */
+  get celebrating(): boolean {
+    return this.lifecycleState().phase === 'celebrating';
   }
 
   /** True while the frame loop is advancing the minigame. */
   get live(): boolean {
-    return this.running && !this.options.frozen() && !this.celebrating;
+    return this.lifecycleState().phase === 'running' && !this.options.frozen();
   }
 
   get reducedMotion(): boolean {
@@ -118,32 +138,56 @@ export class MinigameRuntime {
 
   /** Holds the win on screen, then calls `done`. */
   celebrate(done: () => void): void {
-    this.pause();
-    this.celebrating = true;
-    this.options.celebratingChange(true);
-    const hold = this.reducedMotion ? CELEBRATE_REDUCED_MS : CELEBRATE_MS;
-    this.celebrateTimer =
-      this.view?.setTimeout(() => {
-        this.celebrating = false;
-        this.celebrateTimer = 0;
-        this.options.celebratingChange(false);
-        done();
-      }, hold) ?? 0;
+    this.stopFrames();
+    this.transition({ type: 'celebrate', reducedMotion: this.reducedMotion });
+    this.startHold(undefined, done);
   }
 
   /** Blinks the lost piece for the loss hold, then calls `done`. */
   holdLoss(redraw: () => void, done: () => void): void {
-    this.pause();
-    this.lossHold.start({
-      frozen: this.options.frozen,
-      blink: !this.reducedMotion,
-      redraw,
-      done,
-    });
+    this.stopFrames();
+    this.transition({ type: 'holdLoss', reducedMotion: this.reducedMotion });
+    this.startHold(redraw, done);
+  }
+
+  private transition(event: LifecycleEvent): LifecycleState {
+    const next = reduceLifecycle(this.lifecycleState(), event);
+    this.lifecycleState.set(next);
+    return next;
+  }
+
+  private startHold(redraw: (() => void) | undefined, done: () => void): void {
+    this.stopHold();
+    if (!this.view) {
+      this.transition({ type: 'stop' });
+      done();
+      return;
+    }
+    this.holdTimer = this.view.setInterval(() => {
+      const wasShown = this.pieceShown;
+      const next = this.transition({
+        type: 'tick',
+        ms: HOLD_TICK_MS,
+        frozen: this.options.frozen(),
+      });
+      if (next.phase === 'over') {
+        this.stopHold();
+        redraw?.();
+        done();
+      } else if (pieceShown(next) !== wasShown) {
+        redraw?.();
+      }
+    }, HOLD_TICK_MS);
+  }
+
+  private stopHold(): void {
+    if (this.holdTimer !== 0) {
+      this.view?.clearInterval(this.holdTimer);
+    }
+    this.holdTimer = 0;
   }
 
   private attach(): void {
-    this.ready = true;
     this.resize();
     const host = this.options.canvas().parentElement;
     if (host && typeof ResizeObserver !== 'undefined') {
@@ -153,8 +197,9 @@ export class MinigameRuntime {
       this.observer.observe(host);
     }
     this.view?.visualViewport?.addEventListener('resize', this.onViewportResize);
-    if (!this.options.frozen()) {
-      this.start();
+    const next = this.transition({ type: 'attach', frozen: this.options.frozen() });
+    if (next.phase === 'running') {
+      this.startFrames();
     }
   }
 
@@ -179,17 +224,15 @@ export class MinigameRuntime {
     this.options.resized(host, size);
   }
 
-  private start(): void {
-    if (!this.options.step || this.running || this.celebrating || this.lossHold.active) {
+  private startFrames(): void {
+    if (!this.options.step || this.frame !== 0 || this.lifecycleState().phase !== 'running') {
       return;
     }
-    this.running = true;
     this.lastTs = 0;
     this.scheduleFrame();
   }
 
-  private pause(): void {
-    this.running = false;
+  private stopFrames(): void {
     this.lastTs = 0;
     if (this.view && this.frame !== 0) {
       this.view.cancelAnimationFrame(this.frame);
@@ -215,20 +258,16 @@ export class MinigameRuntime {
     const dt = Math.min(MAX_FRAME_MS, Math.max(0, ts - this.lastTs));
     this.lastTs = ts;
     if (this.options.step(dt) === 'stop') {
-      this.pause();
+      this.stopFrames();
       return;
     }
     this.scheduleFrame();
   };
 
   private destroy(): void {
-    this.pause();
-    if (this.view && this.celebrateTimer !== 0) {
-      this.view.clearTimeout(this.celebrateTimer);
-    }
-    this.celebrateTimer = 0;
-    this.celebrating = false;
-    this.lossHold.stop();
+    this.stopFrames();
+    this.stopHold();
+    this.transition({ type: 'stop' });
     this.observer?.disconnect();
     this.observer = null;
     this.view?.visualViewport?.removeEventListener('resize', this.onViewportResize);

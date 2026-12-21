@@ -1,4 +1,4 @@
-import { Component, DestroyRef, ElementRef, inject, input, output, viewChild } from '@angular/core';
+import { Component, DestroyRef, ElementRef, inject, input, viewChild } from '@angular/core';
 import { SNAKE_LOSS } from '../../copy/copy';
 import type { Direction } from '../../input/input';
 import type { LayoutKind } from '../../layout/layout';
@@ -57,8 +57,6 @@ export class SnakeMinigame extends Minigame {
   /** The element the scanlines are drawn on; the grid lines up with its scanlines. */
   readonly scanlineHost = input<HTMLElement>();
 
-  readonly celebratingChange = output<boolean>();
-
   private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
   private state: SnakeState | null = null;
   private boardLocked = false;
@@ -74,10 +72,8 @@ export class SnakeMinigame extends Minigame {
     resized: (host) => {
       this.resized(host);
     },
-    celebratingChange: (celebrating) => {
-      this.celebratingChange.emit(celebrating);
-    },
   });
+  override readonly lifecycle = this.runtime.lifecycle;
 
   constructor() {
     super();

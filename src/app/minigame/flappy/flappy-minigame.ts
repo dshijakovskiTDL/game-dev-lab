@@ -4,7 +4,6 @@ import {
   computed,
   ElementRef,
   input,
-  output,
   signal,
   viewChild,
 } from '@angular/core';
@@ -55,8 +54,6 @@ export class FlappyMinigame extends Minigame {
   readonly layout = input.required<LayoutKind>();
   readonly frozen = input(true);
 
-  readonly celebratingChange = output<boolean>();
-
   private readonly waiting = signal(true);
   readonly showWaitPrompt = computed(() => this.waiting() && !this.frozen());
   readonly waitPrompt = computed(() =>
@@ -79,10 +76,8 @@ export class FlappyMinigame extends Minigame {
     resized: (_host, size) => {
       this.resized(size);
     },
-    celebratingChange: (celebrating) => {
-      this.celebratingChange.emit(celebrating);
-    },
   });
+  override readonly lifecycle = this.runtime.lifecycle;
 
   constructor() {
     super();

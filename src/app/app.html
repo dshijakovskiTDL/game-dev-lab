@@ -89,7 +89,6 @@
                 [layout]="layout()"
                 [frozen]="frozen()"
                 (event)="onMinigameEvent($event)"
-                (celebratingChange)="celebrating.set($event)"
                 [appleBlockers]="appleBlockers()"
                 [scanlineHost]="screenWell"
               />
@@ -98,7 +97,6 @@
                 [layout]="layout()"
                 [frozen]="frozen()"
                 (event)="onMinigameEvent($event)"
-                (celebratingChange)="celebrating.set($event)"
               />
             } @else {
               <app-circle-minigame
@@ -108,7 +106,6 @@
                 [invalidLine]="run.invalidLine()"
                 [missLine]="run.missLine()"
                 (event)="onMinigameEvent($event)"
-                (celebratingChange)="celebrating.set($event)"
               />
             }
           }

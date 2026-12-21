@@ -66,7 +66,7 @@ export class App {
   readonly echo = new ControlEcho({
     canWiggle: () => !this.run.playing() && !this.run.paused(),
   });
-  readonly celebrating = signal(false);
+  readonly celebrating = computed(() => this.minigame()?.lifecycle() === 'celebrating');
   readonly startTitle = START_TITLE;
   readonly startHook = START_HOOK;
   readonly cutoffHeading = CUTOFF_HEADING;
@@ -125,9 +125,6 @@ export class App {
       this.writeDataset('screen', phase === 'cutoffHold' ? 'play' : phase);
       this.document.title = this.screen().title;
       this.document.documentElement.toggleAttribute('data-overlay-open', this.run.paused());
-      if (!this.showPlay()) {
-        this.celebrating.set(false);
-      }
       this.cabinetFocus.onPhaseChange(phase);
     });
   }
@@ -263,9 +260,6 @@ export class App {
   }
 
   onMinigameEvent(event: MinigameRunEvent): void {
-    if (event.type === 'goal' || event.type === 'lost' || event.type === 'attempt') {
-      this.celebrating.set(false);
-    }
     this.run.dispatch(event);
   }
 

@@ -1,13 +1,4 @@
-import {
-  Component,
-  computed,
-  effect,
-  ElementRef,
-  input,
-  output,
-  signal,
-  viewChild,
-} from '@angular/core';
+import { Component, computed, effect, ElementRef, input, signal, viewChild } from '@angular/core';
 import { CIRCLE_INVALID } from '../../copy/copy';
 import { Minigame } from '../minigame';
 import { MinigameRuntime } from '../minigame-runtime';
@@ -56,8 +47,6 @@ export class CircleMinigame extends Minigame {
   readonly invalidLine = input('');
   readonly missLine = input('');
 
-  readonly celebratingChange = output<boolean>();
-
   private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
   private readonly stroke = signal<StrokeState>(createStroke());
   readonly liveAnnouncement = signal('');
@@ -101,10 +90,8 @@ export class CircleMinigame extends Minigame {
       this.cssH = size.height;
       this.draw();
     },
-    celebratingChange: (celebrating) => {
-      this.celebratingChange.emit(celebrating);
-    },
   });
+  override readonly lifecycle = this.runtime.lifecycle;
 
   constructor() {
     super();
