@@ -70,7 +70,7 @@ export class CabinetFocus {
     this.skipScreenFocusOnResume = false;
     this.lastPhase = phase;
     queueMicrotask(() => {
-      if (phase !== 'pause' && phase !== 'play') {
+      if (phase !== 'pause' && phase !== 'play' && phase !== 'cutoffHold') {
         this.deps.heading()?.focus();
       } else if (refocusScreen && this.deps.layout() === 'cabinet') {
         this.deps.screen()?.focus();

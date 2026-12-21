@@ -17,7 +17,6 @@ import {
   LEVEL_COMPLETE,
   LEVEL_GOALS,
   PASSED_HEADING,
-  promptLine,
   SNAKE_LOSS,
   STANDBY_LINE,
   START_HOOK,
@@ -32,7 +31,7 @@ import { FlappyMinigame } from './minigame/flappy/flappy-minigame';
 import type { SnakeScanline } from './minigame/snake/snake';
 import { SnakeMinigame } from './minigame/snake/snake-minigame';
 import { PauseMenu } from './pause-menu/pause-menu';
-import type { LevelNumber } from './run/run';
+import { runScreen, type LevelNumber } from './run/run';
 import { RunStore } from './run/run-store';
 import { ThemePicker } from './theme/theme-picker';
 import { ThemeStore } from './theme/theme-store';
@@ -109,22 +108,13 @@ export class App {
   private startTapWentFullscreen = false;
   private readonly dpad = new DpadGesture();
 
-  readonly prompt = computed(() => {
-    const phase = this.run.phase();
-    if (phase === 'start' || phase === 'complete' || phase === 'loss' || phase === 'passed') {
-      return promptLine(phase, this.layout());
-    }
-    return '';
-  });
-
+  readonly screen = computed(() => runScreen(this.run.state(), this.layout()));
+  readonly prompt = computed(() => this.screen().prompt);
   readonly goal = computed(() => LEVEL_GOALS[this.run.minigame()]);
   readonly completeLines = computed(() => LEVEL_COMPLETE[this.run.minigame()]);
   readonly lossHeading = computed(() => this.run.lossLine() || SNAKE_LOSS);
-  readonly showChrome = computed(() => this.run.phase() !== 'start');
-  readonly showPlay = computed(() => {
-    const phase = this.run.phase();
-    return phase === 'play' || phase === 'pause';
-  });
+  readonly showChrome = computed(() => this.screen().showChrome);
+  readonly showPlay = computed(() => this.screen().showPlay);
   private readonly snakeOnScreen = computed(
     () => this.showPlay() && this.run.minigame() === 'snake',
   );
@@ -148,13 +138,10 @@ export class App {
       const phase = this.run.phase();
       this.writeDataset('phase', this.run.playing() ? 'play' : 'idle');
       this.writeDataset('minigame', this.run.minigame());
-      this.writeDataset('screen', this.run.phase());
-      this.document.title =
-        phase === 'start' || phase === 'passed' || phase === 'cutoff'
-          ? 'GameDevLab'
-          : `${this.run.minigameName()} | GameDevLab`;
+      this.writeDataset('screen', phase === 'cutoffHold' ? 'play' : phase);
+      this.document.title = this.screen().title;
       this.document.documentElement.toggleAttribute('data-overlay-open', this.run.paused());
-      if (phase !== 'play' && phase !== 'pause') {
+      if (!this.showPlay()) {
         this.celebrating.set(false);
       }
       this.cabinetFocus.onPhaseChange(phase);
@@ -167,16 +154,8 @@ export class App {
       this.startTapWentFullscreen = true;
       return;
     }
-    if (phase === 'loss') {
-      this.run.dispatch({ type: 'restart' });
-      return;
-    }
-    if (phase === 'passed') {
-      this.run.dispatch({ type: 'startOver' });
-      return;
-    }
     this.run.dispatch({
-      type: 'start',
+      type: 'confirm',
       level: phase === 'start' && this.devMode ? this.devStartLevel() : undefined,
     });
   }
