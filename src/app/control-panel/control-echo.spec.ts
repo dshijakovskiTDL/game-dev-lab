@@ -1,12 +1,7 @@
-import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { INTRO_MS } from '../run/run';
+import { RunStore } from '../run/run-store';
 import { ControlEcho, WIGGLE_MS } from './control-echo';
-
-@Component({ template: '' })
-class EchoHost {
-  readonly idle = signal(true);
-  readonly echo = new ControlEcho({ canWiggle: () => this.idle() });
-}
 
 describe('ControlEcho', () => {
   beforeEach(() => {
@@ -18,8 +13,7 @@ describe('ControlEcho', () => {
   });
 
   function setup() {
-    const fixture = TestBed.createComponent(EchoHost);
-    return { fixture, host: fixture.componentInstance, echo: fixture.componentInstance.echo };
+    return { echo: TestBed.inject(ControlEcho), run: TestBed.inject(RunStore) };
   }
 
   it('holds a key press until the key is released', () => {
@@ -49,13 +43,14 @@ describe('ControlEcho', () => {
   });
 
   it('wiggles the joystick only outside play', () => {
-    const { host, echo } = setup();
+    const { echo, run } = setup();
     echo.wiggle(() => 0);
     expect(echo.dir()).toBe('up');
     vi.advanceTimersByTime(WIGGLE_MS);
     expect(echo.dir()).toBeNull();
 
-    host.idle.set(false);
+    run.dispatch({ type: 'confirm' });
+    run.dispatch({ type: 'tick', ms: INTRO_MS });
     echo.wiggle(() => 0);
     expect(echo.dir()).toBeNull();
   });

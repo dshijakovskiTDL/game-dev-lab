@@ -7,7 +7,6 @@ import {
   effect,
   ElementRef,
   inject,
-  isDevMode,
   signal,
   viewChild,
 } from '@angular/core';
@@ -25,12 +24,13 @@ import {
 import { CabinetFocus } from './focus/cabinet-focus';
 import { DpadGesture } from './input/dpad-gesture';
 import { mapKey, mapKeyUp, type Direction } from './input/input';
-import { resolveLayout, type LayoutKind } from './layout/layout';
+import { LayoutStore } from './layout/layout-store';
 import { CircleMinigame } from './minigame/circle/circle-minigame';
 import { FlappyMinigame } from './minigame/flappy/flappy-minigame';
 import { Minigame, type MinigameRunEvent } from './minigame/minigame';
 import { SnakeMinigame } from './minigame/snake/snake-minigame';
 import { PauseMenu } from './pause-menu/pause-menu';
+import { PlayerCommands } from './run/player-commands';
 import { runScreen, type LevelNumber } from './run/run';
 import { RunStore } from './run/run-store';
 import { ThemePicker } from './theme/theme-picker';
@@ -57,16 +57,17 @@ import { ThemeStore } from './theme/theme-store';
 export class App {
   private readonly document = inject(DOCUMENT);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly layoutStore = inject(LayoutStore);
+  private readonly cabinetFocus = inject(CabinetFocus);
+  readonly commands = inject(PlayerCommands);
   readonly run = inject(RunStore);
-  readonly layout = signal<LayoutKind>('cabinet');
+  readonly layout = this.layoutStore.layout;
   readonly theme = inject(ThemeStore).theme;
-  readonly devMode = isDevMode();
-  readonly devStartLevel = signal<LevelNumber>(1);
+  readonly echo = inject(ControlEcho);
+  readonly devMode = this.commands.devMode;
+  readonly devStartLevel = this.commands.devStartLevel;
   readonly devToolbarHidden = signal(false);
-  readonly echo = new ControlEcho({
-    canWiggle: () => !this.run.playing() && !this.run.paused(),
-  });
-  readonly celebrating = computed(() => this.minigame()?.lifecycle() === 'celebrating');
+
   readonly startTitle = START_TITLE;
   readonly startHook = START_HOOK;
   readonly cutoffHeading = CUTOFF_HEADING;
@@ -78,21 +79,14 @@ export class App {
   private readonly heading = viewChild<ElementRef<HTMLElement>>('screenHeading');
   private readonly screenChrome = viewChild<ElementRef<HTMLElement>>('screenChrome');
   private readonly dpadPad = viewChild<ElementRef<HTMLElement>>('dpad');
+  readonly celebrating = computed(() => this.minigame()?.lifecycle() === 'celebrating');
   readonly appleBlockers = computed(() =>
     [this.screenChrome(), this.dpadPad()]
       .filter((ref) => ref !== undefined)
       .map((ref) => ref.nativeElement),
   );
-  private readonly cabinetFocus = new CabinetFocus({
-    document: this.document,
-    layout: this.layout,
-    phase: this.run.phase,
-    screen: () => this.screenWell()?.nativeElement,
-    heading: () => this.heading()?.nativeElement,
-  });
   readonly standby = this.cabinetFocus.standby;
   readonly frozen = computed(() => !this.run.playing() || this.standby());
-  private startTapWentFullscreen = false;
   private readonly dpad = new DpadGesture();
 
   readonly screen = computed(() => runScreen(this.run.state(), this.layout()));
@@ -104,18 +98,19 @@ export class App {
   readonly showPlay = computed(() => this.screen().showPlay);
 
   constructor() {
+    this.cabinetFocus.registerScreen(() => this.screenWell()?.nativeElement);
+    this.cabinetFocus.registerHeading(() => this.heading()?.nativeElement);
+
     afterNextRender(() => {
-      if (this.devMode) {
-        this.readDevLevelParam();
-      }
-      this.syncLayout();
+      this.commands.readDevLevelParam();
+      const stopResize = this.layoutStore.start();
       this.document.documentElement.removeAttribute('data-boot');
       this.cabinetFocus.focusInitial();
-      this.document.defaultView?.addEventListener('resize', () => {
-        this.syncLayout();
-      });
       const stopClock = this.run.startClock(() => this.standby());
-      this.destroyRef.onDestroy(stopClock);
+      this.destroyRef.onDestroy(() => {
+        stopResize();
+        stopClock();
+      });
     });
 
     effect(() => {
@@ -130,57 +125,23 @@ export class App {
   }
 
   confirm(): void {
-    const phase = this.run.phase();
-    if (phase === 'start' && !this.startTapWentFullscreen && this.enterFullscreen()) {
-      this.startTapWentFullscreen = true;
-      return;
-    }
-    this.run.dispatch({
-      type: 'confirm',
-      level: phase === 'start' && this.devMode ? this.devStartLevel() : undefined,
-    });
+    this.commands.confirm();
   }
 
   setDevStartLevel(level: LevelNumber): void {
-    if (!this.devMode) {
-      return;
-    }
-    this.devStartLevel.set(level);
-    const view = this.document.defaultView;
-    if (!view) {
-      return;
-    }
-    const url = new URL(view.location.href);
-    url.searchParams.set('level', String(level));
-    view.history.replaceState(null, '', url);
+    this.commands.setDevStartLevel(level);
   }
 
   toggleDevToolbar(): void {
     this.devToolbarHidden.update((hidden) => !hidden);
   }
 
-  private readDevLevelParam(): void {
-    const search = this.document.defaultView?.location.search;
-    if (!search) {
-      return;
-    }
-    const raw = new URLSearchParams(search).get('level')?.toLowerCase();
-    if (raw === '1' || raw === 'snake') {
-      this.devStartLevel.set(1);
-    } else if (raw === '2' || raw === 'flappy') {
-      this.devStartLevel.set(2);
-    } else if (raw === '3' || raw === 'circle') {
-      this.devStartLevel.set(3);
-    }
-  }
-
   pause(): void {
-    this.run.dispatch({ type: 'pause' });
+    this.commands.pause();
   }
 
   resume(focusScreen = true): void {
-    this.cabinetFocus.prepareResume(focusScreen);
-    this.run.dispatch({ type: 'continue' });
+    this.commands.resume(focusScreen);
   }
 
   onPlaySwitch(event: MouseEvent): void {
@@ -211,11 +172,11 @@ export class App {
   }
 
   restart(): void {
-    this.run.dispatch({ type: 'restart' });
+    this.commands.restart();
   }
 
   startOver(): void {
-    this.run.dispatch({ type: 'startOver' });
+    this.commands.startOver();
   }
 
   onPad(dir: Direction, holdMs?: number): void {
@@ -331,56 +292,6 @@ export class App {
     if (event?.target instanceof Element && event.target.closest('.dev-level-override')) {
       return;
     }
-    this.enterFullscreen();
-  }
-
-  private enterFullscreen(): boolean {
-    const root = this.document.documentElement;
-    if (
-      this.layout() !== 'small' ||
-      !this.touchScreen() ||
-      this.document.fullscreenElement ||
-      typeof root.requestFullscreen !== 'function'
-    ) {
-      return false;
-    }
-    root
-      .requestFullscreen({ navigationUI: 'hide' })
-      .then(() => this.lockLandscape())
-      .catch(() => undefined);
-    return true;
-  }
-
-  private touchScreen(): boolean {
-    return this.matchesMedia('(pointer: coarse)');
-  }
-
-  private matchesMedia(query: string): boolean {
-    const view = this.document.defaultView;
-    return typeof view?.matchMedia === 'function' && view.matchMedia(query).matches;
-  }
-
-  private lockLandscape(): Promise<void> {
-    const orientation = this.document.defaultView?.screen.orientation;
-    if (typeof orientation?.lock !== 'function') {
-      return Promise.resolve();
-    }
-    return orientation.lock('landscape');
-  }
-
-  private syncLayout(): void {
-    const view = this.document.defaultView;
-    if (!view) {
-      return;
-    }
-    const next = resolveLayout(view.innerWidth, view.innerHeight);
-    const previous = this.layout();
-    this.layout.set(next);
-    this.writeDataset('layout', next);
-    this.writeDataset('phase', this.run.playing() ? 'play' : 'idle');
-    this.writeDataset('minigame', this.run.minigame());
-    if (previous !== next && (this.run.playing() || this.run.paused())) {
-      this.run.dispatch({ type: 'layoutChange' });
-    }
+    this.commands.enterFullscreen();
   }
 }

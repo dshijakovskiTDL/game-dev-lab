@@ -1,20 +1,18 @@
 import { DOCUMENT } from '@angular/common';
-import { DestroyRef, inject, signal } from '@angular/core';
+import { DestroyRef, inject, Injectable, signal } from '@angular/core';
 import type { Direction } from '../input/input';
+import { RunStore } from '../run/run-store';
 
 export const WIGGLE_MS = 220;
 
-export interface ControlEchoOptions {
-  /** The idle joystick nudge only plays while this is true. */
-  canWiggle: () => boolean;
-}
-
 /**
  * What the control panel shows the player pressed: the joystick or small-screen d-pad
- * direction, and the A or B button. Construct it in a field initializer.
+ * direction, and the A or B button.
  */
+@Injectable({ providedIn: 'root' })
 export class ControlEcho {
   private readonly view = inject(DOCUMENT).defaultView;
+  private readonly run = inject(RunStore);
   private readonly pressedDir = signal<Direction | null>(null);
   private readonly pressedFace = signal<'A' | 'B' | null>(null);
   private dirTimer = 0;
@@ -22,7 +20,7 @@ export class ControlEcho {
   readonly dir = this.pressedDir.asReadonly();
   readonly face = this.pressedFace.asReadonly();
 
-  constructor(private readonly options: ControlEchoOptions) {
+  constructor() {
     inject(DestroyRef).onDestroy(() => {
       this.clearDirTimer();
     });
@@ -53,7 +51,7 @@ export class ControlEcho {
 
   /** Nudges the joystick in a random direction when it is clicked outside play. */
   wiggle(random: () => number = Math.random): void {
-    if (!this.options.canWiggle()) {
+    if (this.run.playing() || this.run.paused()) {
       return;
     }
     const dirs: readonly Direction[] = ['up', 'down', 'left', 'right'];
