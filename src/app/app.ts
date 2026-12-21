@@ -28,7 +28,7 @@ import { mapKey, mapKeyUp, type Direction } from './input/input';
 import { resolveLayout, type LayoutKind } from './layout/layout';
 import { CircleMinigame } from './minigame/circle/circle-minigame';
 import { FlappyMinigame } from './minigame/flappy/flappy-minigame';
-import type { SnakeScanline } from './minigame/snake/snake';
+import { Minigame, type MinigameRunEvent } from './minigame/minigame';
 import { SnakeMinigame } from './minigame/snake/snake-minigame';
 import { PauseMenu } from './pause-menu/pause-menu';
 import { runScreen, type LevelNumber } from './run/run';
@@ -67,18 +67,6 @@ export class App {
     canWiggle: () => !this.run.playing() && !this.run.paused(),
   });
   readonly celebrating = signal(false);
-  readonly snakeScan = signal<SnakeScanline | null>(null);
-  private readonly activeSnakeScan = computed(() =>
-    this.snakeOnScreen() ? this.snakeScan() : null,
-  );
-  readonly scanPeriod = computed(() => {
-    const scan = this.activeSnakeScan();
-    return scan ? `${String(scan.period)}px` : null;
-  });
-  readonly scanOffset = computed(() => {
-    const scan = this.activeSnakeScan();
-    return scan ? `${String(scan.offset)}px` : null;
-  });
   readonly startTitle = START_TITLE;
   readonly startHook = START_HOOK;
   readonly cutoffHeading = CUTOFF_HEADING;
@@ -86,8 +74,7 @@ export class App {
   readonly standbyLine = STANDBY_LINE;
 
   private readonly screenWell = viewChild<ElementRef<HTMLElement>>('screenWell');
-  private readonly snakeGame = viewChild<SnakeMinigame>('snakeGame');
-  private readonly flappyGame = viewChild<FlappyMinigame>('flappyGame');
+  private readonly minigame = viewChild(Minigame);
   private readonly heading = viewChild<ElementRef<HTMLElement>>('screenHeading');
   private readonly screenChrome = viewChild<ElementRef<HTMLElement>>('screenChrome');
   private readonly dpadPad = viewChild<ElementRef<HTMLElement>>('dpad');
@@ -115,9 +102,6 @@ export class App {
   readonly lossHeading = computed(() => this.run.lossLine() || SNAKE_LOSS);
   readonly showChrome = computed(() => this.screen().showChrome);
   readonly showPlay = computed(() => this.screen().showPlay);
-  private readonly snakeOnScreen = computed(
-    () => this.showPlay() && this.run.minigame() === 'snake',
-  );
 
   constructor() {
     afterNextRender(() => {
@@ -239,7 +223,7 @@ export class App {
 
   onPad(dir: Direction, holdMs?: number): void {
     this.echo.pressDir(dir, holdMs);
-    this.snakeGame()?.queueDirection(dir);
+    this.minigame()?.handle({ kind: 'direction', dir });
   }
 
   onPadKeyClick(dir: Direction, event: MouseEvent): void {
@@ -278,41 +262,21 @@ export class App {
     }
   }
 
-  onMinigameProgress(value: number): void {
-    this.run.dispatch({ type: 'progress', value });
-  }
-
-  onMinigameWon(): void {
-    this.celebrating.set(false);
-    this.run.dispatch({ type: 'goal' });
-  }
-
-  onMinigameLost(lossLine: string): void {
-    this.celebrating.set(false);
-    this.run.dispatch({ type: 'lost', lossLine });
-  }
-
-  onCircleAttempt(event: { accuracy: number; missLine: string }): void {
-    this.celebrating.set(false);
-    this.run.dispatch({ type: 'attempt', accuracy: event.accuracy, missLine: event.missLine });
-  }
-
-  onCircleInvalid(invalidLine: string): void {
-    this.run.dispatch({ type: 'invalidStroke', invalidLine });
-  }
-
-  onCircleStrokeStart(): void {
-    this.run.dispatch({ type: 'strokeStart' });
+  onMinigameEvent(event: MinigameRunEvent): void {
+    if (event.type === 'goal' || event.type === 'lost' || event.type === 'attempt') {
+      this.celebrating.set(false);
+    }
+    this.run.dispatch(event);
   }
 
   onScreenPointerDown(event: PointerEvent): void {
-    if (this.layout() !== 'small' || this.run.minigame() !== 'flappy' || !this.run.playing()) {
+    if (this.layout() !== 'small' || !this.run.playing()) {
       return;
     }
     if (event.target instanceof Element && event.target.closest('.d-mark-btn')) {
       return;
     }
-    this.flappyGame()?.flap();
+    this.minigame()?.handle({ kind: 'tap' });
   }
 
   onScreenFocusIn(): void {
@@ -348,11 +312,11 @@ export class App {
     } else if (mapped.kind === 'direction') {
       event.preventDefault();
       this.echo.pressDir(mapped.dir);
-      this.snakeGame()?.queueDirection(mapped.dir);
+      this.minigame()?.handle({ kind: 'direction', dir: mapped.dir });
     } else {
       event.preventDefault();
       this.echo.pressFace();
-      this.flappyGame()?.flap();
+      this.minigame()?.handle({ kind: 'action' });
     }
   }
 

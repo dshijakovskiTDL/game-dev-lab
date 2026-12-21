@@ -9,12 +9,14 @@ import {
   viewChild,
 } from '@angular/core';
 import { CIRCLE_INVALID } from '../../copy/copy';
+import { Minigame } from '../minigame';
 import { MinigameRuntime } from '../minigame-runtime';
 import { pickMissLine, scoreStroke, type Point } from './circle';
 import { createStroke, reduceStroke, type StrokeState } from './circle-stroke';
 
 @Component({
   selector: 'app-circle-minigame',
+  providers: [{ provide: Minigame, useExisting: CircleMinigame }],
   template: `
     <canvas
       #canvas
@@ -47,16 +49,13 @@ import { createStroke, reduceStroke, type StrokeState } from './circle-stroke';
     }
   `,
 })
-export class CircleMinigame {
+export class CircleMinigame extends Minigame {
   readonly frozen = input(true);
   readonly lastAccuracy = input<number | null>(null);
   readonly bestAccuracy = input(0);
   readonly invalidLine = input('');
   readonly missLine = input('');
 
-  readonly attempt = output<{ accuracy: number; missLine: string }>();
-  readonly invalidStroke = output<string>();
-  readonly strokeStart = output();
   readonly celebratingChange = output<boolean>();
 
   private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
@@ -108,12 +107,17 @@ export class CircleMinigame {
   });
 
   constructor() {
+    super();
     effect(() => {
       if (this.frozen() && this.stroke().kind === 'drawing') {
         this.stroke.set(reduceStroke(this.stroke(), { type: 'cancel' }).state);
         this.draw();
       }
     });
+  }
+
+  override handle(): void {
+    // Circle Drawer reads pointer gestures directly on its canvas.
   }
 
   onPointerDown(event: PointerEvent): void {
@@ -140,7 +144,7 @@ export class CircleMinigame {
       point: this.canvasPoint(event, canvas),
     });
     this.stroke.set(next.state);
-    this.strokeStart.emit();
+    this.event.emit({ type: 'strokeStart' });
     this.draw();
   }
 
@@ -178,7 +182,7 @@ export class CircleMinigame {
     if (!result.valid) {
       const line = CIRCLE_INVALID[result.reason];
       this.liveAnnouncement.set(line);
-      this.invalidStroke.emit(line);
+      this.event.emit({ type: 'invalidStroke', invalidLine: line });
       this.draw();
       return;
     }
@@ -187,12 +191,12 @@ export class CircleMinigame {
 
     if (result.accuracy >= 100) {
       this.runtime.celebrate(() => {
-        this.attempt.emit({ accuracy: 100, missLine: '' });
+        this.event.emit({ type: 'attempt', accuracy: 100, missLine: '' });
       });
       return;
     }
     const missLine = pickMissLine(result.accuracy, Math.random, this.missLine());
-    this.attempt.emit({ accuracy: result.accuracy, missLine });
+    this.event.emit({ type: 'attempt', accuracy: result.accuracy, missLine });
   }
 
   private canvasPoint(event: PointerEvent, canvas: HTMLCanvasElement): Point {

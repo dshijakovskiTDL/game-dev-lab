@@ -59,11 +59,6 @@ describe('screen wiring', () => {
       .componentInstance as SnakeMinigame;
     expect(snake.scanlineHost()).toBe(screen(root));
     expect(snake.appleBlockers()).toContain(root.querySelector('.d-hud'));
-
-    snake.scanlineChange.emit({ period: 7.5, offset: 3 });
-    fixture.detectChanges();
-    expect(screen(root).style.getPropertyValue('--scan-period')).toBe('7.5px');
-    expect(screen(root).style.getPropertyValue('--scan-offset')).toBe('3px');
   });
 
   it('shows the loss screen with the heading focused and Restart prompt', async () => {
@@ -279,11 +274,11 @@ describe('screen wiring', () => {
     const circle = fixture.debugElement.query(By.directive(CircleMinigame))
       .componentInstance as CircleMinigame;
 
-    circle.invalidStroke.emit('That stroke is too short.');
+    circle.event.emit({ type: 'invalidStroke', invalidLine: 'That stroke is too short.' });
     fixture.detectChanges();
     expect(root.querySelector('.miss-line')?.textContent.trim()).toBe('That stroke is too short.');
 
-    circle.attempt.emit({ accuracy: 74, missLine: 'Getting warmer. Still lumpy.' });
+    circle.event.emit({ type: 'attempt', accuracy: 74, missLine: 'Getting warmer. Still lumpy.' });
     fixture.detectChanges();
     expect(root.querySelector('progress')?.value).toBeCloseTo(0.74, 5);
     expect(root.querySelector('.miss-line')?.textContent.trim()).toBe(

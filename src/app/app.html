@@ -75,8 +75,6 @@
       <section
         class="screen b-screen d-screen"
         [class.is-celebrating]="celebrating()"
-        [style.--scan-period]="scanPeriod()"
-        [style.--scan-offset]="scanOffset()"
         aria-label="Screen"
         [attr.tabindex]="layout() === 'cabinet' ? 0 : null"
         (focusin)="onScreenFocusIn()"
@@ -88,25 +86,18 @@
           @if (showPlay()) {
             @if (run.minigame() === 'snake') {
               <app-snake-minigame
-                #snakeGame
                 [layout]="layout()"
                 [frozen]="frozen()"
-                (progressChange)="onMinigameProgress($event)"
-                (won)="onMinigameWon()"
-                (lost)="onMinigameLost($event)"
+                (event)="onMinigameEvent($event)"
                 (celebratingChange)="celebrating.set($event)"
                 [appleBlockers]="appleBlockers()"
                 [scanlineHost]="screenWell"
-                (scanlineChange)="snakeScan.set($event)"
               />
             } @else if (run.minigame() === 'flappy') {
               <app-flappy-minigame
-                #flappyGame
                 [layout]="layout()"
                 [frozen]="frozen()"
-                (progressChange)="onMinigameProgress($event)"
-                (won)="onMinigameWon()"
-                (lost)="onMinigameLost($event)"
+                (event)="onMinigameEvent($event)"
                 (celebratingChange)="celebrating.set($event)"
               />
             } @else {
@@ -116,9 +107,7 @@
                 [bestAccuracy]="run.circle()?.bestAccuracy ?? 0"
                 [invalidLine]="run.invalidLine()"
                 [missLine]="run.missLine()"
-                (attempt)="onCircleAttempt($event)"
-                (invalidStroke)="onCircleInvalid($event)"
-                (strokeStart)="onCircleStrokeStart()"
+                (event)="onMinigameEvent($event)"
                 (celebratingChange)="celebrating.set($event)"
               />
             }

@@ -1,7 +1,8 @@
-import { Component, ElementRef, input, output, viewChild } from '@angular/core';
+import { Component, DestroyRef, ElementRef, inject, input, output, viewChild } from '@angular/core';
 import { SNAKE_LOSS } from '../../copy/copy';
 import type { Direction } from '../../input/input';
 import type { LayoutKind } from '../../layout/layout';
+import { Minigame, type MinigameInput } from '../minigame';
 import { MinigameRuntime, type FrameResult } from '../minigame-runtime';
 import {
   cellsInRects,
@@ -17,7 +18,6 @@ import {
   stepSnake,
   type RectBox,
   type SnakeBoardMetrics,
-  type SnakeScanline,
   type SnakeState,
 } from './snake';
 
@@ -34,6 +34,7 @@ interface VisibleArea {
 
 @Component({
   selector: 'app-snake-minigame',
+  providers: [{ provide: Minigame, useExisting: SnakeMinigame }],
   template: `<canvas #canvas class="play-canvas" role="img" aria-label="Snake"></canvas>`,
   styles: `
     :host {
@@ -48,7 +49,7 @@ interface VisibleArea {
     }
   `,
 })
-export class SnakeMinigame {
+export class SnakeMinigame extends Minigame {
   readonly layout = input.required<LayoutKind>();
   readonly frozen = input(true);
   /** Elements drawn over the play area; apples never land under them. */
@@ -56,11 +57,7 @@ export class SnakeMinigame {
   /** The element the scanlines are drawn on; the grid lines up with its scanlines. */
   readonly scanlineHost = input<HTMLElement>();
 
-  readonly progressChange = output<number>();
-  readonly won = output();
-  readonly lost = output<string>();
   readonly celebratingChange = output<boolean>();
-  readonly scanlineChange = output<SnakeScanline>();
 
   private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
   private state: SnakeState | null = null;
@@ -81,6 +78,21 @@ export class SnakeMinigame {
       this.celebratingChange.emit(celebrating);
     },
   });
+
+  constructor() {
+    super();
+    inject(DestroyRef).onDestroy(() => {
+      const host = this.scanlineHost();
+      host?.style.removeProperty('--scan-period');
+      host?.style.removeProperty('--scan-offset');
+    });
+  }
+
+  override handle(input: MinigameInput): void {
+    if (input.kind === 'direction') {
+      this.queueDirection(input.dir);
+    }
+  }
 
   queueDirection(dir: Direction): void {
     if (!this.state || !this.runtime.live) {
@@ -103,7 +115,7 @@ export class SnakeMinigame {
     const blocked = this.blockedAppleCells(cols, rows);
     const state = createSnakeState(cols, rows, Math.random, blocked);
     this.state = state;
-    this.progressChange.emit(0);
+    this.event.emit({ type: 'progress', value: 0 });
     return state;
   }
 
@@ -167,14 +179,14 @@ export class SnakeMinigame {
     const line = Number.parseFloat(style.getPropertyValue('--scan-line'));
     const base = Number.parseFloat(style.getPropertyValue('--scan-base-period'));
     const hostTop = host.getBoundingClientRect().top + host.clientTop;
-    this.scanlineChange.emit(
-      snakeScanline(
-        metrics.cell,
-        Number.isFinite(base) ? base : 0,
-        Number.isFinite(line) && line > 0 ? line : 1,
-        canvasTop + metrics.originY - hostTop,
-      ),
+    const scan = snakeScanline(
+      metrics.cell,
+      Number.isFinite(base) ? base : 0,
+      Number.isFinite(line) && line > 0 ? line : 1,
+      canvasTop + metrics.originY - hostTop,
     );
+    host.style.setProperty('--scan-period', `${String(scan.period)}px`);
+    host.style.setProperty('--scan-offset', `${String(scan.offset)}px`);
   }
 
   private step(dt: number): FrameResult {
@@ -191,19 +203,19 @@ export class SnakeMinigame {
             this.draw();
           },
           () => {
-            this.lost.emit(SNAKE_LOSS);
+            this.event.emit({ type: 'lost', lossLine: SNAKE_LOSS });
           },
         );
         this.draw();
         return 'stop';
       }
       if (result === 'ate') {
-        this.progressChange.emit(snakeProgress(state));
+        this.event.emit({ type: 'progress', value: snakeProgress(state) });
       } else if (result === 'won') {
-        this.progressChange.emit(1);
+        this.event.emit({ type: 'progress', value: 1 });
         this.draw();
         this.runtime.celebrate(() => {
-          this.won.emit();
+          this.event.emit({ type: 'goal' });
         });
         return 'stop';
       }

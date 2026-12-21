@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import { FLAPPY_LOSS } from '../../copy/copy';
 import type { LayoutKind } from '../../layout/layout';
+import { Minigame, type MinigameInput } from '../minigame';
 import { MinigameRuntime, type CanvasSize, type FrameResult } from '../minigame-runtime';
 import {
   createFlappyState,
@@ -24,6 +25,7 @@ import {
 
 @Component({
   selector: 'app-flappy-minigame',
+  providers: [{ provide: Minigame, useExisting: FlappyMinigame }],
   template: `
     <canvas
       #canvas
@@ -49,13 +51,10 @@ import {
     }
   `,
 })
-export class FlappyMinigame {
+export class FlappyMinigame extends Minigame {
   readonly layout = input.required<LayoutKind>();
   readonly frozen = input(true);
 
-  readonly progressChange = output<number>();
-  readonly won = output();
-  readonly lost = output<string>();
   readonly celebratingChange = output<boolean>();
 
   private readonly waiting = signal(true);
@@ -86,10 +85,17 @@ export class FlappyMinigame {
   });
 
   constructor() {
+    super();
     afterNextRender(() => {
       this.loadSprite('potato-wings-down.png', 'down');
       this.loadSprite('potato-wings-up.png', 'up');
     });
+  }
+
+  override handle(input: MinigameInput): void {
+    if (input.kind === 'action' || input.kind === 'tap') {
+      this.flap();
+    }
   }
 
   flap(): void {
@@ -119,7 +125,7 @@ export class FlappyMinigame {
     if (!this.state) {
       this.state = createFlappyState(width, height);
       this.waiting.set(true);
-      this.progressChange.emit(0);
+      this.event.emit({ type: 'progress', value: 0 });
     } else if (
       Math.abs(this.state.metrics.cssW - width) > 1 ||
       Math.abs(this.state.metrics.cssH - height) > 1
@@ -144,19 +150,19 @@ export class FlappyMinigame {
           this.draw();
         },
         () => {
-          this.lost.emit(lossLine);
+          this.event.emit({ type: 'lost', lossLine });
         },
       );
       this.draw();
       return 'stop';
     }
     if (result.kind === 'passed') {
-      this.progressChange.emit(flappyProgress(this.state));
+      this.event.emit({ type: 'progress', value: flappyProgress(this.state) });
     } else if (result.kind === 'won') {
-      this.progressChange.emit(1);
+      this.event.emit({ type: 'progress', value: 1 });
       this.draw();
       this.runtime.celebrate(() => {
-        this.won.emit();
+        this.event.emit({ type: 'goal' });
       });
       return 'stop';
     }
