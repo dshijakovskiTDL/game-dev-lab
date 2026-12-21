@@ -169,10 +169,10 @@ describe('screen wiring', () => {
       const requestFullscreen = stubDevice('coarse');
       const { fixture, run } = await setup();
       fixture.componentInstance.layout.set('small');
-      fixture.componentInstance.confirm();
+      fixture.componentInstance.commands.confirm();
       expect(requestFullscreen).toHaveBeenCalledWith({ navigationUI: 'hide' });
       expect(run.phase()).toBe('start');
-      fixture.componentInstance.confirm();
+      fixture.componentInstance.commands.confirm();
       expect(run.phase()).toBe('intro');
     });
 
@@ -181,7 +181,7 @@ describe('screen wiring', () => {
       const { fixture, run } = await setup();
       fixture.componentInstance.layout.set('small');
       fixture.componentInstance.onTap();
-      fixture.componentInstance.confirm();
+      fixture.componentInstance.commands.confirm();
       expect(requestFullscreen).not.toHaveBeenCalled();
       expect(run.phase()).toBe('intro');
     });
@@ -191,7 +191,7 @@ describe('screen wiring', () => {
       const { fixture, run } = await setup();
       fixture.componentInstance.layout.set('cabinet');
       fixture.componentInstance.onTap();
-      fixture.componentInstance.confirm();
+      fixture.componentInstance.commands.confirm();
       expect(requestFullscreen).not.toHaveBeenCalled();
       expect(run.phase()).toBe('intro');
     });
@@ -305,19 +305,31 @@ describe('screen focus on the cabinet', () => {
     fixture.detectChanges();
     await fixture.whenStable();
     expect(document.activeElement).toBe(screen(root));
-    expect(fixture.componentInstance.frozen()).toBe(false);
+    expect(
+      (
+        fixture.debugElement.query(By.directive(SnakeMinigame)).componentInstance as SnakeMinigame
+      ).frozen(),
+    ).toBe(false);
     expect(root.querySelector('.standby-line')).toBeNull();
 
     root.querySelector<HTMLInputElement>('input[value="bubble"]')?.focus();
     fixture.detectChanges();
     expect(run.phase()).toBe('play');
-    expect(fixture.componentInstance.frozen()).toBe(true);
+    expect(
+      (
+        fixture.debugElement.query(By.directive(SnakeMinigame)).componentInstance as SnakeMinigame
+      ).frozen(),
+    ).toBe(true);
     expect(root.querySelector('.standby-line')?.textContent.trim()).toBe(STANDBY_LINE);
     expect(root.querySelector('dialog')?.open).toBe(false);
 
     screen(root).focus();
     fixture.detectChanges();
-    expect(fixture.componentInstance.frozen()).toBe(false);
+    expect(
+      (
+        fixture.debugElement.query(By.directive(SnakeMinigame)).componentInstance as SnakeMinigame
+      ).frozen(),
+    ).toBe(false);
     expect(root.querySelector('.standby-line')).toBeNull();
   });
 
@@ -395,7 +407,7 @@ describe('screen focus on the cabinet', () => {
     run.dispatch({ type: 'pause' });
     fixture.detectChanges();
     await fixture.whenStable();
-    fixture.componentInstance.resume();
+    fixture.componentInstance.commands.resume();
     fixture.detectChanges();
     await fixture.whenStable();
     expect(document.activeElement).toBe(screen(root));
