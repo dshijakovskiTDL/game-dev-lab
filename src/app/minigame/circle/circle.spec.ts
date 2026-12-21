@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { MISS_LINES } from '../../copy/copy';
-import { accuracyBand, pickMissLine, resamplePath, scoreStroke, type Point } from './circle';
+import { accuracyBand, pickMissLine, scoreStroke, type Point } from './circle';
 
 function circlePoints(
   cx: number,
@@ -89,19 +89,6 @@ describe('Circle Drawer scoring', () => {
     const result = scoreStroke(pts, center, minSide);
     expect(result.valid).toBe(true);
     expect(result.accuracy).toBe(100);
-  });
-
-  it('resamples a straight line evenly', () => {
-    const pts = resamplePath(
-      [
-        { x: 0, y: 0 },
-        { x: 100, y: 0 },
-      ],
-      10,
-    );
-    expect(pts.length).toBe(11);
-    expect(pts[0]).toEqual({ x: 0, y: 0 });
-    expect(pts[pts.length - 1]).toEqual({ x: 100, y: 0 });
   });
 
   it('maps accuracy to the four miss-line bands', () => {

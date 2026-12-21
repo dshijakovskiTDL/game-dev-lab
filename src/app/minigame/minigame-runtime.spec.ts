@@ -104,7 +104,7 @@ describe('MinigameRuntime', () => {
     expect(frames.size).toBe(0);
   });
 
-  it('holds a win, then reports it and lets the loop resume', async () => {
+  it('holds a win, then reports it', async () => {
     const { host } = await setup();
     vi.useFakeTimers();
     const done = vi.fn();

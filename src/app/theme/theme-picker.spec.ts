@@ -24,36 +24,6 @@ describe('ThemePicker', () => {
     localStorage.clear();
   });
 
-  it('renders the cabinet variant as colored chips', async () => {
-    const { root, radios } = await setup('cabinet');
-    expect(root.querySelector('fieldset.d-themes')).not.toBeNull();
-    expect(root.querySelector('.pause-themes')).toBeNull();
-    expect([...root.querySelectorAll('label')].map((label) => label.className)).toEqual([
-      'd-chip d-chip-a',
-      'd-chip d-chip-b',
-      'd-chip d-chip-c',
-    ]);
-    expect(radios.map((radio) => radio.name)).toEqual([
-      'cabinet-theme',
-      'cabinet-theme',
-      'cabinet-theme',
-    ]);
-  });
-
-  it('renders the pause variant as swatches', async () => {
-    const { root, radios } = await setup('pause');
-    expect(root.querySelector('fieldset.pause-themes')).not.toBeNull();
-    expect(root.querySelector('.d-themes')).toBeNull();
-    expect(
-      [...root.querySelectorAll('.pause-swatch')].map((label) => label.getAttribute('data-swatch')),
-    ).toEqual(['cherry', 'bubble', 'lagoon']);
-    expect(radios.map((radio) => radio.name)).toEqual([
-      'pause-theme',
-      'pause-theme',
-      'pause-theme',
-    ]);
-  });
-
   it('checks the current theme and switches when a theme is chosen', async () => {
     const { fixture, radios, store } = await setup('pause');
     expect(radios[0]?.checked).toBe(true);

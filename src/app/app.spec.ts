@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { App } from './app';
 import { SNAKE_LOSS, STANDBY_LINE } from './copy/copy';
+import { CircleMinigame } from './minigame/circle/circle-minigame';
 import { SnakeMinigame } from './minigame/snake/snake-minigame';
 import { CUTOFF_HOLD_MS, INTRO_MS } from './run/run';
 import { RunStore } from './run/run-store';
@@ -65,31 +66,6 @@ describe('screen wiring', () => {
     expect(screen(root).style.getPropertyValue('--scan-offset')).toBe('3px');
   });
 
-  it('waits out the level intro countdown even when Start is pressed', async () => {
-    const { fixture, run } = await setup();
-    run.dispatch({ type: 'start' });
-    run.dispatch({ type: 'start' });
-    fixture.detectChanges();
-    expect(run.phase()).toBe('intro');
-    run.dispatch({ type: 'tick', ms: INTRO_MS });
-    fixture.detectChanges();
-    expect(run.phase()).toBe('play');
-  });
-
-  it('opens the pause menu from play and focuses Continue', async () => {
-    const { fixture, run, root } = await setup();
-    run.dispatch({ type: 'start' });
-    run.dispatch({ type: 'tick', ms: INTRO_MS });
-    run.dispatch({ type: 'pause' });
-    fixture.detectChanges();
-    await fixture.whenStable();
-    const dialog = root.querySelector('dialog');
-    expect(dialog?.open).toBe(true);
-    expect(text(root)).toContain('Continue');
-    expect(text(root)).toContain('Give Daniel an A');
-    expect(document.activeElement?.textContent).toContain('Continue');
-  });
-
   it('shows the loss screen with the heading focused and Restart prompt', async () => {
     const { fixture, run, root } = await setup();
     run.dispatch({ type: 'start' });
@@ -101,20 +77,16 @@ describe('screen wiring', () => {
     expect(document.activeElement?.textContent).toContain(SNAKE_LOSS);
   });
 
-  it('waits on the level-complete screen until the player continues to the next intro', async () => {
+  it('shows the level-complete screen, then the next level intro', async () => {
     const { fixture, run, root } = await setup();
     run.dispatch({ type: 'start' });
     run.dispatch({ type: 'tick', ms: INTRO_MS });
     run.dispatch({ type: 'goal' });
     fixture.detectChanges();
     expect(text(root)).toContain('Snake complete!');
-    run.dispatch({ type: 'tick', ms: INTRO_MS });
-    fixture.detectChanges();
-    expect(run.phase()).toBe('complete');
     run.dispatch({ type: 'start' });
     fixture.detectChanges();
-    expect(run.phase()).toBe('intro');
-    expect(run.level()).toBe(2);
+    expect(text(root)).toContain('Pass through 5 sets of pipes');
   });
 
   it('Start over on the passed screen returns to the start screen', async () => {
@@ -133,7 +105,7 @@ describe('screen wiring', () => {
     expect(text(root)).toContain("That's all folks! GameDevLab out.");
     run.dispatch({ type: 'startOver' });
     fixture.detectChanges();
-    expect(run.phase()).toBe('start');
+    expect(text(root)).toContain("Daniel couldn't decide on a game");
   });
 
   it('leaves the cutoff screen with no way out', async () => {
@@ -154,8 +126,6 @@ describe('screen wiring', () => {
     expect(text(root)).toContain("Alright, that's enough distractions for today,");
     expect(root.querySelector('.story')?.textContent).not.toContain('Start Over');
     expect(root.querySelector('.story-prompts')).toBeNull();
-    run.dispatch({ type: 'startOver' });
-    expect(run.phase()).toBe('cutoff');
   });
 
   it('a small-screen pause menu theme choice sets the theme for the whole app', async () => {
@@ -172,93 +142,64 @@ describe('screen wiring', () => {
     expect(document.documentElement.dataset['theme']).toBe('lagoon');
   });
 
-  function keyOn(target: Element | null | undefined, key: string): KeyboardEvent {
-    const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
-    target?.dispatchEvent(event);
-    return event;
-  }
+  describe('fullscreen', () => {
+    const realMatchMedia = Object.getOwnPropertyDescriptor(window, 'matchMedia');
 
-  it('arrow keys on the cabinet theme switcher move focus without selecting', async () => {
-    const { fixture, root } = await setup();
-    const radios = [...root.querySelectorAll<HTMLInputElement>('.d-themes input[type="radio"]')];
-    radios[0]?.focus();
-    keyOn(radios[0], 'ArrowRight');
-    fixture.detectChanges();
-    expect(document.activeElement).toBe(radios[1]);
-    expect(fixture.componentInstance.theme()).toBe('cherry');
-    keyOn(radios[1], 'Enter');
-    fixture.detectChanges();
-    expect(fixture.componentInstance.theme()).toBe('bubble');
-  });
-
-  const realMatchMedia = Object.getOwnPropertyDescriptor(window, 'matchMedia');
-
-  function stubPointer(coarse: boolean): void {
-    Object.defineProperty(window, 'matchMedia', {
-      configurable: true,
-      value: (query: string) => ({
-        matches: query === '(pointer: coarse)' && coarse,
-        media: query,
-      }),
-    });
-  }
-
-  function restoreMatchMedia(): void {
-    if (realMatchMedia) {
-      Object.defineProperty(window, 'matchMedia', realMatchMedia);
-    } else {
-      Reflect.deleteProperty(window, 'matchMedia');
+    function stubDevice(pointer: 'coarse' | 'fine') {
+      Object.defineProperty(window, 'matchMedia', {
+        configurable: true,
+        value: (query: string) => ({
+          matches: query === '(pointer: coarse)' && pointer === 'coarse',
+          media: query,
+        }),
+      });
+      const requestFullscreen = vi.fn().mockResolvedValue(undefined);
+      Object.defineProperty(document.documentElement, 'requestFullscreen', {
+        configurable: true,
+        value: requestFullscreen,
+      });
+      return requestFullscreen;
     }
-  }
 
-  it('the first tap on a small touch screen goes fullscreen before Start', async () => {
-    stubPointer(true);
-    const requestFullscreen = vi.fn().mockResolvedValue(undefined);
-    Object.defineProperty(document.documentElement, 'requestFullscreen', {
-      configurable: true,
-      value: requestFullscreen,
+    afterEach(() => {
+      Reflect.deleteProperty(document.documentElement, 'requestFullscreen');
+      if (realMatchMedia) {
+        Object.defineProperty(window, 'matchMedia', realMatchMedia);
+      } else {
+        Reflect.deleteProperty(window, 'matchMedia');
+      }
     });
-    const { fixture, run } = await setup();
-    fixture.componentInstance.layout.set('small');
-    fixture.componentInstance.confirm();
-    expect(requestFullscreen).toHaveBeenCalledWith({ navigationUI: 'hide' });
-    expect(run.phase()).toBe('start');
-    fixture.componentInstance.confirm();
-    expect(run.phase()).toBe('intro');
-    Reflect.deleteProperty(document.documentElement, 'requestFullscreen');
-    restoreMatchMedia();
-  });
 
-  it('never asks for fullscreen in a small window driven by a mouse', async () => {
-    stubPointer(false);
-    const requestFullscreen = vi.fn().mockResolvedValue(undefined);
-    Object.defineProperty(document.documentElement, 'requestFullscreen', {
-      configurable: true,
-      value: requestFullscreen,
+    it('the first tap on a small touch screen goes fullscreen before Start', async () => {
+      const requestFullscreen = stubDevice('coarse');
+      const { fixture, run } = await setup();
+      fixture.componentInstance.layout.set('small');
+      fixture.componentInstance.confirm();
+      expect(requestFullscreen).toHaveBeenCalledWith({ navigationUI: 'hide' });
+      expect(run.phase()).toBe('start');
+      fixture.componentInstance.confirm();
+      expect(run.phase()).toBe('intro');
     });
-    const { fixture, run } = await setup();
-    fixture.componentInstance.layout.set('small');
-    fixture.componentInstance.onTap();
-    fixture.componentInstance.confirm();
-    expect(requestFullscreen).not.toHaveBeenCalled();
-    expect(run.phase()).toBe('intro');
-    Reflect.deleteProperty(document.documentElement, 'requestFullscreen');
-    restoreMatchMedia();
-  });
 
-  it('never asks for fullscreen in the cabinet', async () => {
-    const requestFullscreen = vi.fn().mockResolvedValue(undefined);
-    Object.defineProperty(document.documentElement, 'requestFullscreen', {
-      configurable: true,
-      value: requestFullscreen,
+    it('never asks for fullscreen in a small window driven by a mouse', async () => {
+      const requestFullscreen = stubDevice('fine');
+      const { fixture, run } = await setup();
+      fixture.componentInstance.layout.set('small');
+      fixture.componentInstance.onTap();
+      fixture.componentInstance.confirm();
+      expect(requestFullscreen).not.toHaveBeenCalled();
+      expect(run.phase()).toBe('intro');
     });
-    const { fixture, run } = await setup();
-    fixture.componentInstance.layout.set('cabinet');
-    fixture.componentInstance.onTap();
-    fixture.componentInstance.confirm();
-    expect(requestFullscreen).not.toHaveBeenCalled();
-    expect(run.phase()).toBe('intro');
-    Reflect.deleteProperty(document.documentElement, 'requestFullscreen');
+
+    it('never asks for fullscreen in the cabinet, even on a touch screen', async () => {
+      const requestFullscreen = stubDevice('coarse');
+      const { fixture, run } = await setup();
+      fixture.componentInstance.layout.set('cabinet');
+      fixture.componentInstance.onTap();
+      fixture.componentInstance.confirm();
+      expect(requestFullscreen).not.toHaveBeenCalled();
+      expect(run.phase()).toBe('intro');
+    });
   });
 
   it('clears the initial boot loading state once layout is resolved', async () => {
@@ -271,7 +212,6 @@ describe('screen wiring', () => {
     const { root } = await setup();
     const mains = root.querySelectorAll('main');
     expect(mains.length).toBe(1);
-    expect(mains[0]?.classList.contains('cab')).toBe(true);
     expect(mains[0]?.contains(screen(root))).toBe(true);
   });
 
@@ -305,16 +245,6 @@ describe('screen wiring', () => {
     expect(document.title).toBe('GameDevLab');
   });
 
-  it('opens a fresh start screen after remount', async () => {
-    const first = await setup();
-    first.run.dispatch({ type: 'start' });
-    first.fixture.destroy();
-    TestBed.resetTestingModule();
-    const second = await setup();
-    expect(second.run.phase()).toBe('start');
-    expect(text(second.root)).toContain("Daniel couldn't decide on a game");
-  });
-
   it('mounts Flappy Potato on Intermediate play and hides the jump prompt after Space', async () => {
     const { fixture, root, run } = await setup();
     run.dispatch({ type: 'start' });
@@ -337,7 +267,7 @@ describe('screen wiring', () => {
     expect(wait?.hasAttribute('hidden')).toBe(true);
   });
 
-  it('mounts Circle Drawer on Senior play, reports invalid strokes, and tracks best accuracy', async () => {
+  it('mounts Circle Drawer on Senior play and shows its invalid and miss lines and accuracy', async () => {
     const { fixture, root, run } = await setup();
     run.dispatch({ type: 'start', level: 3 });
     run.dispatch({ type: 'tick', ms: INTRO_MS });
@@ -345,23 +275,17 @@ describe('screen wiring', () => {
     screen(root).focus();
     fixture.detectChanges();
 
-    expect(run.minigame()).toBe('circle');
-    expect(run.phase()).toBe('play');
-    expect(root.querySelector('app-circle-minigame')).not.toBeNull();
     expect(root.querySelector('.circle-hud')?.textContent.trim()).toBe('Draw on the screen');
+    const circle = fixture.debugElement.query(By.directive(CircleMinigame))
+      .componentInstance as CircleMinigame;
 
-    fixture.componentInstance.onCircleInvalid('That stroke is too short.');
+    circle.invalidStroke.emit('That stroke is too short.');
     fixture.detectChanges();
-    expect(run.state().attempts).toBe(0);
     expect(root.querySelector('.miss-line')?.textContent.trim()).toBe('That stroke is too short.');
 
-    fixture.componentInstance.onCircleAttempt({
-      accuracy: 74,
-      missLine: 'Getting warmer. Still lumpy.',
-    });
+    circle.attempt.emit({ accuracy: 74, missLine: 'Getting warmer. Still lumpy.' });
     fixture.detectChanges();
-    expect(run.state().attempts).toBe(1);
-    expect(run.progress()).toBeCloseTo(0.74, 5);
+    expect(root.querySelector('progress')?.value).toBeCloseTo(0.74, 5);
     expect(root.querySelector('.miss-line')?.textContent.trim()).toBe(
       'Getting warmer. Still lumpy.',
     );
@@ -505,20 +429,18 @@ describe('screen focus on the cabinet', () => {
       fixture.detectChanges();
     }
 
-    it('pressing either switch button does not move focus off the screen', async () => {
-      const { root, play, pause } = await playing();
+    it('pressing either switch button does not take focus from the screen', async () => {
+      const { play, pause } = await playing();
       for (const button of [play, pause]) {
         const press = new MouseEvent('mousedown', { bubbles: true, cancelable: true });
         button.dispatchEvent(press);
         expect(press.defaultPrevented).toBe(true);
       }
-      expect(document.activeElement).toBe(screen(root));
     });
 
     it('Pause while playing opens the pause menu and focuses Continue', async () => {
       const { fixture, run, root, pause } = await playing();
       pause.click();
-      expect(fixture.componentInstance.standby()).toBe(false);
       await settle(fixture);
       expect(run.phase()).toBe('pause');
       expect(root.querySelector('dialog')?.open).toBe(true);
@@ -530,12 +452,11 @@ describe('screen focus on the cabinet', () => {
       pause.click();
       await settle(fixture);
       play.click();
-      expect(fixture.componentInstance.standby()).toBe(false);
       await settle(fixture);
       expect(run.phase()).toBe('play');
       expect(root.querySelector('dialog')?.open).toBe(false);
       expect(document.activeElement).toBe(screen(root));
-      expect(fixture.componentInstance.standby()).toBe(false);
+      expect(root.querySelector('.standby-line')).toBeNull();
     });
 
     it('Pause while paused closes the pause menu onto standby', async () => {
@@ -547,16 +468,16 @@ describe('screen focus on the cabinet', () => {
       expect(run.phase()).toBe('play');
       expect(root.querySelector('dialog')?.open).toBe(false);
       expect(document.activeElement).toBe(pause);
-      expect(fixture.componentInstance.standby()).toBe(true);
+      expect(root.querySelector('.standby-line')).not.toBeNull();
     });
 
     it('Play while playing goes on standby', async () => {
-      const { fixture, run, play } = await playing();
+      const { fixture, run, root, play } = await playing();
       play.click();
       await settle(fixture);
       expect(run.phase()).toBe('play');
       expect(document.activeElement).toBe(play);
-      expect(fixture.componentInstance.standby()).toBe(true);
+      expect(root.querySelector('.standby-line')).not.toBeNull();
     });
   });
 

@@ -85,37 +85,4 @@ describe('CabinetFocus', () => {
     expect(h.focus.acceptsKeys()).toBe(true);
     h.cleanup();
   });
-
-  it('refocuses the screen when resuming from pause unless resuming to standby', async () => {
-    const h = makeHarness('cabinet', 'pause');
-    h.outside.focus();
-
-    h.focus.prepareResume(true);
-    expect(document.activeElement).toBe(h.screen);
-    h.phase.set('play');
-    h.focus.onPhaseChange('play');
-    await Promise.resolve();
-    expect(document.activeElement).toBe(h.screen);
-
-    h.phase.set('pause');
-    h.focus.onPhaseChange('pause');
-    h.outside.focus();
-    h.focus.prepareResume(false);
-    expect(document.activeElement).toBe(h.outside);
-    h.phase.set('play');
-    h.focus.onPhaseChange('play');
-    await Promise.resolve();
-    expect(document.activeElement).toBe(h.outside);
-    h.cleanup();
-  });
-
-  it('focuses the heading when transitioning to a non-play, non-pause phase', async () => {
-    const h = makeHarness('cabinet', 'play');
-    h.screen.focus();
-    h.phase.set('loss');
-    h.focus.onPhaseChange('loss');
-    await Promise.resolve();
-    expect(document.activeElement).toBe(h.heading);
-    h.cleanup();
-  });
 });

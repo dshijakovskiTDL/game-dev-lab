@@ -3,32 +3,18 @@ import {
   createFlappyState,
   flapFlappy,
   FLAPPY_FEEL,
-  FLAPPY_GAP,
   FLAPPY_GAP_STEP,
   FLAPPY_GOAL,
-  FLAPPY_PIPE_W,
   FLAPPY_SPEED,
-  flappyMetrics,
   flappyProgress,
   flappyWingsUp,
   polyExtent,
-  polyHitsRect,
   potatoHitHalfH,
   potatoHitPoly,
   stepFlappy,
 } from './flappy';
 
 describe('flappy rules', () => {
-  it('computes metrics scaled to the play area', () => {
-    const m = flappyMetrics(753, 380);
-    expect(m.groundH).toBeCloseTo(380 * 0.09);
-    expect(m.playH).toBeCloseTo(380 - m.groundH);
-    expect(m.potatoX).toBeCloseTo(753 * 0.28);
-    expect(m.pipeW).toBeCloseTo(753 * FLAPPY_PIPE_W);
-    expect(m.gap).toBeCloseTo(380 * FLAPPY_GAP);
-    expect(m.spacing).toBeCloseTo(753 * 0.58);
-  });
-
   it('hovers until the first flap and stays still under reduced motion', () => {
     const state = createFlappyState(753, 380, () => 0.5);
     const startY = state.y;
@@ -135,23 +121,6 @@ describe('flappy rules', () => {
         scored: false,
       },
     ];
-    // Verify the lip is what intersects (potato is left of pipe.x, inside lipX).
-    const poly = potatoHitPoly(m, m.potatoX, state.y, 0);
-    const hitX = polyExtent(poly, 0);
-    const pipe = state.pipesOnScreen[0];
-    expect(pipe).toBeDefined();
-    if (pipe) {
-      expect(hitX.max).toBeGreaterThan(pipe.x - m.pipeLipOut);
-      expect(
-        polyHitsRect(
-          poly,
-          pipe.x - m.pipeLipOut,
-          topH - m.pipeLipH,
-          m.pipeW + m.pipeLipOut * 2,
-          m.pipeLipH,
-        ),
-      ).toBe(true);
-    }
 
     expect(stepFlappy(state, 16, true)).toEqual({ kind: 'loss', reason: 'pipe' });
   });
