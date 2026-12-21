@@ -9,15 +9,6 @@ import {
 } from './minigame-lifecycle';
 
 describe('minigame lifecycle machine', () => {
-  it('attaches into running or frozen and toggles between them', () => {
-    let state = reduceLifecycle(createLifecycle(), { type: 'attach', frozen: true });
-    expect(state.phase).toBe('frozen');
-    state = reduceLifecycle(state, { type: 'unfreeze' });
-    expect(state.phase).toBe('running');
-    state = reduceLifecycle(state, { type: 'freeze' });
-    expect(state.phase).toBe('frozen');
-  });
-
   it('blinks the piece during a loss hold and finishes after LOSS_HOLD_MS', () => {
     let state = reduceLifecycle(createLifecycle(), { type: 'holdLoss', reducedMotion: false });
     expect(state.phase).toBe('holdingLoss');

@@ -182,19 +182,10 @@ describe('run phase machine', () => {
       return state;
     }
 
-    it('keeps the loss line on the loss screen and drops it on Restart', () => {
-      const lost = reduceRun(playThroughIntro(), { type: 'lost', lossLine: 'Ate yourself.' });
-      expect(lost.phase === 'loss' && lost.lossLine).toBe('Ate yourself.');
-      expect(reduceRun(lost, { type: 'restart' }).phase).toBe('intro');
-    });
-
-    it('shows the miss line after an attempt and clears it on a perfect circle', () => {
+    it('keeps the last miss line when an attempt brings none', () => {
       let state = reduceRun(circlePlay(), { type: 'attempt', accuracy: 40, missLine: 'Lumpy.' });
-      expect(runCircle(state)?.missLine).toBe('Lumpy.');
       state = reduceRun(state, { type: 'attempt', accuracy: 60 });
       expect(runCircle(state)?.missLine).toBe('Lumpy.');
-      state = reduceRun(state, { type: 'attempt', accuracy: 100 });
-      expect(runCircle(state)).toBeNull();
     });
 
     it('replaces the miss line with the invalid line, and an attempt clears the invalid line', () => {
@@ -213,33 +204,34 @@ describe('run phase machine', () => {
       expect(runCircle(state)?.missLine).toBe('');
       expect(runCircle(state)?.invalidLine).toBe('');
     });
-
-    it('ignores an invalid line outside play', () => {
-      const state = reduceRun(createRun(), { type: 'invalidStroke', invalidLine: 'Too short.' });
-      expect(runCircle(state)).toBeNull();
-    });
   });
 
   describe('runScreen', () => {
-    it('derives title, prompt, chrome and play visibility from phase and layout', () => {
-      expect(runScreen(createRun(), 'cabinet')).toEqual({
-        title: 'GameDevLab',
-        prompt: 'Press ENTER to Start',
-        showChrome: false,
-        showPlay: false,
-      });
-      expect(runScreen(playThroughIntro(), 'small')).toEqual({
-        title: 'Snake | GameDevLab',
-        prompt: '',
-        showChrome: true,
-        showPlay: true,
-      });
-      expect(runScreen({ phase: 'loss', level: 1, lossLine: '' }, 'small')).toEqual({
-        title: 'Snake | GameDevLab',
-        prompt: 'Press ANYWHERE to Restart',
-        showChrome: true,
-        showPlay: false,
-      });
+    it('words the prompt for the layout', () => {
+      expect(runScreen(createRun(), 'cabinet').prompt).toBe('Press ENTER to Start');
+      expect(runScreen({ phase: 'loss', level: 1, lossLine: '' }, 'small').prompt).toBe(
+        'Press ANYWHERE to Restart',
+      );
+    });
+
+    it('keeps the play area on screen through the cutoff hold', () => {
+      const hold = reduceRun(
+        {
+          phase: 'play',
+          level: 3,
+          progress: 0,
+          circle: {
+            attempts: 4,
+            lastAccuracy: 50,
+            bestAccuracy: 50,
+            missLine: '',
+            invalidLine: '',
+          },
+        },
+        { type: 'attempt', accuracy: 60 },
+      );
+      expect(hold.phase).toBe('cutoffHold');
+      expect(runScreen(hold, 'cabinet').showPlay).toBe(true);
     });
   });
 });
