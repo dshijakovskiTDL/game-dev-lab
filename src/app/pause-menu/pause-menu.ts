@@ -1,18 +1,27 @@
 import { DOCUMENT } from '@angular/common';
 import {
   Component,
+  computed,
   effect,
   ElementRef,
   inject,
   input,
   output,
   signal,
+  untracked,
   viewChild,
   viewChildren,
 } from '@angular/core';
 import { CLIPBOARD_MESSAGE, COPY_FAIL, COPY_SUCCESS } from '../copy/copy';
 import type { LayoutKind } from '../layout/layout';
 import { ThemePicker } from '../theme/theme-picker';
+import {
+  createPauseMenuState,
+  reducePauseMenu,
+  type PauseMenuEvent,
+  type PauseMenuFocus,
+  type PauseMenuState,
+} from './pause-menu-state';
 
 /**
  * The pause menu: a non-modal dialog over the screen. It owns its dialog, roving focus,
@@ -36,29 +45,39 @@ export class PauseMenu {
   readonly copySuccess = COPY_SUCCESS;
   readonly copyFail = COPY_FAIL;
   readonly clipboardMessage = CLIPBOARD_MESSAGE;
-  readonly pauseIndex = signal(0);
-  readonly confirmOpen = signal(false);
-  readonly confirmFailed = signal(false);
+
+  private readonly state = signal<PauseMenuState>(createPauseMenuState());
+  readonly pauseIndex = computed(() => {
+    const s = this.state();
+    return s.kind === 'menu' ? s.index : 0;
+  });
+  readonly confirmOpen = computed(() => this.state().kind === 'confirm');
+  readonly confirmFailed = computed(() => {
+    const s = this.state();
+    return s.kind === 'confirm' && s.failed;
+  });
 
   private readonly dialogRef = viewChild<ElementRef<HTMLDialogElement>>('pauseDialog');
   private readonly continueButton = viewChild<ElementRef<HTMLButtonElement>>('continueButton');
   private readonly pauseOptions = viewChildren<ElementRef<HTMLButtonElement>>('pauseOption');
   private readonly confirmButton = viewChild<ElementRef<HTMLButtonElement>>('confirmButton');
-  private lastConfirmOpen = false;
 
   constructor() {
     effect(() => {
       const open = this.open();
-      if (!open && this.confirmOpen()) {
-        this.confirmOpen.set(false);
-      }
-      const confirm = this.confirmOpen();
-      this.document.documentElement.toggleAttribute('data-confirm-open', open && confirm);
+      untracked(() => {
+        this.apply({ type: open ? 'open' : 'close' });
+      });
+    });
+
+    effect(() => {
+      const s = this.state();
+      const open = s.kind !== 'closed';
+      this.document.documentElement.toggleAttribute('data-confirm-open', s.kind === 'confirm');
       const dialog = this.dialogRef()?.nativeElement;
       if (dialog) {
-        this.syncDialog(dialog, open, confirm);
+        this.syncDialog(dialog, open);
       }
-      this.lastConfirmOpen = confirm;
     });
   }
 
@@ -67,17 +86,17 @@ export class PauseMenu {
   }
 
   async giveA(): Promise<void> {
+    let failed = false;
     try {
       await navigator.clipboard.writeText(CLIPBOARD_MESSAGE);
-      this.confirmFailed.set(false);
     } catch {
-      this.confirmFailed.set(true);
+      failed = true;
     }
-    this.confirmOpen.set(true);
+    this.apply({ type: 'openConfirm', failed });
   }
 
   closeConfirm(): void {
-    this.confirmOpen.set(false);
+    this.apply({ type: 'closeConfirm' });
   }
 
   /** Fires for every close. Only a close the player caused resumes; our own close already has open === false. */
@@ -88,7 +107,7 @@ export class PauseMenu {
   }
 
   onPauseOptionFocus(index: number): void {
-    this.pauseIndex.set(index);
+    this.apply({ type: 'focusOption', index });
   }
 
   onPauseMenuKey(event: KeyboardEvent): void {
@@ -96,40 +115,49 @@ export class PauseMenu {
       return;
     }
     const step = event.key === 'ArrowDown' ? 1 : -1;
-    const options = this.pauseOptions();
-    if (options.length === 0) {
+    const count = this.pauseOptions().length;
+    if (count === 0) {
       return;
     }
     event.preventDefault();
-    const next = Math.max(0, Math.min(options.length - 1, this.pauseIndex() + step));
-    if (next === this.pauseIndex()) {
-      return;
-    }
-    this.pauseIndex.set(next);
-    options[next]?.nativeElement.focus();
+    this.apply({ type: 'move', step, count });
   }
 
-  private syncDialog(dialog: HTMLDialogElement, open: boolean, confirm: boolean): void {
+  private apply(event: PauseMenuEvent): void {
+    const transition = reducePauseMenu(this.state(), event);
+    this.state.set(transition.state);
+    this.focusTarget(transition.focus, transition.state);
+  }
+
+  private focusTarget(target: PauseMenuFocus, state: PauseMenuState): void {
+    if (!target) {
+      return;
+    }
+    if (target === 'option' && state.kind === 'menu') {
+      this.pauseOptions()[state.index]?.nativeElement.focus();
+      return;
+    }
+    queueMicrotask(() => {
+      if (target === 'continue') {
+        this.continueButton()?.nativeElement.focus();
+      } else if (target === 'confirm') {
+        this.confirmButton()?.nativeElement.focus();
+      }
+    });
+  }
+
+  private syncDialog(dialog: HTMLDialogElement, open: boolean): void {
     if (open && !dialog.open) {
       if (typeof dialog.show === 'function') {
         dialog.show();
       } else {
         dialog.setAttribute('open', '');
       }
-      this.pauseIndex.set(0);
-      queueMicrotask(() => this.continueButton()?.nativeElement.focus());
     } else if (!open && dialog.open) {
       if (typeof dialog.close === 'function') {
         dialog.close();
       } else {
         dialog.removeAttribute('open');
-      }
-    } else if (open && dialog.open) {
-      if (confirm) {
-        queueMicrotask(() => this.confirmButton()?.nativeElement.focus());
-      } else if (this.lastConfirmOpen) {
-        this.pauseIndex.set(0);
-        queueMicrotask(() => this.continueButton()?.nativeElement.focus());
       }
     }
   }
