@@ -1,4 +1,4 @@
 {
   "*": "prettier --write --ignore-unknown",
-  "*.{ts,html}": "eslint --fix --max-warnings=0"
+  "*.{ts,html}": "eslint --fix --max-warnings=0 --no-warn-ignored"
 }

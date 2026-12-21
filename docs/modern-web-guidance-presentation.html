@@ -1,0 +1,1099 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light dark" />
+  <title>modern-web-guidance CLI — Field Evaluation &amp; Playbook</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #2563eb;
+      --accent-soft: #dbeafe;
+      --green: #16a34a;
+      --green-soft: #dcfce7;
+      --amber: #d97706;
+      --amber-soft: #fef3c7;
+      --red: #dc2626;
+      --red-soft: #fee2e2;
+      --slate: #64748b;
+      --slate-soft: #e2e8f0;
+      --bar-helped: #15803d;
+      --bar-neutral: #475569;
+      --bar-miss: #b45309;
+      --bar-misleading: #b91c1c;
+      --bar-text: #ffffff;
+      --shadow: 0 1px 3px rgb(15 23 42 / 0.06), 0 4px 16px rgb(15 23 42 / 0.04);
+      --radius: 14px;
+      --nav-w: 240px;
+      --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0b1120;
+        --surface: #111827;
+        --surface-2: #1e293b;
+        --border: #1f2937;
+        --text: #f8fafc;
+        --muted: #94a3b8;
+        --accent: #60a5fa;
+        --accent-soft: rgb(59 130 246 / 0.16);
+        --green: #4ade80;
+        --green-soft: rgb(34 197 94 / 0.16);
+        --amber: #fbbf24;
+        --amber-soft: rgb(245 158 11 / 0.16);
+        --red: #f87171;
+        --red-soft: rgb(239 68 68 / 0.16);
+        --slate: #94a3b8;
+        --slate-soft: rgb(148 163 184 / 0.18);
+        --bar-helped: #4ade80;
+        --bar-neutral: #94a3b8;
+        --bar-miss: #fbbf24;
+        --bar-misleading: #f87171;
+        --bar-text: #0b1120;
+        --shadow: 0 1px 3px rgb(0 0 0 / 0.35), 0 6px 24px rgb(0 0 0 / 0.25);
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #1f2937;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #60a5fa;
+      --accent-soft: rgb(59 130 246 / 0.16);
+      --green: #4ade80;
+      --green-soft: rgb(34 197 94 / 0.16);
+      --amber: #fbbf24;
+      --amber-soft: rgb(245 158 11 / 0.16);
+      --red: #f87171;
+      --red-soft: rgb(239 68 68 / 0.16);
+      --slate: #94a3b8;
+      --slate-soft: rgb(148 163 184 / 0.18);
+      --bar-helped: #4ade80;
+      --bar-neutral: #94a3b8;
+      --bar-miss: #fbbf24;
+      --bar-misleading: #f87171;
+      --bar-text: #0b1120;
+      --shadow: 0 1px 3px rgb(0 0 0 / 0.35), 0 6px 24px rgb(0 0 0 / 0.25);
+    }
+
+    * { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    a {
+      color: var(--accent);
+      text-underline-offset: 0.2em;
+    }
+
+    a[target="_blank"]::after {
+      content: "";
+      display: inline-block;
+      width: 0.8em;
+      height: 0.8em;
+      margin-left: 0.25em;
+      vertical-align: -0.08em;
+      background: currentColor;
+      opacity: 0.85;
+      -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.5 3.5H3.5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-3'/%3E%3Cpath d='M9.5 2.5h4v4'/%3E%3Cpath d='M13.5 2.5 7 9'/%3E%3C/svg%3E") center / contain no-repeat;
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.5 3.5H3.5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-3'/%3E%3Cpath d='M9.5 2.5h4v4'/%3E%3Cpath d='M13.5 2.5 7 9'/%3E%3C/svg%3E") center / contain no-repeat;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.875em;
+      background: var(--surface-2);
+      padding: 0.15em 0.4em;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+
+    /* Layout */
+    .layout {
+      display: grid;
+      grid-template-columns: var(--nav-w) minmax(0, 1fr);
+      min-height: 100dvh;
+    }
+
+    /* Sticky Sidebar Nav */
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100dvh;
+      padding: 1.5rem 1.25rem;
+      border-right: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+      overflow-y: auto;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .brand-eyebrow {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .brand-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin: 0;
+      line-height: 1.3;
+    }
+
+    .nav-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .nav-list a {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.5rem 0.75rem;
+      border-radius: 8px;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: background 150ms ease, color 150ms ease;
+    }
+
+    .nav-list a:hover {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    .nav-list a.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .nav-num {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      opacity: 0.75;
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .theme-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 0.55rem 0.85rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .theme-btn:hover { border-color: var(--accent); }
+    .theme-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .meta-note {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    /* Main Content */
+    main {
+      max-width: 1188px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 3rem 3rem 6rem;
+      display: flex;
+      flex-direction: column;
+      gap: 4.5rem;
+    }
+
+    section {
+      scroll-margin-top: 2rem;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 2.75rem;
+      border-radius: var(--radius);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      width: fit-content;
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .quick-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+    }
+
+    .link-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.45rem 0.85rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.84rem;
+      font-weight: 600;
+      transition: border-color 150ms ease, background 150ms ease;
+    }
+
+    .link-chip:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .link-chip.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .link-chip.primary:hover {
+      opacity: 0.92;
+      color: #ffffff;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.85rem, 3.2vw, 2.65rem);
+      line-height: 1.32;
+      margin: 0;
+      letter-spacing: -0.025em;
+      text-wrap: balance;
+    }
+
+    .hero p.lead {
+      font-size: 1.08rem;
+      line-height: 1.75;
+      color: var(--muted);
+      margin: 0;
+      text-wrap: pretty;
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1.25rem;
+      margin-top: 0.75rem;
+    }
+
+    .kpi {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem 1.35rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .kpi-val {
+      font-size: 1.85rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+    }
+
+    .kpi-val.green { color: var(--green); }
+    .kpi-val.accent { color: var(--accent); }
+    .kpi-val.amber { color: var(--amber); }
+    .kpi-val.red { color: var(--red); }
+
+    .kpi-label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .kpi-sub {
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    /* Section Headings */
+    .sec-head {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .sec-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .sec-head h2 {
+      font-size: clamp(1.4rem, 2.2vw, 1.85rem);
+      line-height: 1.25;
+      margin: 0;
+      letter-spacing: -0.02em;
+    }
+
+    .sec-head p {
+      margin: 0;
+      color: var(--muted);
+      max-width: 68ch;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.85rem;
+      box-shadow: var(--shadow);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.6rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.6rem;
+    }
+
+    /* Stacked Bar */
+    .stacked-bar {
+      display: flex;
+      height: 36px;
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      margin: 1.15rem 0;
+    }
+
+    .seg {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--bar-text);
+      white-space: nowrap;
+      overflow: hidden;
+      letter-spacing: 0.01em;
+    }
+
+    .seg.helped { background: var(--bar-helped); }
+    .seg.neutral { background: var(--bar-neutral); }
+    .seg.miss { background: var(--bar-miss); }
+    .seg.misleading { background: var(--bar-misleading); }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.9rem 1.5rem;
+      font-size: 0.86rem;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      color: var(--muted);
+    }
+
+    .legend-item strong { color: var(--text); }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    .dot.helped { background: var(--green); }
+    .dot.neutral { background: var(--slate); }
+    .dot.miss { background: var(--amber); }
+    .dot.misleading { background: var(--red); }
+
+    /* Horizontal Bar Chart */
+    .hbar-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      margin-top: 1.15rem;
+    }
+
+    .hbar-row {
+      display: grid;
+      grid-template-columns: 185px minmax(0, 1fr) 42px;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.84rem;
+    }
+
+    .hbar-label {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .hbar-track {
+      height: 10px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      overflow: hidden;
+    }
+
+    .hbar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--accent);
+    }
+
+    .hbar-val {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-align: right;
+    }
+
+    /* Feature / Pro / Con Cards */
+    .tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      margin-bottom: 0.6rem;
+    }
+
+    .tag.pro { background: var(--green-soft); color: var(--green); }
+    .tag.con { background: var(--amber-soft); color: var(--amber); }
+    .tag.danger { background: var(--red-soft); color: var(--red); }
+    .tag.info { background: var(--accent-soft); color: var(--accent); }
+
+    .card h3 {
+      margin: 0 0 0.75rem;
+      font-size: 1.1rem;
+      line-height: 1.35;
+    }
+
+    .card ul {
+      margin: 0.75rem 0 0;
+      padding-left: 1.2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+      font-size: 0.94rem;
+      color: var(--muted);
+    }
+
+    .card ul strong { color: var(--text); }
+
+    .quote {
+      margin: 1.2rem 0 0;
+      padding: 0.85rem 1rem;
+      border-left: 3px solid var(--accent);
+      background: var(--surface-2);
+      border-radius: 0 8px 8px 0;
+      font-size: 0.86rem;
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    /* Callout */
+    .callout {
+      border-radius: var(--radius);
+      padding: 1.75rem 2rem;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+
+    .callout.danger {
+      border-left: 4px solid var(--red);
+    }
+
+    .callout.info {
+      border-left: 4px solid var(--accent);
+    }
+
+    .callout h3 {
+      margin: 0 0 0.65rem;
+      font-size: 1.1rem;
+    }
+
+    .callout p {
+      margin: 0.75rem 0 0;
+      font-size: 0.95rem;
+      color: var(--muted);
+    }
+
+    /* Playbook Matrix */
+    .matrix-card {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .matrix-card.do { border-top: 3px solid var(--green); }
+    .matrix-card.verify { border-top: 3px solid var(--amber); }
+    .matrix-card.skip { border-top: 3px solid var(--slate); }
+
+    /* Numbered Rules */
+    .rules {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.35rem;
+      counter-reset: rule;
+    }
+
+    .rule {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.45rem 1.5rem;
+      counter-increment: rule;
+    }
+
+    .rule::before {
+      content: "0" counter(rule);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent);
+      display: block;
+      margin-bottom: 0.45rem;
+    }
+
+    .rule h4 {
+      margin: 0 0 0.5rem;
+      font-size: 1rem;
+      line-height: 1.35;
+    }
+
+    .rule p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    /* Bottom Line */
+    .verdict-box {
+      background: linear-gradient(135deg, var(--accent-soft), var(--surface));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2.5rem;
+      box-shadow: var(--shadow);
+    }
+
+    .verdict-box h2 {
+      margin: 0.35rem 0 0.9rem;
+      font-size: 1.55rem;
+      line-height: 1.3;
+    }
+
+    .verdict-box p {
+      margin: 0.85rem 0 0;
+      color: var(--muted);
+    }
+
+    /* Responsive */
+    @media (max-width: 960px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar {
+        position: sticky;
+        top: 0;
+        height: auto;
+        z-index: 20;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+        padding: 0.85rem 1.25rem;
+        flex-direction: row;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+      }
+      .nav-list { flex-direction: row; flex-wrap: wrap; gap: 0.25rem; }
+      .nav-list a { padding: 0.35rem 0.6rem; font-size: 0.82rem; }
+      .sidebar-footer { margin-top: 0; margin-left: auto; padding-top: 0; border-top: none; }
+      .meta-note { display: none; }
+      main { padding: 1.5rem 1.25rem 4rem; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+
+    @media print {
+      .sidebar { display: none; }
+      .layout { grid-template-columns: 1fr; }
+      main { padding: 0; max-width: none; }
+      .card, .hero, .callout { box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <nav class="sidebar" aria-label="Presentation sections">
+      <div class="brand">
+        <span class="brand-eyebrow">Field Evaluation</span>
+        <p class="brand-title">modern-web-guidance CLI</p>
+      </div>
+
+      <ul class="nav-list">
+        <li><a href="#overview" class="active"><span class="nav-num">01</span> Overview</a></li>
+        <li><a href="#numbers"><span class="nav-num">02</span> By the Numbers</a></li>
+        <li><a href="#pros"><span class="nav-num">03</span> Where It Shines</a></li>
+        <li><a href="#cons"><span class="nav-num">04</span> Blind Spots &amp; Cons</a></li>
+        <li><a href="#misleading"><span class="nav-num">05</span> Staleness Risk</a></li>
+        <li><a href="#playbook"><span class="nav-num">06</span> Usage Playbook</a></li>
+        <li><a href="#verdict"><span class="nav-num">07</span> Bottom Line</a></li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <button type="button" class="theme-btn" id="themeToggle" aria-label="Toggle color theme">
+          <span id="themeIcon" aria-hidden="true">◐</span>
+          <span id="themeLabel">Switch theme</span>
+        </button>
+        <p class="meta-note">Source: <a href="https://github.com/dshijakovskiTDL/game-dev-lab/blob/main/docs/modern-web-guidance-log.md" target="_blank" rel="noopener noreferrer"><code>docs/modern-web-guidance-log.md</code></a><br />117 entries · Dec 17–21, 2026</p>
+      </div>
+    </nav>
+
+    <main>
+      <!-- 01 OVERVIEW -->
+      <section id="overview" class="hero">
+        <span class="pill">GameDevLab · Angular 22 Arcade Case Study</span>
+        <h1>What <code>modern-web-guidance</code> Is Great At — and Where It Falls Short</h1>
+        <p class="lead">
+          Over five days of building <a href="https://dshijakovskitdl.github.io/game-dev-lab/" target="_blank" rel="noopener noreferrer">GameDevLab</a> (an Angular 22 browser arcade with three 2D-canvas minigames, responsive cabinet/phone layouts, and full keyboard/touch accessibility), we logged <strong>117 consecutive consultations</strong> of the <a href="https://www.npmjs.com/package/modern-web-guidance" target="_blank" rel="noopener noreferrer"><code>modern-web-guidance</code></a> CLI — including every miss, transient failure, and stale claim.
+        </p>
+
+        <div class="quick-links">
+          <a class="link-chip primary" href="https://dshijakovskitdl.github.io/game-dev-lab/" target="_blank" rel="noopener noreferrer">Play GameDevLab</a>
+          <a class="link-chip" href="https://github.com/dshijakovskiTDL/game-dev-lab" target="_blank" rel="noopener noreferrer">GameDevLab Repo</a>
+          <a class="link-chip" href="https://github.com/GoogleChrome/modern-web-guidance-src" target="_blank" rel="noopener noreferrer">modern-web-guidance Guides (GitHub)</a>
+          <a class="link-chip" href="https://www.npmjs.com/package/modern-web-guidance" target="_blank" rel="noopener noreferrer">CLI on npm</a>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi">
+            <span class="kpi-val accent">117</span>
+            <span class="kpi-label">Logged consultations</span>
+            <span class="kpi-sub">Every UI, CSS &amp; a11y task</span>
+          </div>
+          <div class="kpi">
+            <span class="kpi-val green">66.7%</span>
+            <span class="kpi-label">Helped (78)</span>
+            <span class="kpi-sub">Concrete rule or guardrail applied</span>
+          </div>
+          <div class="kpi">
+            <span class="kpi-val accent">62.4%</span>
+            <span class="kpi-label">Partially changed (73)</span>
+            <span class="kpi-sub">Upgraded details, not core design</span>
+          </div>
+          <div class="kpi">
+            <span class="kpi-val red">1</span>
+            <span class="kpi-label">Misleading (0.9%)</span>
+            <span class="kpi-sub">Stale Firefox support claim</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 02 BY THE NUMBERS -->
+      <section id="numbers">
+        <div class="sec-head">
+          <span class="sec-kicker">02 · Quantitative Breakdown</span>
+          <h2>By the Numbers</h2>
+          <p>Most consultations didn't invent a new architecture — they acted as a high-signal checklist that caught accessibility, contrast, motion, and modern CSS edge cases.</p>
+        </div>
+
+        <div class="grid-2">
+          <article class="card">
+            <h3>Consultation Verdicts (n = 117)</h3>
+            <div class="stacked-bar" role="img" aria-label="Verdicts: 78 helped, 29 neutral, 9 miss, 1 misleading">
+              <div class="seg helped" style="width: 66.7%">67%</div>
+              <div class="seg neutral" style="width: 24.8%">25%</div>
+              <div class="seg miss" style="width: 7.7%">8%</div>
+              <div class="seg misleading" style="width: 0.9%"></div>
+            </div>
+            <div class="legend">
+              <span class="legend-item"><span class="dot helped"></span><strong>78</strong> Helped (66.7%)</span>
+              <span class="legend-item"><span class="dot neutral"></span><strong>29</strong> Neutral (24.8%)</span>
+              <span class="legend-item"><span class="dot miss"></span><strong>9</strong> Miss (7.7%)</span>
+              <span class="legend-item"><span class="dot misleading"></span><strong>1</strong> Misleading (0.9%)</span>
+            </div>
+
+            <h3 style="margin-top: 1.5rem;">"Would I have done this anyway?"</h3>
+            <div class="stacked-bar" role="img" aria-label="Would have done anyway: 73 partially, 42 yes or mostly yes, 2 no">
+              <div class="seg helped" style="width: 62.4%">62% Partially</div>
+              <div class="seg neutral" style="width: 35.9%">36% Yes</div>
+              <div class="seg misleading" style="width: 1.7%"></div>
+            </div>
+            <div class="legend">
+              <span class="legend-item"><span class="dot helped"></span><strong>73</strong> Partially (62.4%)</span>
+              <span class="legend-item"><span class="dot neutral"></span><strong>42</strong> Yes / Mostly yes (35.9%)</span>
+              <span class="legend-item"><span class="dot misleading"></span><strong>2</strong> No (1.7%)</span>
+            </div>
+          </article>
+
+          <article class="card">
+            <h3>Most-Used Guides</h3>
+            <div class="hbar-list">
+              <div class="hbar-row"><span class="hbar-label">accessibility</span><div class="hbar-track"><div class="hbar-fill" style="width:100%"></div></div><span class="hbar-val">49</span></div>
+              <div class="hbar-row"><span class="hbar-label">form-factor-adaptation</span><div class="hbar-track"><div class="hbar-fill" style="width:88%"></div></div><span class="hbar-val">43</span></div>
+              <div class="hbar-row"><span class="hbar-label">motion</span><div class="hbar-track"><div class="hbar-fill" style="width:59%"></div></div><span class="hbar-val">29</span></div>
+              <div class="hbar-row"><span class="hbar-label">html</span><div class="hbar-track"><div class="hbar-fill" style="width:53%"></div></div><span class="hbar-val">26</span></div>
+              <div class="hbar-row"><span class="hbar-label">css-layout</span><div class="hbar-track"><div class="hbar-fill" style="width:49%"></div></div><span class="hbar-val">24</span></div>
+              <div class="hbar-row"><span class="hbar-label">color</span><div class="hbar-track"><div class="hbar-fill" style="width:43%"></div></div><span class="hbar-val">21</span></div>
+              <div class="hbar-row"><span class="hbar-label">dialog</span><div class="hbar-track"><div class="hbar-fill" style="width:37%"></div></div><span class="hbar-val">18</span></div>
+              <div class="hbar-row"><span class="hbar-label">typography</span><div class="hbar-track"><div class="hbar-fill" style="width:33%"></div></div><span class="hbar-val">16</span></div>
+              <div class="hbar-row"><span class="hbar-label">natural-interactions</span><div class="hbar-track"><div class="hbar-fill" style="width:31%"></div></div><span class="hbar-val">15</span></div>
+              <div class="hbar-row"><span class="hbar-label">icons</span><div class="hbar-track"><div class="hbar-fill" style="width:29%"></div></div><span class="hbar-val">14</span></div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- 03 WHERE IT SHINES -->
+      <section id="pros">
+        <div class="sec-head">
+          <span class="sec-kicker">03 · Strengths &amp; Wins</span>
+          <h2>Where <code>modern-web-guidance</code> Shines</h2>
+          <p>Its highest value is preventing subtle regressions in native HTML, accessibility, motion safety, and modern CSS features that training data often gets wrong.</p>
+        </div>
+
+        <div class="grid-2">
+          <article class="card">
+            <span class="tag pro">Accessibility &amp; Semantics</span>
+            <h3>Native Controls Over Hand-Rolled ARIA</h3>
+            <ul>
+              <li><strong>Native <code>&lt;dialog&gt;</code></strong>: Stopped us from adding redundant <code>role="dialog"</code>, <code>aria-modal</code>, focus traps, or duplicate Esc handlers — and clearly distinguished <code>showModal()</code> vs non-modal <code>show()</code>.</li>
+              <li><strong>Focus vs <code>aria-hidden</code></strong>: Caught that <code>tabindex="-1"</code> buttons inside an <code>aria-hidden</code> panel can still receive click focus; led to plain decorative elements.</li>
+              <li><strong>Touch &amp; Forced Colors</strong>: Enforced <code>44×44px</code> coarse-pointer targets, safe-area insets, and <code>@media (forced-colors: active)</code> fallbacks across every theme.</li>
+            </ul>
+            <p class="quote">"DON'T add role="dialog", aria-modal, a focus trap, inert toggling or an Esc handler."</p>
+          </article>
+
+          <article class="card">
+            <span class="tag pro">Modern CSS Guardrails</span>
+            <h3>Current Specs, Not 2021 Habits</h3>
+            <ul>
+              <li><strong>Color &amp; Contrast</strong>: Directed us to <code>color-mix(in oklab, ...)</code> for dark/neutral mixes and <code>contrast-color()</code> with hard-coded fallbacks.</li>
+              <li><strong>Typography</strong>: Enforced the <strong>2.5× max/min ratio</strong> on <code>clamp()</code> so 200% browser zoom still works, plus <code>font-size-adjust: from-font</code> and when <em>not</em> to use <code>text-box-trim</code>.</li>
+              <li><strong>Layout &amp; Dialogs</strong>: Flagged <code>::backdrop</code> needing <code>overflow: hidden</code> for <code>overscroll-behavior: contain</code>, and <code>border-radius: calc(infinity * 1px)</code> for pills.</li>
+            </ul>
+            <p class="quote">"Prefer in oklab by default for color-mix(), especially when mixing neutrals."</p>
+          </article>
+
+          <article class="card">
+            <span class="tag pro">Motion &amp; Interaction Safety</span>
+            <h3>Real Bugs Caught Before Shipping</h3>
+            <ul>
+              <li><strong>Flash-rate safety</strong>: Directly caught a 125ms (4Hz) loss blink we drafted and slowed it to 250ms (2Hz) to stay under the <strong>3 flashes/sec</strong> limit.</li>
+              <li><strong>Opt-in motion</strong>: Standardized gating decorative animations inside <code>@media (prefers-reduced-motion: no-preference)</code> and adding a pause control for &gt;5s auto-running background drift.</li>
+              <li><strong>View Transitions</strong>: Surfaced <code>transition.ready.catch(() =&gt; {})</code> to prevent unhandled rejections during rapid theme switching.</li>
+            </ul>
+            <p class="quote">"Don't exceed flash limits (three per second)… This applies whatever the user's motion preference."</p>
+          </article>
+
+          <article class="card">
+            <span class="tag pro">Subtle Platform Gotchas</span>
+            <h3>Edge Cases Easy to Forget</h3>
+            <ul>
+              <li><strong>Theme persistence</strong>: Inline non-module, non-deferred pre-paint script in <code>index.html</code> + <code>try/catch</code> for blocked storage + cross-tab <code>storage</code> event sync.</li>
+              <li><strong>Touch action</strong>: Used <code>touch-action: manipulation</code> (not <code>none</code>) for tap-to-jump, reserving <code>none</code> strictly for the drawing canvas.</li>
+              <li><strong>Input device gating</strong>: Used <code>matchMedia('(pointer: coarse)')</code> instead of viewport width or UA sniffing to gate mobile fullscreen.</li>
+            </ul>
+            <p class="quote">"Reserve none for elements where no native touch behavior makes sense, such as a drawing canvas."</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- 04 BLIND SPOTS & CONS -->
+      <section id="cons">
+        <div class="sec-head">
+          <span class="sec-kicker">04 · Limitations &amp; Friction</span>
+          <h2>Where It Struggles (Cons &amp; Blind Spots)</h2>
+          <p>The CLI is built for standard web apps and documents. Push outside that lane — or rely on it blindly inside a framework — and its signal drops sharply.</p>
+        </div>
+
+        <div class="grid-2">
+          <article class="card">
+            <span class="tag con">Domain Blind Spot</span>
+            <h3>2D Canvas &amp; Game-Specific UX</h3>
+            <ul>
+              <li>No coverage for 2D game loops, high-DPI <code>devicePixelRatio</code> backing stores, hairline canvas grids, or hitbox/sprite rendering.</li>
+              <li>Pointer-capture 4-way swipes and freehand canvas drawing only returned list-swipe or DOM-drag guides.</li>
+              <li>Canvas queries repeatedly returned <code>expose-canvas-content-to-browser-features</code> (which was gated as a volatile <code>canvas-html</code> API).</li>
+            </ul>
+          </article>
+
+          <article class="card">
+            <span class="tag con">Framework Friction</span>
+            <h3>Generic CSS Advice vs. Angular</h3>
+            <ul>
+              <li>When splitting our 2,036-line stylesheet, the <code>css</code> guide's main advice was <strong>cascade layers (<code>@layer</code>)</strong>.</li>
+              <li>In Angular, component styles are <strong>unlayered</strong> — and unlayered styles beat every <code>@layer</code>, which would have silently broken specificity ties.</li>
+              <li>Result: logged as a <code>miss</code>; we deliberately rejected <code>@layer</code> and used ordered <code>@import</code> files instead.</li>
+            </ul>
+          </article>
+
+          <article class="card">
+            <span class="tag con">Bespoke Platform Tasks</span>
+            <h3>Non-Standard Flows &amp; Micro-Tweaks</h3>
+            <ul>
+              <li><strong>Zero coverage</strong> for theme-swapped favicons, SSR-to-client boot screens, fullscreen/orientation-lock prompts, or custom radio arrow-key behavior (move focus without selecting).</li>
+              <li><strong>Over-querying trivial edits</strong>: Padding nudges, copy tweaks, and markup bug fixes accounted for most of the 29 <code>neutral</code> and 9 <code>miss</code> entries.</li>
+            </ul>
+          </article>
+
+          <article class="card">
+            <span class="tag con">CLI Reliability</span>
+            <h3>Transient Failures &amp; Volatile Gates</h3>
+            <ul>
+              <li><strong>17 of 117 entries (14.5%)</strong> hit transient CLI failures: <code>exit 137</code> (OOM/killed), missing <code>npx</code> binary, missing <code>guides.json</code>, or missing search index/model files. Retrying usually worked, but it adds latency.</li>
+              <li><strong>6 entries</strong> hit volatile-feature gates (<code>canvas-html</code>, <code>navigator.install</code>) that refused retrieval without an explicit unlock flag.</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <!-- 05 STALENESS RISK -->
+      <section id="misleading">
+        <div class="sec-head">
+          <span class="sec-kicker">05 · Case Study</span>
+          <h2>The One <code>misleading</code> Entry: Stale Browser Support</h2>
+          <p>Out of 117 consultations, only one was actively misleading — and it exposed the tool's single biggest structural risk.</p>
+        </div>
+
+        <div class="callout danger">
+          <span class="tag danger">Verdict: Misleading · 2026-12-20</span>
+          <h3>CSS Anchor Positioning &amp; the Stale Firefox Claim</h3>
+          <p>
+            When refactoring the pause menu to use CSS Anchor Positioning, the retrieved guide stated anchor positioning was <strong>"Unsupported in: Firefox"</strong>. Because the local skill snapshot was from <code>2026_11_10</code> and gave no staleness warning, we took that claim at face value and built a Firefox fallback — until the user pointed out that <strong>Firefox 147+ (Jan 2026)</strong> shipped it on by default.
+          </p>
+          <p>
+            <strong>Secondary gap:</strong> The guide also didn't mention that Chrome accepts <code>anchor-size()</code> in <code>width</code>/<code>height</code> but <em>not</em> in <code>border-radius</code>, which initially rendered square corners on the scrim.
+          </p>
+          <p>
+            <strong>Reported upstream:</strong> The stale claim is tracked in <a href="https://github.com/GoogleChrome/modern-web-guidance-src/issues/3871" target="_blank" rel="noopener noreferrer">GoogleChrome/modern-web-guidance-src#3871</a>.
+          </p>
+          <p>
+            <strong>Takeaway:</strong> Treat <code>modern-web-guidance</code> as authoritative on <em>patterns and accessibility semantics</em>, not as a live browser-compatibility database. Always cross-check "Unsupported in X" claims against <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_anchor_positioning" target="_blank" rel="noopener noreferrer">MDN</a> or <a href="https://caniuse.com/css-anchor-positioning" target="_blank" rel="noopener noreferrer">Can I Use</a>.
+          </p>
+        </div>
+      </section>
+
+      <!-- 06 PLAYBOOK -->
+      <section id="playbook">
+        <div class="sec-head">
+          <span class="sec-kicker">06 · Practical Playbook</span>
+          <h2>When &amp; How to Best Use It</h2>
+          <p>A decision matrix and five operating rules distilled from 117 real consultations.</p>
+        </div>
+
+        <div class="grid-3" style="margin-bottom: 1.5rem;">
+          <article class="card matrix-card do">
+            <span class="tag pro">High ROI · Always Consult</span>
+            <h3>Standard Web UI &amp; A11y</h3>
+            <ul>
+              <li>Modals, dialogs, popovers, toolbars, menus, forms</li>
+              <li>Color contrast, <code>color-mix()</code>, <code>forced-colors</code>, dark/theme persistence</li>
+              <li>Typography scales, <code>clamp()</code>, font fallbacks, wrapping</li>
+              <li>Animations, <code>prefers-reduced-motion</code>, flash limits, View Transitions</li>
+              <li>Responsive &amp; touch targets (<code>44×44</code>, safe-area insets)</li>
+            </ul>
+          </article>
+
+          <article class="card matrix-card verify">
+            <span class="tag con">Consult + Cross-Check</span>
+            <h3>Fast-Moving Specs &amp; Frameworks</h3>
+            <ul>
+              <li><strong>Browser support claims</strong> (Anchor Positioning, <code>focusgroup</code>, <code>appearance: base-select</code>) → verify on <a href="https://developer.mozilla.org/" target="_blank" rel="noopener noreferrer">MDN</a> / <a href="https://caniuse.com/" target="_blank" rel="noopener noreferrer">Can I Use</a></li>
+              <li><strong>Cascade/architecture advice</strong> (<code>@layer</code>, global resets) → check against Angular/framework scoping rules</li>
+              <li><strong>Volatile-gated APIs</strong> → treat the gate as a signal to stick to stable alternatives</li>
+            </ul>
+          </article>
+
+          <article class="card matrix-card skip">
+            <span class="tag info">Low ROI · Skip It</span>
+            <h3>Outside Its Lane</h3>
+            <ul>
+              <li>2D/3D canvas game loops, physics, hitboxes, sprite/pixel rendering</li>
+              <li>Custom pointer-capture game gestures (4-way swipes, freehand drawing)</li>
+              <li>Trivial spacing nudges, copy-only edits, or markup bug fixes</li>
+              <li>Favicons, boot screens, fullscreen/orientation lock</li>
+            </ul>
+          </article>
+        </div>
+
+        <div class="rules">
+          <div class="rule">
+            <h4>Consult once per feature, not per pixel nudge</h4>
+            <p>Querying at design/prototype time yielded the biggest wins; re-querying for minor padding or copy tweaks mostly produced <code>neutral</code> noise.</p>
+          </div>
+          <div class="rule">
+            <h4>Use it as a guardrail, not an autopilot</h4>
+            <p>62% of the time it didn't replace our plan — it upgraded the edge cases (focus return, <code>forced-colors</code>, <code>try/catch</code> storage, 3Hz flash cap).</p>
+          </div>
+          <div class="rule">
+            <h4>Keep the CLI snapshot updated</h4>
+            <p>Browser support moves fast. Stale snapshots can silently push unnecessary fallbacks or outdated "Unsupported" claims.</p>
+          </div>
+          <div class="rule">
+            <h4>Check framework compatibility before adopting</h4>
+            <p>Vanilla-web best practices like <code>@layer</code> can clash with framework-scoped styles (Angular, CSS Modules, Shadow DOM).</p>
+          </div>
+          <div class="rule">
+            <h4>Budget for occasional retries</h4>
+            <p>With ~14.5% transient CLI errors (<code>exit 137</code>, missing index), treat a single failure as flaky and retry once before moving on.</p>
+          </div>
+        </div>
+
+        <div class="callout info" style="margin-top: 1.75rem;">
+          <span class="tag info">CLI Reference</span>
+          <h3>Core <code>modern-web-guidance</code> Commands</h3>
+          <p>
+            Search with a 2–5 word action-oriented query: <code>npx -y modern-web-guidance@latest search "modal dialog focus"</code><br />
+            Retrieve one or more guides by ID: <code>npx -y modern-web-guidance@latest retrieve "dialog,accessibility"</code><br />
+            Audit legacy patterns in a codebase: <code>npx -y modern-web-guidance@latest legacy-scan src --json</code>
+          </p>
+          <p>
+            Docs &amp; source: <a href="https://www.npmjs.com/package/modern-web-guidance" target="_blank" rel="noopener noreferrer">npm package</a> · <a href="https://github.com/GoogleChrome/modern-web-guidance-src" target="_blank" rel="noopener noreferrer">GoogleChrome/modern-web-guidance-src</a> · <a href="https://web-platform-dx.github.io/web-features/" target="_blank" rel="noopener noreferrer">Web Platform Baseline</a>
+          </p>
+        </div>
+      </section>
+
+      <!-- 07 BOTTOM LINE -->
+      <section id="verdict" class="verdict-box">
+        <span class="sec-kicker">07 · Bottom Line</span>
+        <h2>Worth Keeping in the Workflow — With Clear Boundaries</h2>
+        <p>
+          Across 117 real-world consultations, <code>modern-web-guidance</code> delivered concrete value <strong>two-thirds of the time (66.7%)</strong>. Its superpower isn't inventing layouts — it's catching the accessibility, contrast, motion-safety, and modern-CSS details that even experienced frontend engineers routinely overlook under time pressure.
+        </p>
+        <p>
+          Use it early on every <strong>UI, dialog, typography, color, motion, or touch-target</strong> decision; skip it for <strong>canvas/game mechanics and trivial tweaks</strong>; and always double-check <strong>browser-support claims</strong> against live docs.
+        </p>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // Theme toggle
+    const root = document.documentElement;
+    const btn = document.getElementById('themeToggle');
+    const label = document.getElementById('themeLabel');
+
+    function currentTheme() {
+      if (root.dataset.theme) return root.dataset.theme;
+      return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+
+    function syncLabel() {
+      const dark = currentTheme() === 'dark';
+      label.textContent = dark ? 'Light mode' : 'Dark mode';
+    }
+
+    btn.addEventListener('click', () => {
+      root.dataset.theme = currentTheme() === 'dark' ? 'light' : 'dark';
+      syncLabel();
+    });
+    syncLabel();
+
+    // Active section highlighting
+    const links = [...document.querySelectorAll('.nav-list a')];
+    const sections = links.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          links.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + entry.target.id));
+        }
+      }
+    }, { rootMargin: '-20% 0px -65% 0px' });
+
+    sections.forEach(s => observer.observe(s));
+  </script>
+</body>
+</html>

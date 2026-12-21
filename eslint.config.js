@@ -44,6 +44,7 @@ module.exports = defineConfig([
   },
   {
     files: ['**/*.html'],
+    ignores: ['docs/**/*.html'],
     extends: [angular.configs.templateRecommended, angular.configs.templateAccessibility],
     rules: {
       '@angular-eslint/template/prefer-control-flow': 'error',
