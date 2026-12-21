@@ -7,6 +7,12 @@ and this project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-21
+
+### Fixed
+
+- On phones with a camera notch or other system insets, Snake apples no longer spawn under the notch or the edges of the screen they can't reach.
+
 ## [1.1.0] - 2026-12-21
 
 ### Changed
