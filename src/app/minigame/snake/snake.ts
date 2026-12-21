@@ -62,7 +62,7 @@ export function cellKey(x: number, y: number): string {
 
 export type SnakeStepResult = 'moved' | 'ate' | 'won' | 'loss';
 
-export function boardRows(layout: LayoutKind): number {
+function boardRows(layout: LayoutKind): number {
   return layout === 'cabinet' ? SNAKE_CABINET_ROWS : SNAKE_SMALL_ROWS;
 }
 

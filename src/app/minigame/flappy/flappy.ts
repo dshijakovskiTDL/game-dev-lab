@@ -68,7 +68,7 @@ export interface FlappyState {
 
 export type Point2D = readonly [number, number];
 
-export function flappyMetrics(cssW: number, cssH: number): FlappyMetrics {
+function flappyMetrics(cssW: number, cssH: number): FlappyMetrics {
   const groundH = Math.max(28, cssH * 0.09);
   const playH = cssH - groundH;
   const pixel = Math.max(1.5, (playH * 0.11) / POTATO_SPRITE.h);
@@ -108,7 +108,7 @@ export function potatoHitPoly(
   return [rotate(left, top), rotate(right, top), rotate(right, bottom), rotate(left, bottom)];
 }
 
-export function polyHitsRect(
+function polyHitsRect(
   poly: readonly Point2D[],
   rx: number,
   ry: number,

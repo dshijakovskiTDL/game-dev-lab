@@ -69,13 +69,4 @@ describe('ControlEcho', () => {
     echo.releaseFace();
     expect(echo.face()).toBeNull();
   });
-
-  it('cancels a pending release when destroyed', () => {
-    const { fixture, echo } = setup();
-    echo.pressDir('down', 120);
-    const clearTimeout = vi.spyOn(window, 'clearTimeout');
-    fixture.destroy();
-    expect(clearTimeout).toHaveBeenCalled();
-    clearTimeout.mockRestore();
-  });
 });

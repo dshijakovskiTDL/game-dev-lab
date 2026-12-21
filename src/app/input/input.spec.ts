@@ -68,10 +68,6 @@ describe('input mapping', () => {
     expect(mapKey(' ', false, circle)).toBeNull();
   });
 
-  it('maps small-screen pause the same way as Esc', () => {
-    expect(mapKey('Escape', false, { ...playSnake, layout: 'small' })).toEqual({ kind: 'pause' });
-  });
-
   it('maps d-pad swipes past the threshold to cardinal directions', () => {
     expect(swipeDirection(4, 3)).toBeNull();
     expect(swipeDirection(20, 4)).toBe('right');

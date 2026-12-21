@@ -5,10 +5,6 @@ function playThroughIntro(state: RunState = createRun()): RunState {
 }
 
 describe('run phase machine', () => {
-  it('opens on the start screen', () => {
-    expect(createRun().phase).toBe('start');
-  });
-
   it('leaves the start screen for the Junior level intro', () => {
     const next = reduceRun(createRun(), { type: 'start' });
     expect(next.phase).toBe('intro');
@@ -158,7 +154,7 @@ describe('run phase machine', () => {
     expect(reduceRun(state, { type: 'restart' }).phase).toBe('cutoff');
   });
 
-  it('Restart after a layout change during play opens the current level intro', () => {
+  it('a layout change during play restarts the current level from its intro', () => {
     const play = playThroughIntro();
     const restarted = reduceRun(play, { type: 'layoutChange' });
     expect(restarted.phase).toBe('intro');

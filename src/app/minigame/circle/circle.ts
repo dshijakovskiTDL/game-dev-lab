@@ -29,7 +29,7 @@ export const PERFECT_ERROR_THRESHOLD = 0.004;
 export const MAX_SCORED_ERROR = 0.22;
 export const MIN_SAMPLED_POINTS = 8;
 
-export function resamplePath(points: readonly Point[], step: number): Point[] {
+function resamplePath(points: readonly Point[], step: number): Point[] {
   const first = points[0];
   if (!first || points.length < 2) {
     return points.slice();

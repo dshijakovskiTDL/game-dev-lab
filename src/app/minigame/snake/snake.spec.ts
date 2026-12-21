@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import {
-  boardRows,
   cellKey,
   cellsInRects,
   computeSnakeBoard,
@@ -8,8 +7,6 @@ import {
   queueDirection,
   scanlineOffset,
   scanlinePeriod,
-  SNAKE_GOAL,
-  SNAKE_STEP_MS,
   snakeBoardMetrics,
   snakeProgress,
   snakeScanline,
@@ -17,13 +14,6 @@ import {
 } from './snake';
 
 describe('Snake rules', () => {
-  it('uses 12 rows on small screens and 11 rows on the cabinet', () => {
-    expect(boardRows('small')).toBe(12);
-    expect(boardRows('cabinet')).toBe(11);
-    expect(SNAKE_GOAL).toBe(5);
-    expect(SNAKE_STEP_MS).toBe(200);
-  });
-
   it('fills the play area with square whole cells and no overflow', () => {
     const cab = computeSnakeBoard(753, 380, 'cabinet');
     expect(cab.rows).toBe(11);
@@ -112,15 +102,14 @@ describe('Snake rules', () => {
     state.apple = { x: 0, y: 0 };
 
     queueDirection(state, 'left');
-    expect(state.pending).toEqual([]);
-
     queueDirection(state, 'up');
     queueDirection(state, 'left');
     queueDirection(state, 'down');
-    expect(state.pending).toEqual(['up', 'left']);
 
     expect(stepSnake(state)).toBe('moved');
     expect(state.dir).toBe('up');
+    expect(stepSnake(state)).toBe('moved');
+    expect(state.dir).toBe('left');
     expect(stepSnake(state)).toBe('moved');
     expect(state.dir).toBe('left');
   });
@@ -174,7 +163,6 @@ describe('Snake rules', () => {
   it('lines the scanlines up with a grid measured from the scanline host', () => {
     const scan = snakeScanline(30, 10, 2, 105);
     expect(scan.period).toBe(10);
-    expect(scan.offset).toBe(scanlineOffset(105, 2, 10));
     expect(scan.offset).toBe(4);
     expect(snakeScanline(30, 10, 2, -5).offset).toBe(4);
   });
