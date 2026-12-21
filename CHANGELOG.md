@@ -7,6 +7,8 @@ and this project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-21
+
 ### Added
 
 - The browser tab shows the minigame being played ("Snake | GameDevLab", "Flappy Potato | GameDevLab", "Circle Drawer | GameDevLab") and just "GameDevLab" on the start, passed, and cutoff screens.
