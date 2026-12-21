@@ -112,6 +112,10 @@
             } @else {
               <app-circle-minigame
                 [frozen]="frozen()"
+                [lastAccuracy]="run.circle()?.lastAccuracy ?? null"
+                [bestAccuracy]="run.circle()?.bestAccuracy ?? 0"
+                [invalidLine]="run.invalidLine()"
+                [missLine]="run.missLine()"
                 (attempt)="onCircleAttempt($event)"
                 (invalidStroke)="onCircleInvalid($event)"
                 (strokeStart)="onCircleStrokeStart()"
