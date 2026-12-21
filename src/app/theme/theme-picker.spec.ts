@@ -26,10 +26,11 @@ describe('ThemePicker', () => {
 
   it('checks the current theme and switches when a theme is chosen', async () => {
     const { fixture, radios, store } = await setup('pause');
+    expect(radios.map((radio) => radio.value)).toEqual(['cherry', 'lagoon', 'bubble']);
     expect(radios[0]?.checked).toBe(true);
     radios[2]?.click();
     fixture.detectChanges();
-    expect(store.theme()).toBe('lagoon');
+    expect(store.theme()).toBe('bubble');
     expect(radios[2]?.checked).toBe(true);
   });
 
@@ -54,6 +55,6 @@ describe('ThemePicker', () => {
     keyOn(radios[0], 'ArrowRight');
     const enter = keyOn(radios[1], 'Enter');
     expect(enter.defaultPrevented).toBe(true);
-    expect(store.theme()).toBe('bubble');
+    expect(store.theme()).toBe('lagoon');
   });
 });

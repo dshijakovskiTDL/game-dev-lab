@@ -38,9 +38,12 @@ export class ThemeStore {
       this.apply(theme);
       return;
     }
-    this.document.startViewTransition(() => {
+    const transition = this.document.startViewTransition(() => {
       this.apply(theme);
       this.appRef.tick();
+    });
+    transition.ready.catch(() => {
+      // A rapid second theme click skips this transition and rejects `ready`; nothing to do.
     });
   }
 

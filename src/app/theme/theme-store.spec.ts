@@ -74,7 +74,7 @@ describe('ThemeStore', () => {
   it('crossfades through a view transition unless motion is reduced', () => {
     const startViewTransition = vi.fn((update: () => void) => {
       update();
-      return {} as ViewTransition;
+      return { ready: Promise.resolve() } as ViewTransition;
     });
     Object.defineProperty(document, 'startViewTransition', {
       configurable: true,
