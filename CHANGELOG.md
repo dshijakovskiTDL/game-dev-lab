@@ -11,6 +11,10 @@ and this project uses [Semantic Versioning](https://semver.org/).
 
 - The theme picker lists colors in RGB order (Cherry, Lagoon, Bubble) instead of RBG.
 
+### Fixed
+
+- Clicking another theme swatch during a theme crossfade switches immediately instead of waiting for the transition to finish.
+
 ## [1.0.2] - 2026-12-21
 
 ### Changed

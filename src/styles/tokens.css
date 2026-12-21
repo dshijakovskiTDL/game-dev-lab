@@ -194,6 +194,10 @@ body {
   --menu-hi-fg: #2a0610;
   font-family: 'VT323', monospace;
 }
+::view-transition,
+::view-transition-group(root) {
+  pointer-events: none;
+}
 ::view-transition-group(root) {
   animation-duration: 0.3s;
 }

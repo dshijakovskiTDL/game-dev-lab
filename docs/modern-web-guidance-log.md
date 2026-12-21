@@ -1058,3 +1058,13 @@ Append one entry per consultation. Be honest about misses: "returned nothing rel
 - **Misses**: `web font loading flash` returned font-metric fallback guides (`visually-stable-font-fallbacks`), not `document.fonts.ready` boot-screen gating.
 - **Would I have done this anyway?**: yes; `accessibility` confirmed front-loading the minigame name in `<title>` (`<Minigame> | GameDevLab`) and using a single `<main>` landmark.
 - **Verdict**: helped
+
+### 2026-12-21: Non-blocking theme view transition
+
+- **Context**: Rapidly clicking theme swatches on the cabinet was blocked until the `0.3s` `document.startViewTransition()` crossfade finished, branch `fix/theme-picker-rgb-order`
+- **Queries**: `same document view transitions` → `same-document-transitions`, `cross-document-transitions`, `scoped-component-transitions`, …; `interaction during view transition` → `same-document-transitions`, `scoped-component-transitions`, `group-element-transitions`, …
+- **Retrieved**: `same-document-transitions`, `scoped-component-transitions`
+- **What it changed**: `scoped-component-transitions` confirmed that `document.startViewTransition()` attaches `::view-transition` to `:root`, which blocks pointer events on the rest of the page, and recommended attaching `transition.ready.catch(() => {})` when rapid interactions can re-trigger `startViewTransition()` so skipped transitions don't cause unhandled promise rejections. Set `pointer-events: none` on `::view-transition` and `::view-transition-group(root)` in `src/styles/tokens.css` and added `transition?.ready?.catch(() => {})` in `ThemeStore.show()`.
+- **Misses**: `scoped-component-transitions` recommends `element.startViewTransition()`, which doesn't fit a full-page theme switch and is limited to Chrome/Edge 147+.
+- **Would I have done this anyway?**: partially; `pointer-events: none` was the plan, while `transition.ready.catch(() => {})` came from `scoped-component-transitions`.
+- **Verdict**: helped
